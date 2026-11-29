@@ -352,7 +352,9 @@ Registers have the following attributes:
   `negreset`). This is the canonical spelling: the Verilog importer's
   inverse `sync=` (`sync=false` means `async=true`) is still accepted, with a
   deprecation warning
-* `initial`: reset value, loaded while the reset is asserted
+* `initial`: reset value, loaded while the reset is asserted. With a `nil`
+  declaration and `reset_pin=false`, it instead supplies power-on-only contents
+  (`reg q:U8:[initial=0xa5, reset_pin=false] = nil`), without creating a reset
 * `clock_pin`: the clock signal (`clock_pin=clk2`): a `Clock` input, a gated
   clock (`Clock(clock_pin=clk, enable=en)`) or a child's `Clock` output, never
   a constant, a `Reset` or data, and written without `ref`; defaults to the
