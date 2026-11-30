@@ -27,7 +27,7 @@ Pyrope divides lambdas into four categories: `comb`, `pipe`, `mod`, and
 - `comb` is pure combinational logic. The outputs are purely a function of
   the inputs — no registers, no state, no cycle-level side effects. A
   `comb` may not declare a `reg` and may not call a `pipe`, `mod`, or
-  `fluid`, and it may not declare a `Clock` or `Reset` input (compile
+  `fluid`, and it may not declare a `Clock`, `Reset`, or `Clear` input (compile
   error). The only state it can hold is debug state marked `::[debug]`,
   which is forbidden from influencing non-debug outputs (the compiler
   enforces this). Any external call inside a `comb` can only affect debug
@@ -69,11 +69,22 @@ Pyrope divides lambdas into four categories: `comb`, `pipe`, `mod`, and
   belong to the separate `flow` category, which has been merged into
   `mod`). See [Cycle rules for `mod` outputs](#cycle-rules-for-mod-outputs).
 
-- `fluid` (TBD: not yet implemented) is a transactional block with valid/retry handshakes on its
-  inputs and outputs. Fluid availability is dynamic: a transaction advances
-  only when `.[fire]` is true (`.[valid] and !.[retry]`). A `fluid` call
-  must be bound with a `fluid` declaration, and fluid calls are allowed only
+- `fluid` is a transactional block with independent
+  valid/retry handshakes (`retry` is `!ready`) on its inputs and outputs. Fluid
+  availability is dynamic: a transaction advances only when `.[fire]` is true
+  (`.[valid] and !.[retry]`). Inside a `fluid` body the handshake is inferred:
+  a stage waits when it reads an input that is not valid or writes an output
+  that is retried, and changes nothing until it can complete. Storage is
+  explicit (`fluid stage[N]`, `stage[N]`, `reg`). A `fluid` lambda may
+  instantiate `comb`, `pipe` (via `stage[N]`), and `fluid`, not `mod`
+  (unless it is declared `::[fluidcheck=false]`, a raw fluid block). Every
+  data argument to a `fluid` call must be an explicit `fluid` variable or port,
+  its result must be bound with `fluid`, and `fluid` calls are allowed only
   inside `mod` and `fluid` lambdas. See [Fluid Blocks](06d-fluid.md).
+
+A call placed under an `if` starts a new operation only when the condition
+holds; work already in flight in a `pipe` or `fluid` completes. See
+[Conditional stateful calls](06b-instantiation.md#conditional-stateful-calls-and-clockreset-domains).
 
 Generating an LGraph module (for Verilog or simulation) requires a concrete
 fully typed interface and a fixed, fully named/ordered port list. A declaration
@@ -170,15 +181,17 @@ argument, which allows operating on tuples.
 === "Fluid block"
     ```pyrope
     fluid fpu(req:FpuReq) -> (resp:FpuResp) {
-      req.[retry] = busy
+      reg op:FpuOp = nil             // the operation in flight; empty when idle
 
-      if req.[fire] {
-        start_operation(req)
-      }
-
-      resp.[valid] = result_pending
-      if resp.[fire] {
-        result_pending = false
+      if op.[valid] {
+        if op.done {
+          resp = result(op)          // waits while resp is retried
+          op   = nil
+        } else {
+          op = advance(op)
+        }
+      } else {
+        op = start(req)              // req is held while an operation is in flight
       }
     }
     ```
@@ -283,6 +296,15 @@ The lambda definition has the following fields:
   arguments (see "Argument naming" below: named unless the binding is
   unambiguous), or leaves a type-valued generic to inference from the
   actuals' declared types (see the binding rules after the example block).
+  A type-valued generic may name a tuple type (`f<T=Pair>(din=p)`): a tuple
+  input port, a sub-tuple of one (`din=p.u`) or a local passes whole, and a
+  generic body that calls another generic lambda with `<T=T>` hands it the
+  bound type, scalar or tuple. A type-valued generic bound to an unsized
+  integer type (`T=Unsigned`, `T=Int`) cannot type a port of a `mod`,
+  `pipe` or `fluid`: the boundary needs a width, so it is a compile error
+  (bind `T=U8`, or leave the port untyped to take the actual's type). A
+  `comb` with an unsized input (`a:Unsigned`) is always inlined, so every
+  call computes at the width of its own actual.
   There is no separate comptime-parameter list — a comptime constant the
   caller picks is just a constant-valued generic. A width that depends on a
   generic is spelled `Unsigned(bits=N)` / `Signed(bits=N)` (see
@@ -562,6 +584,19 @@ pub mod pick4(v:[4]U8, sel:U2, en:Bool) -> (y:U8@[0], s:U8@[0]) {
 }
 
 mod bad<W=8>(a:U<W>) -> (y:U<W>@[0]) { y = a }  // error: write Unsigned(bits=W)
+```
+
+A bundle type whose widths depend on a generic is named once with a
+[parameterized type alias](07-typesystem.md#parameterized-type-aliases) and used
+in the signature, instead of spelling the tuple in every lambda:
+
+```pyrope
+type Req<W=32> = (addr:Unsigned(bits=W), valid:Bool)
+
+mod fetch<W=16>(r:Req<W>) -> (a:Unsigned(bits=W)@[0], v:Bool@[0]) {
+  a = r.addr
+  v = r.valid
+}
 ```
 
 An input such as `x:[]U8` is partially typed: each call determines its

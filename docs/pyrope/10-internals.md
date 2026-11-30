@@ -219,8 +219,10 @@ In the compiler passes, we have the following semantics:
 
 
 At the end of the LNAST generation, a Lgraph is created. Only the registers and
-memory initialization are allowed to have unknowns in Lgraph.  Any invalid
-(`nil`) assigned to an output or register triggers a compile error. Any unknown constant
+memory initialization are allowed to have unknowns in Lgraph. Committing an
+invalid (`nil`) value to a non-empty register, a top-level (or forced-valid)
+output, or an `assert`/`assume` triggers an error (`invalid-read`, see
+[Reading an invalid value](04-variables.md#reading-an-invalid-value)). Any unknown constant
 bit is translated preserved (`0ub10?`).
 
 

@@ -227,7 +227,9 @@ inlined by default, but a fully-typed `comb` may also be kept as its own
 instance (the compiler decides). When the instance is located in a conditional
 path, the instance is moved to the main scope toggling the inputs valid
 attribute `.[valid] = false`. The instance has the assigned variable name. If
-the instance is a `mut`, the variable name can be the SSA name.
+the instance is a `mut`, the variable name can be the SSA name. What a
+stateful callee does when its inputs are invalid is described in
+[Conditional stateful calls](#conditional-stateful-calls-and-clockreset-domains).
 
 === "Lambda call"
     ```pyrope
@@ -263,7 +265,7 @@ the instance is a `mut`, the variable name can be the SSA name.
 
      x = sub(a, b).x          // instance x
 
-     const x_0 = nil
+     wire x_0 = nil
      const sub_arg_0 = nil
      const sub_arg_1 = nil
      if c {
@@ -314,7 +316,7 @@ inst::[name=u_cnt] = counter(…)` sets an attribute on the *variable* `inst`
 (and reads `u_cnt` as an ordinary expression), so it does **not** name the
 instance — the attribute block must sit before the `(`.
 
-### Clock, reset, and output timing of an instance
+### Clock, reset, clear, and output timing of an instance
 
 Clocks and resets bind by type, not by name: an input declared
 [`Clock` or `Reset`](07-typesystem.md) is the clock or reset, whatever its
@@ -327,19 +329,27 @@ name. An instance's clock and reset follow the
   no `Clock`/`Reset` input (a non-`Clock` input already named `clock`, or a
   non-`Reset` one named `reset`, is a compile error). When the caller has no
   `Clock` (`Reset`) input, one is minted in the caller too.
-* A caller with two or more `Clock` inputs has no implicit clock. It names
+* A caller with two or more `Clock` variables (its `Clock` inputs plus the
+  clocks it introduces: a gated `Clock(clock_pin=…, enable=…)`, a local
+  declared `:Clock`, a child's `Clock` output) has no implicit clock. It names
   the clock on every register (`clock_pin=clk_b`), and binds every child
   `Clock` input explicitly (`counter(clk=clk_b, …)`); an unbound one is a
-  compile error. The same holds for two or more `Reset` inputs, `reset_pin`,
+  compile error (`clock-ambiguous`). The same holds for two or more `Reset` inputs, `reset_pin`,
   and child `Reset` inputs.
 * A `Clock` input can never be bound to a constant (`counter(clk=true, …)`
   is a compile error). A `Reset` input is Bool-like: it takes any `Bool`
-  expression, and the constant `false` means "no reset".
-* A `comb` cannot declare a `Clock` or `Reset` input (compile error), so
+  expression, and the constant `false` means "no reset" (an integer, a `U1`
+  or `0`, warns: `reset-bind-int`).
+* A `comb` cannot declare a `Clock`, `Reset`, or `Clear` input (compile error), so
   nothing is wired into it. An input a `comb` never reads may be omitted, and
   omitting one it reads is a missing-argument error. A read counts once the
   body is folded at compile time: an input read only under a condition that
   folds to `false` is not read.
+
+A `Clear` binds the same way: an unbound `Clear` input of a child, declared
+or minted, is wired to the caller's single `Clear`, and to `false` when the
+caller has none; `child(clear=flush, ...)` binds it explicitly. See
+[Implicit clear](04b-attributes.md#implicit-clear).
 
 A caller sees each child output at that output's own declared landing cycle
 `@[N]`. See [Cycle rules for `mod` outputs](06-functions.md#cycle-rules-for-mod-outputs).
@@ -440,11 +450,115 @@ inlined. This can change the expected equivalent Verilog generated modules.
 
 When a stateful `mod` or `pipe` is called inside a conditional branch
 (`if en { child(...) }`), the instance stays in the enclosing scope and the
-compiler gates each of its `Clock` inputs on the activation guard `en` so
-state holds while `en` is false. The `if` is shorthand for clock gating
-only: reset is always active, independent of the `if`. While a domain's
-reset is asserted its clock runs ungated, so registers on that clock without
-that reset may also advance during reset:
+`if` says whether a **new operation starts** this cycle: the guard `en` is
+the `.[valid]` of the token the call hands to the callee. It never stops
+work that is already in flight. What follows depends on where the callee
+keeps its state:
+
+* **A callee with no stage register** (a counter, an FSM, most `mod`s): its
+  state changes only when a token arrives, so the compiler gates each of its
+  `Clock` inputs on `en` and the state holds while `en` is false. The `if`
+  is shorthand for clock gating.
+* **A callee with stage registers** (a `pipe`, or a `mod` that uses
+  `stage[N]` or feedforward registers): the token travels. Each stage
+  register carries the valid of the token it holds and is clocked only for a
+  valid token; a state register is written only when the token at its home
+  stage is valid. A token started under `en` reaches the output `N` cycles
+  later whether or not `en` is still true.
+
+```pyrope
+pipe[2] mul(a:U8, b:U8) -> (c:U16) { c = a * b }
+
+mod cond_acc(start:Bool, a:U8, b:U8) -> (reg total:U32@[2] = 0) {
+  if start {
+    stage[2] r = mul(a, b)      // starts one token; its valid is `start`
+    wrap total = total + r      // a cycle-2 statement of that token
+  }
+}
+```
+
+The path condition travels with the stage registers: the statement that
+reads `r` runs at cycle 2 for the token started two cycles earlier, guarded
+by that token's valid, not by the current value of `start`. A result read
+where its path condition does not cover it must be guarded by `r.[valid]`
+(see [Reading an invalid value](04-variables.md#reading-an-invalid-value)).
+
+A false `if` is not a stall. To freeze a pipeline, bind its `Clock` input to
+an explicit gated clock (`Clock(clock_pin=clk, enable=!stall)`); in `fluid`
+code a stall is `.[retry]` (see [Fluid blocks](06d-fluid.md)).
+
+A callee is multi-stage when some value in it lands after cycle 0 (a
+`stage[N]`, a pipe output register, a feedforward register, or a call of a
+child with a latency); only a callee without one keeps the whole-callee clock
+gate. Inside a multi-stage callee reached by a conditional call, each state
+register loads only under the valid of the token at its home stage (the
+caller's guard, delayed by that many cycles). In the caller, every read of
+the path condition at a later stage (the select of the `if` merge, a state
+register's enable, a later call's activation, a memory write enable, an
+assert guard) reads the token valid of that stage: a 1-bit valid flop per
+stage, reset to 0 by the implicit reset (power-on 0 in a unit with no reset)
+and emptied by the unit's clear. The same holds for an `if` with no call: a
+`stage[N]` inside it carries the `if`'s condition as its token valid, so
+`if start { stage[2] s = a; cnt += s }` accumulates under `start` two
+cycles ago. An if or match expression whose arm calls a `pipe` or `mod` is
+that call's path glue, exactly like the statement form (`o = if start {
+mul(a, b) } else { 0 }` is `if start { o = mul(a, b) } else { o = 0 }`).
+A plain if-expression, with no call in its arms, whose select and arms are at
+different cycles keeps the select's own cycle.
+
+A few rules keep the token model uniform:
+
+* **A path condition may be early, never late.** A condition computed at an
+  earlier stage than the values it guards is delayed to them. A call whose
+  condition lands after its arguments (`stage[2] c = …; if c { o = f(a) }`
+  with `a` a cycle-0 value) mixes two tokens and is a compile error; stage
+  the arguments to the condition's cycle.
+* **Memories and empty registers are state too.** In a multi-stage callee
+  reached by a conditional call, every memory write takes the valid of the
+  token at its port's cycle, and the valid of a `= nil` register homes and
+  loads with its payload (it holds across a token gap). A memory write under a
+  condition from a later stage reads every path term at the write's stage.
+* **A reset or clear is not a token.** It lands in its own cycle, with or
+  without a token in flight: the synchronous clear of an `async=true`
+  register (`enable |= clear`) and a memory's reset write gate stay current;
+  only the path condition is delayed.
+* **The index form does not matter.** `if c[i]` inside a loop over array
+  lanes reads `c[i]` at the stage of the values it writes, like
+  `if c` does.
+* **Valid flops use the clocks and resets already there.** A valid flop runs
+  on the clock of the register or call that puts the later value at its
+  cycle, so a unit with two `Clock` inputs (no implicit clock) needs nothing
+  extra. In a unit with no implicit reset, a valid flop feeding a state
+  register takes that register's reset, else the unit's one `Reset` input;
+  with two `Reset` inputs the other valid flops (an `if` merge select) only
+  start at 0.
+* **Each stage loads only for a token.** A stage register (a `stage[N]`, the
+  output register of a `pipe`, the extra stages of a call read later than it
+  lands) is one register per stage, and each loads its payload only under the
+  valid of the token at its stage: in a caller, its path condition delayed to
+  that stage; inside a callee reached by a conditional call, the call's
+  activation delayed the same way. The enable is a plain register enable, so
+  clock gating and the simulator's update guard read the token valid
+  directly. A stage that loads before the path condition exists (a condition
+  computed at a later cycle than the stage's input) loads every cycle; an
+  input read through an array lane is timed through it, and a constant input
+  lands with its condition. A `.[valid]` read of a stage value or
+  call result on a gated `Clock` runs its valid flops on that clock.
+* **An unconditional call does not depend on the other callers.** A callee
+  reached by an unconditional call behaves the same whether or not another
+  call site reaches it under a condition: with its activation tied to true,
+  every token is valid from the first cycle, as in a callee with no
+  activation at all.
+
+!!! WARNING "TBD"
+    Not implemented yet (see [Implementation status](15-tbd.md)): a
+    `clear=` bound at the call does not drop tokens in flight unless the
+    callee holds clearable state itself (the valid flops of the caller follow
+    the caller's own clear).
+
+Reset is always active, independent of the `if`. While a domain's reset is
+asserted its clock runs ungated, so registers on that clock without that
+reset may also advance during reset:
 
 * **Synchronous resets reopen only their own clock domain.** Each gated clock
   input is enabled by `en or domain_reset`, where `domain_reset` is the
@@ -465,10 +579,30 @@ that reset may also advance during reset:
   input but use genuinely independent synchronous reset expressions, reopening
   that clock for one reset would also advance the other register; the compiler
   rejects this as an ambiguous reset domain (`activation-reset-ambiguous`).
+* **A clear behaves like the reset.** A `Clear` is part of the reset
+  condition of the registers it reaches, so it reopens their gate the same
+  way, also for the synchronous clear of an `async=true` register (see
+  [Implicit clear](04b-attributes.md#implicit-clear)). State on reset only
+  (`clear_pin=false`), state on reset or clear, state on a clear only (an
+  `async=true` register) and state on different clears (`clear_pin=c1`,
+  `clear_pin=c2`) may share one clock: the gate opens on the reset or any of
+  those clears, and state that a clear does not reach, like non-reset state
+  during a reset, sees that edge without being cleared. Only a `Clear` joins
+  a reset domain this way: a hand-written soft reset (`reset_pin=x` with
+  `const x = rst or soft`) next to plain `rst` state on the same clock is
+  still `activation-reset-ambiguous`.
 
-Calling a lambda with the inputs set invalid has a different behavior. For
-once C++ calls will still happen, and updates to registers with not valid data
-is allowed to reset the valid bit.
+Passing an invalid value to a call is legal: it is how a bubble is sent.
+Inside the callee, a write of an invalid value into a register declared
+`= nil` empties that register, assigning it to an internal `comb`/`pipe`/`mod`
+output propagates `.[valid] == false`, `puts`/`print` still prints (rendering
+invalid data as `inv`/`x`), and committing it into a register with a reset
+value or an unguarded `assert`/`assume` is an `invalid-read` error (see
+[Registers and valid](04-variables.md#registers-and-valid) and
+[Reading an invalid value](04-variables.md#reading-an-invalid-value)). For a
+conditionally called callee (`if en { child(...) }`), an absent token (`!en`)
+suppresses state updates and debug statements (`puts`, `assert`) at each stage,
+while an external C++ call still happens.
 
 
 ## Expressions
@@ -519,7 +653,7 @@ applied recursively but no loops are supported in import dependence chains.
 
 The "setup" code is the statements executed once for each imported file. Those
 statements can not be "imported" by other files. Only resulting `pub` lambdas,
-types, and constants can be imported. Registers are not imported; referencing
+types, enums, and constants can be imported. Registers are not imported; referencing
 an instantiated register across scopes is planned through the synthesizable
 string-path `regref` (TBD, see [Implementation status](15-tbd.md)); the
 single-cell `test`-block
@@ -570,7 +704,7 @@ invoked every cycle during reset.
 
 ```pyrope
 mod array_reset(ref self) {
-  reg reset_iter:U10 = nil // no reset flop (a `nil` initializer binds no reset)
+  reg reset_iter:U10:[reset_pin=false] = 0sb? // raw register: no reset flop
 
   self[reset_iter].state = I
 
@@ -792,7 +926,7 @@ sat a = a + 1
 
 reg b = 4
 if cond {
-  reg c = nil           // weird as reg, but legal syntax
+  reg c = 7             // weird as reg, but legal syntax
   c = b + 1
   b = 5
 }
@@ -811,6 +945,6 @@ b      = __mux(s=cond, p1=b_qpin, p2=5)
 
 wire c_cond_next = nil
 // c_cond_next = ...
-c_cond_qpin = __flop(reset_pin=reset, clock_pin=clock, initial=0, din=c_cond_next)
+c_cond_qpin = __flop(reset_pin=reset, clock_pin=clock, initial=7, din=c_cond_next)
 c_cond      = __sum(`as`=(b, 1))
 ```

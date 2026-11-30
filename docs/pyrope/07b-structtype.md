@@ -417,9 +417,9 @@ lambda call:
 
 * If the list is empty, generate a compile error (no possible lambda to call).
 
-* If the list has more than one entry, and any of them is a `pipe`/`mod`,
+* If the list has more than one entry, and any of them is a `pipe`/`mod`/`fluid`,
   generate a compile error. Static dispatch resolves to exactly one
-  `comb`/`pipe`/`mod` based on arg and return types.
+  `comb`/`pipe`/`mod`/`fluid` based on arg and return types.
 
 Pyrope does not have a `where` clause on lambda declarations — dispatch is
 purely static (by argument and return types). Any runtime dispatch is

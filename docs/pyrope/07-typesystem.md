@@ -30,6 +30,7 @@ The built-in type names are capitalized:
 * `String`: text (see [Strings](02-basics.md#strings))
 * `Clock` / `Reset`: the clock and reset wires of registers, see
   [Clock and Reset](#clock-and-reset)
+* `Clear`: the flush wire of registers and memories, see [Clear](#clear)
 
 The type name is also the cast: `U1(flag)`, `U8(x)`, `S8(x)`, `Unsigned(x)`,
 `Signed(x)`, `Bool(x)`, `String(x)` (see [Bitwidth](#bitwidth) for the
@@ -45,8 +46,8 @@ is not a name you declared is a compile error whose diagnostic names the new
 spelling (`` `u8` was renamed `U8` ``). A backticked `` `u4` `` is the same
 name as `u4`.
 
-`U<N>`, `S<N>`, `Unsigned`, `Signed`, `Bool`, `String`, `Clock`, and `Reset`
-are reserved type words, where `U<N>`/`S<N>` is `U` or `S` followed by any
+`U<N>`, `S<N>`, `Unsigned`, `Signed`, `Bool`, `String`, `Clock`, `Reset`, and
+`Clear` are reserved type words, where `U<N>`/`S<N>` is `U` or `S` followed by any
 digit string (`U0`, `U1333`, `S99999999`). They can not be declared or used
 as a variable, port, parameter, lambda, or field name, not even after a `.`
 (`foo.U33` is an error). A name with that spelling must be backticked
@@ -82,8 +83,9 @@ const f = U8.x              // error: a type has no fields
 reset, whatever the port is called. The name carries no meaning: an input
 called `clk` or `rst` that is not typed `Clock`/`Reset` is plain data, and a
 `_n` suffix does not make a reset active-low (only `negreset=true` does).
-Registers bind to the module's single `Clock`/`Reset` input, a module with
-registers and none gets `clock:Clock`/`reset:Reset` minted, two or more need
+Registers bind to the module's single `Clock` variable and single `Reset`
+input, a module with registers and none gets `clock:Clock`/`reset:Reset`
+minted, two or more `Clock` variables (or `Reset` inputs) need
 `clock_pin=x`/`reset_pin=x` (no `ref`), instances auto-wire their unbound
 `Clock`/`Reset` inputs, and a `comb` has no `Clock`/`Reset` inputs: the
 binding rules are in
@@ -108,12 +110,18 @@ makes it an active-low gate: it idles high, samples `en` while `clk` is high and
 gates the falling edge (clock the register with `posclk=false`). A test passes a real
 `Clock` to its design, never a constant (`clk=1`): each `tick` block has a
 minted `clock:Clock` that counts the tick's cycles from 0 (see
-[Running cycles](05b-statements.md#running-cycles-tick)).
+[Running cycles](05b-statements.md#running-cycles-tick)). A test may also drive a
+DUT's `Clock` input with a Bool waveform (`acc.clk = (clock & 1) == 0`), one
+clock event per `step`, to change inputs between a rising and a falling edge (an
+integer such as `clock & 1` is not a Bool and is an error).
 
 A `Reset` is Bool-like: it can be computed (`rst or soft_rst`, a
 synchronizer), the constant `false` means no reset, and a `Bool` expression
 is assigned or bound to a `Reset` without a cast (`acc.reset = clock < 2` in a
-test). A register's `reset_pin` names its reset, so a computed one is named
+test). An integer is not a `Bool`: binding a `U1` or the constant `0` to a
+`Reset` (or `Clear`) input still works but warns (`reset-bind-int`,
+`clear-bind-int`) and will be an error; write `false`, `Bool(x)` or
+`x != 0`, or declare the signal `:Reset`. A register's `reset_pin` names its reset, so a computed one is named
 first (`const any_rst = rst or soft_rst`, then `reset_pin=any_rst`);
 `reset_pin=rst != 0` is a compile error.
 
@@ -143,6 +151,39 @@ mod gate_en(clk:Clock, en:Bool, d:U8) -> (q:U8@[1]) {
   reg r::[clock_pin=gclk] = 0                  // loads only on cycles where en is high
   r = d
   q = r
+}
+```
+
+
+### Clear
+
+`Clear` is the type of a flush signal. Like `Clock` and `Reset` it binds by
+type, not by name: an input typed `Clear` (`flush:Clear`) is the clear of the
+registers and memories of that lambda, whatever the port is called, and an
+input named `clear` that is not typed `Clear` is plain data. A lambda with
+clearable state and no `Clear` input gets `clear:Clear` minted where a clear
+reaches it, instances auto-wire their unbound `Clear` input, and a `comb` has
+none: the binding rules are in [Implicit clear](04b-attributes.md#implicit-clear).
+
+A `Clear` is Bool-like, as a `Reset` is: it can be computed
+(`mispredict or exception`), the constant `false` means "never cleared", a
+`Bool` expression binds to it without a cast (an integer warns,
+`clear-bind-int`, as for a `Reset`), and a declared one can be
+tested (`if flush { ... }`). A clear acts on a register exactly like its
+reset, except on a register that opts out with `clear_pin=false`.
+
+`Clear`, `Reset` and `Clock` are distinct types. A design with no clear pays
+nothing: an unbound clear is `false` and folds away.
+
+```pyrope
+mod unit(flush:Clear, en:Bool, d:U8) -> (q:U8@[0]) {
+  reg r:U8 = 0                 // restored by the reset and by 'flush'
+  if en { r = d }
+  q = r
+}
+
+mod top(en:Bool, d:U8, mispredict:Bool, exception:Bool) -> (q:U8@[0]) {
+  q = unit(flush=mispredict or exception, en=en, d=d)
 }
 ```
 
@@ -211,15 +252,15 @@ optimize.
 Each variable can be a basic type. In addition, each variable can have a set of
 constraints from the type system. Pyrope type system constructs to handle types:
 
-* `mut` and `const` allows declaring types.
+* `mut`, `wire`, `reg`, and `const` allow declaring types.
 
 * `a does b`: Checks 'a' is a superset or equal to 'b'. In the future, the
   Unicode character "\u{2287}" could be used as an alternative to `does` (`a`
 &#8839 `b`).
 
 * `a:b` binds variable `a` to type `b`. It is **only** allowed at
-  declaration sites (`mut`/`reg`/`const`/`comb`/`pipe`/`mod`, lambda
-  parameters and return types, and tuple field declarations). To check
+  declaration sites (`mut`/`wire`/`reg`/`const`/`comb`/`pipe`/`mod`/`fluid`,
+  lambda parameters and return types, and tuple field declarations). To check
   that an existing value has type `b`, use `a does b`. To
   convert a value to type `b`, call the type as a constructor: `b(a)`.
 
@@ -273,6 +314,76 @@ puts("a:{a} or {a2}")     // a:40 or 40
 puts("b:{b}")             // b:(c="hello",d=100)
 ```
 
+### Type aliases
+
+`type Name = T` names a type. The alias is structural, it creates no new type
+(`type Byte = U8` and `U8` are the same type), and it can be used wherever the
+type can be written: ports, locals, `reg`, tuple fields, array elements, generic
+arguments and other aliases. `pub type` at file scope exports the alias, an
+importer names it `pkg.Name` (see [import](#import)).
+
+```pyrope
+type Byte = U8
+type Resp = (data:Byte, ok:Bool)
+```
+
+#### Parameterized type aliases
+
+An alias can take generics, with the same binding rules as the generics of a
+`comb`/`mod` ([Declaration](06-functions.md#declaration), generics): positional or named
+(`Req<W=32>`), a declared default, and any compile-time entity as the value: a
+type, a `comptime const`, a config record, an operator expression written
+parenthesized (`Req<(W*2)>`).
+
+```pyrope
+pub type Req<W=32>     = (addr:Unsigned(bits=W), valid:Bool)
+pub type DmemResp<C>   = (data:Unsigned(bits=C.dLen), tag:U7, replay:Bool, has_data:Bool)
+pub type Row<W>        = Unsigned(bits=W)
+pub type Wide<W>       = (lo:Row<W>, hi:Row<(W*2)>)     // an alias may use other aliases
+```
+
+An application `Req<16>` is **expanded where it is written**: the alias body
+with every generic replaced by its argument. So `Req<32>` equals the tuple type
+`(addr:Unsigned(bits=32), valid:Bool)` (`Req<32> equals (addr:U32, valid:Bool)`)
+and an application is legal in every position that takes a type, including the
+signature of a generic lambda, where an argument may be one of its own
+generics:
+
+```pyrope
+comb split<W=8>(r:Req<W>) -> (lo:Unsigned(bits=W)) {
+  lo = r.addr
+}
+
+mod fetch<W=8, C=(const dLen=16)>(r:Req<W>, d:DmemResp<C>, v:[4]Row<W>)
+  -> (o:Req<W>@[1], q:Row<C.dLen>@[1]) {
+  reg held:Req<W> = nil
+  held = r
+  o = held
+  q = d.data
+}
+```
+
+* A generic with a default may be omitted. When every generic has a default, the
+  alias can be written without arguments: `r:Req` is `r:Req<32>`. A generic with
+  no default must be bound (`missing-generic-argument`); too many arguments
+  (`type-alias-arity`) and an unknown name in a named binding
+  (`unknown-generic-name`) are errors too.
+* The `<` must touch the name: `Req<W>`. A blank before it is a comparison.
+  The closing `>` may be followed by `=` or `>` (`a:Req<W>=0`,
+  `Queue<T=Req<W>>`).
+* An argument that is a runtime value is an error: the width and array bounds
+  of the expanded type must fold (`type-bound-not-comptime`).
+* As a generic **argument** of a call (`queue<T=Req<16>>(…)`), an application that
+  expands to a tuple type is declared as a hidden local `type` right before the
+  statement, so the call binds a type name.
+* The body is written in the scope of the file that declares the alias. An
+  importer writes `pkg.Req<W>`; the names the body uses from its own file
+  (other aliases, constants) are read through the same binding, so they must be
+  `pub` too. Aliases are expanded from the exporter's source file, so a
+  parameterized alias cannot be imported from an `ln:`/`lg:` unit.
+* An alias must be declared before its first use, like any other type, and it
+  cannot be recursive.
+
 ### Type equivalence
 
 
@@ -280,8 +391,8 @@ The `does` operator is the base to compare types. It follows structural typing r
 These are the detailed rules for the `a does b` operator depending on the `a` and `b` fields:
 
 
-* false when `a` and `b` are different basic types (`Bool`, `Clock`, `comb`,
-  `integer`, `mod`, `range`, `Reset`, `String`, `enums`).
+* false when `a` and `b` are different basic types (`Bool`, `Clock`, `Reset`,
+  `Clear`, `comb`, `pipe`, `mod`, `fluid`, `integer`, `range`, `String`, `enums`).
 
 * true when `a` and `b` have the same basic type of either `Bool` or `String`.
 
@@ -474,7 +585,7 @@ never exceed the constrained: when the current range of a right-hand side may
 fall outside the constrained range of its typed destination (above `max` or
 below `min`), the assignment is a mandatory compile error unless it carries
 `wrap` or `sat`. The rule applies to every typed destination (a local, a
-`reg`, a tuple field, a `comb`/`pipe`/`mod` output, and an argument bound to a
+`reg`, a tuple field, a `comb`/`pipe`/`mod`/`fluid` output, and an argument bound to a
 typed input) and to comptime and runtime values alike. A runtime value is
 checked on its computed range, not on the values it happens to take: a
 `reg cnt:U8` may be 255, so `cnt = cnt + 1` is an error and
@@ -512,10 +623,10 @@ cassert(val == 200)
 ```
 
 Binding an argument to a typed input follows the same overflow rule as an
-assignment, for `comb` and `mod`, generic or not: an argument whose range
-may not fit the input's declared range (a `U16` into `a:U4`, or into
-`a:Unsigned(bits=N)` with `N=4`) is a compile error. The caller drops the
-bits explicitly (see [Argument types](06-functions.md#argument-types)):
+assignment, for every lambda kind (`comb`, `pipe`, `mod`, `fluid`), generic or
+not: an argument whose range may not fit the input's declared range (a `U16`
+into `a:U4`, or into `a:Unsigned(bits=N)` with `N=4`) is a compile error. The
+caller drops the bits explicitly (see [Argument types](06-functions.md#argument-types)):
 
 ```pyrope
 comb low(a:U4) -> (r:U4) { r = a }
@@ -853,8 +964,9 @@ mod m(b:U8) -> (o:U9@[0]) {
 
 
 There are two separate mechanisms for accessing declarations outside a Pyrope
-file. The `import` statement copies `pub` top-scope lambdas, types, and
-constants from other files. Registers are never imported; `pub reg` is a
+file. The `import` statement copies `pub` top-scope lambdas, types
+(`pub type`, including [parameterized aliases](#parameterized-type-aliases)),
+enums (`pub enum`), and constants from other files. Registers are never imported; `pub reg` is a
 compile error. To reference an instantiated register outside the local scope,
 use `regref`, which resolves through the instantiation hierarchy instead of
 through the file import namespace. Debug statements can still observe registers
@@ -913,7 +1025,7 @@ const add_sub = import("lg:add_sub")  // the compiled module, not its source
 ```
 
 The `import` points to a file [setup code](06b-instantiation.md#setup-code)
-list of `pub` lambdas, types, and constants. The setup code corresponds to the
+list of `pub` lambdas, types, enums, and constants. The setup code corresponds to the
 "top" scope in the imported file. Registers are intentionally excluded from
 imports; use `regref` for register instances. The import statement can only be
 executed during the setup phase. The import allows for cyclic dependencies between files as long as

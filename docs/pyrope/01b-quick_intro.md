@@ -25,8 +25,12 @@ reg my_state = 0            // register: persists across cycles; '= 0' is the RE
   ``.[`comptime`]`` checks whether the current value is known at compile time.
   Identifier casing carries no
   meaning, but the built-in type names (`U8`, `Bool`, ...) are reserved words.
-* `nil` means "no value yet" — reading it is a compile error; `reg x = nil`
-  declares a register with no reset. Unknown bits (Verilog `x`) are written
+* `nil` means "no value yet" — committing an invalid value is an error outside
+  `fluid`; `reg x = nil`
+  declares an *empty* register: its payload has no reset and its `.[valid]`
+  is false until a value is written (`reg x:[reset_pin=false] = 0sb?` is a raw
+  register with no reset at all; a `reg` with no initializer is the error
+  `reg-needs-init`). Unknown bits (Verilog `x`) are written
   `0sb?` / `0ub10??01`. There is no bare `?` and no `_` default.
 * No variable shadowing, anywhere. `;` is the same as a newline.
 * `wire` is one **combinational net with exactly one driver**; unlike `mut`
@@ -63,7 +67,7 @@ wrap a = a + 200       // narrowing must be annotated: wrap drops bits, sat satu
   `wrap` or `sat`. Argument binding follows the same rule: a `U16` into
   `a:U4` is an error, so slice it (`f(a=x#[0..<4])`).
 * Built-in types are capitalized: `U<num>`/`S<num>` (`S32`; there is no
-  `I32`), `Unsigned`, `Signed`, `Bool`, `String`, `Clock`, `Reset`. A width
+  `I32`), `Unsigned`, `Signed`, `Bool`, `String`, `Clock`, `Reset`, `Clear`. A width
   from a comptime value is `Unsigned(bits=N)`/`Signed(bits=N)`. The old
   lowercase spellings (`u8`, `bool`, `signed`, ...) are ordinary identifiers
   (`s1`, `i0`, `u4` are legal variable names, no backticks). Using one as a
@@ -137,29 +141,32 @@ Details: [Lambdas](06-functions.md), [Pipelining](06c-pipelining.md),
 ## Registers and time
 
 ```pyrope
-reg counter:U8 = 0            // '= 0' is the reset value (nil ⇒ no reset)
+reg counter:U8 = 0            // '= 0' is the reset value ('= nil' ⇒ empty reg; reset_pin=false ⇒ no reset)
 const q   = counter           // a bare name reads the current q value
 wrap counter += 1             // write with =/+= (wrap: U8 narrows); lands at the cycle boundary
 const old = past[2](counter)  // pipelined 2 cycles (inserts 2 flops)
 ```
 
-Clock and reset bind by **type**, not by name. A `mod`'s clock is its single
-`Clock` input and its reset its single `Reset` input, whatever they are
-called, and registers bind to them implicitly. A module with registers and no
-`Clock` (or `Reset`) input gets one minted, `clock:Clock` (or `reset:Reset`);
-a non-`Clock` input already named `clock` (a non-`Reset` one named `reset`) is
-then a compile error. With two or more `Clock` (or `Reset`) inputs, every
-register names its own:
+Clock, reset, and clear bind by **type**, not by name. A `mod`'s implicit clock
+is its single `Clock` variable (input or introduced via `Clock(...)` / `:Clock`),
+its reset is its single `Reset` input, and its clear is its single `Clear`
+input, whatever they are called, and registers bind to them implicitly. A module
+with registers and no `Clock` (or `Reset`) input gets one minted, `clock:Clock`
+(or `reset:Reset`); a non-`Clock` input already named `clock` (a non-`Reset` one
+named `reset`) is then a compile error. With two or more `Clock` variables (or
+`Reset`/`Clear` inputs), every register names its own:
 `reg c:U8:[clock_pin=clk2, reset_pin=rst2, async=true] = 3`
 (a `_pin` takes the signal directly, no `ref`; `async=true` selects an
 asynchronous reset). A reset is active-high unless `negreset=true`; the name
 (`rst_n`) means nothing. A `Clock` is not data: it only drives clock pins,
 `Clock` ports, or a `Clock_cell` (clock gating), is never bound to a constant,
 and `U1(clk)` is an error; its simulation cycle count is readable only in
-tests, `puts`, and `assert`/`cassert`. A `Reset` is Bool-like: it can be computed
-(`rst or soft_rst`), and `false` means no reset. An instance's unbound
-`Clock`/`Reset` input is wired to the caller's single one (two or more in the
-caller: bind it explicitly). A `comb` has no `Clock`/`Reset` inputs. Memories
+tests, `puts`, and `assert`/`cassert`. `Reset` and `Clear` are Bool-like: they
+can be computed (`rst or soft_rst`), and `false` means none (`clear_pin=false`
+opts a register or memory out of synchronous flushes). An instance's unbound
+`Clock`/`Reset`/`Clear` input is wired to the caller's single one (two or more
+in the caller: bind it explicitly; an unbound `Clear` with none in the caller
+is `false`). A `comb` has no `Clock`/`Reset`/`Clear` inputs. Memories
 are register arrays: `reg mem:[256]U32 = 0`.
 
 ```pyrope
@@ -271,8 +278,8 @@ More: [Hardware design](00-hwdesign.md), [vs other languages](10b-vslang.md).
 5. A `wire` has exactly one driver; read-before-driver is allowed but a
    second unconditional driver is a compile error. A loop body may read a
    `wire` but not write it.
-6. `@[N]` never inserts flops; `stage[N]` does (`mod`-only). A `pipe` call
-   needs `stage[N]` at the call site.
+6. `@[N]` never inserts flops; `stage[N]` does (`mod` and `fluid`; `fluid stage[N]`
+   inserts retry-aware fluid flops). A `pipe` call needs `stage[N]` at the call site.
 7. No bool/integer mixing: `if 5 {}` is a type error — write `if 5 != 0 {}`.
    Bool->bit is `U1(flag)`, not `Signed(flag)` (which is `-1` for true).
 8. Narrowing assignments need `wrap`/`sat`.
@@ -285,11 +292,12 @@ More: [Hardware design](00-hwdesign.md), [vs other languages](10b-vslang.md).
     selects entries of an unnamed tuple only; named fields are name-access
     only.
 13. Enum comparisons use names (`State.Idle`), never raw integers.
-14. Built-in types are capitalized (`U8`, `S4`, `Bool`, `String`); `u8`,
-    `bool`, and `i32` are compile errors, also as names (`mut s1` is an error).
-15. A clock is a `Clock` input and a reset a `Reset` input; an input named
-    `clk` or `rst` of another type is plain data. Reset polarity comes only
-    from `negreset=true`, never from an `_n` name.
+14. Built-in types are capitalized (`U8`, `S4`, `Bool`, `String`) and reserved.
+    The old lowercase spellings (`u8`, `bool`, `i32`) are ordinary names
+    (`mut s1` is fine); only using one as a type or a cast is an error.
+15. A clock is a `Clock` input, a reset a `Reset` input, and a flush a `Clear`
+    input; an input named `clk`, `rst`, or `clear` of another type is plain
+    data. Reset polarity comes only from `negreset=true`, never from an `_n` name.
 
 ## Where to go next
 

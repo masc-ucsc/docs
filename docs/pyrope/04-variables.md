@@ -1,8 +1,9 @@
 # Variables and types
 
 A variable is an instance of a given type. The type may be inferred from use.
-The basic types are Boolean, function, Integer, Range, and String. All those
-types can be combined with tuples.
+The basic types are `Bool`, integers (`Signed`/`Unsigned`), `String`, `range`,
+`enum`, `Clock`/`Reset`/`Clear`, and lambdas (`comb`/`pipe`/`mod`/`fluid`). All
+those types can be combined with tuples.
 
 
 ## Variable scope
@@ -15,8 +16,9 @@ variable/field is visible from declaration until the end of scope.
 
 Pyrope uses `mut` or `const` to declare a variable, but all the declarations must
 have a value. Use a concrete expression for initialization. Use `nil` only when
-the variable intentionally has no meaningful value yet; reading `nil` is invalid
-until the variable is assigned a real value. The bare `_` default value syntax
+the variable intentionally has no meaningful value yet; committing an invalid
+value is an error outside `fluid` (see
+[Reading an invalid value](#reading-an-invalid-value)). The bare `_` default value syntax
 has been removed.
 
 `const x [:type] = nil` is therefore a **forward declaration**: the variable has
@@ -48,8 +50,8 @@ Implemented declarations start with one of seven **kind keywords**:
 | `pipe`  | lambda   | immutable (always)  |
 | `mod`   | lambda   | immutable (always)  |
 
-`fluid` is an additional, TBD lambda kind: its syntax parses, but LiveHD does
-not lower it yet. See [Fluid Blocks](06d-fluid.md).
+`fluid` is an additional lambda kind for latency-insensitive code with a
+valid/retry handshake. See [Fluid Blocks](06d-fluid.md).
 
 The four data kinds take `= expression`; the three lambda kinds take a
 parameter list and a body. Data declarations:
@@ -69,6 +71,7 @@ Lambda declarations:
 * `comb name [<generics>] [::[attrs]] (inputs) -> (outputs) { body }`
 * `pipe[N] name [<generics>] [::[attrs]] (inputs) -> (outputs) { body }`
 * `mod name [<generics>] [::[attrs]] (inputs) -> (outputs) { body }`
+* `fluid name [<generics>] [::[attrs]] (inputs) -> (outputs) { body }`
 
 The `<generics>` list and the `::[attrs]` slot are optional
 (`mod legacy::[timecheck=false](…)`, `mod add<T>::[…](…)`); `-> (outputs)` is
@@ -236,26 +239,26 @@ applies only at a call site that omits `b` (see
 
 ## Basic types
 
-Pyrope has 9 basic types:
+Pyrope has the following basic types:
 
 * `Bool`: `true` or `false`, or an unknown comparison result (`0sb?`).
   `Bool(x)` is the cast from an integer.
-* `Clock` / `Reset`: the clock and reset wires of registers, described in the
+* `Clock` / `Reset` / `Clear`: the clock, reset, and synchronous flush wires of
+  registers and memories, described in the
   [type system](07-typesystem.md#clock-and-reset)
 * `enum`: enumerated values, optionally with a per-case payload (the equivalent of a tagged union)
-* `comb`: A function or pure combinational logic
-* `Signed`: a signed integer of unlimited precision
-* `mod`: A module with state/clock or side-effects
+* `Signed`: a signed integer of unlimited precision (`Unsigned` and `U<N>`/`S<N>` constrain its range)
 * `range`: A one hot encoding of values `1..=3 == 0ub1110`
 * `String`: which is a sequence of characters
+* Lambdas (`comb`, `pipe`, `mod`, `fluid`): combinational, pipelined, module, and elastic-stream blocks
 
-All the types except functions and `Clock` can be converted back and forth to
+All the types except lambdas and `Clock` can be converted back and forth to
 an integer. A `Clock` is not data: `U1(clk)` is a compile error, and its
 numeric view (a cycle counter in simulation) is readable only in debug
-contexts (tests, `puts`, `assert`/`cassert`). A `Reset` is Bool-like.
+contexts (tests, `puts`, `assert`/`cassert`). `Reset` and `Clear` are Bool-like.
 
 Built-in type names are capitalized: `U<num>`, `S<num>`, `Unsigned`,
-`Signed`, `Bool`, `String`, `Clock`, and `Reset`. They are reserved type
+`Signed`, `Bool`, `String`, `Clock`, `Reset`, and `Clear`. They are reserved type
 words. The old lowercase spellings (`u8`, `s20`, `i32`, `bool`, `string`,
 ...) are ordinary identifiers: legal names (`s1`, `i0`, `u4`), and an error
 only when used as a type or cast without a user declaration (`x:u8`, `u8(x)`:
@@ -411,7 +414,7 @@ const x = a and b
 const y = x + 1    // error: 'x' is a boolean, '1' is integer
 ```
 
-### Functions (`comb`/`pipe`/`mod`)
+### Functions (`comb`/`pipe`/`mod`/`fluid`)
 
 Functions have several options (see [Functions](06-functions.md)), but from a
 high level they provide a sequence of statements and they have a tuple for
@@ -584,9 +587,9 @@ assert(x equals z) // same type structure
 
 ## Type checks
 
-A `:Type` annotation is **only** valid at a declaration site (`mut`, `reg`,
-`const`, `comb`, `pipe`, `mod`, lambda parameters, lambda return types, and
-tuple field declarations). Once the variable is declared, the type is set
+A `:Type` annotation is **only** valid at a declaration site (`mut`, `wire`,
+`reg`, `const`, `comb`, `pipe`, `mod`, `fluid`, lambda parameters, lambda return
+types, and tuple field declarations). Once the variable is declared, the type is set
 for its whole existence.
 
 To check that an existing value matches a type, use the `does` operator
@@ -626,6 +629,19 @@ In `reg`, the right-hand side of the initialization (`10` in the
 counterexample) is called only during reset. In non-register variables, the
 right-hand side is called every cycle. Most of the cases `reg` is mutable but
 it can be declared as immutable.
+
+A register declared without a type (`reg r = 0`) takes the width of the
+values written into it, also when that value is another untyped register read
+before its own write (`const c = r1; r1 = a; r2 = c` gives `r2` the width of
+`a`), and a typed reader of it sees that width (`p:U9 = c + 1`). A `stage`
+or `fluid stage` without a type keeps its value's sign.
+
+(TBD: an untyped `reg` does not keep a signed value's sign yet:
+`reg r = 0; r = a:S8` stores the bits of `a` unsigned, so type a register
+that holds signed values. An untyped combinational reader of an untyped
+register read before its write, such as `q = c + 1` with `q` an untyped
+output, keeps the width `c` had before the register's write was seen, here
+2 bits; type the reader.)
 
 ### Tuple registers
 
@@ -681,7 +697,7 @@ x = some_expr          // the one driver (may appear later in program order)
 wrap wire y:U8 = a + b // declare and drive in one statement (U8: needs `wrap`)
 ```
 
-Exports use `pub const`, `pub` lambdas, or `pub` types. A wire cannot be exported.
+Exports use `pub const`, `pub` lambdas, `pub` types, or `pub` enums. A wire cannot be exported.
 
 Rules:
 
@@ -728,7 +744,7 @@ All declarations are **private by default**: they can not be accessed from
 other files by `import`. The `pub` prefix modifier (same declaration slot as
 `comptime`) exports a top-scope declaration for import:
 
-* `pub` on a top-scope lambda, type, or constant allows other files to
+* `pub` on a top-scope lambda, type, enum, or constant allows other files to
   `import` it.
 * `pub mut`, `pub reg`, and `pub wire` are compile errors. Registers, including memories,
   are not imported or exported as values. Cross-scope register access is
@@ -1239,16 +1255,35 @@ data or a null pointer. Pyrope has no `?` operator for this: the check is the
 Pyrope does not have null pointers or memory associated management. Pyrope uses
 `.[valid]` to handle optional data. The data is left to behave without the
 optional, but there is a new "valid" field associated with each tuple entry.
-Notice that it is not for each tuple level but each tuple entry.
+Notice that it is not for each tuple level but each tuple entry. The
+exception is a token: a tuple held in a register declared `= nil`, staged, or
+carried by a `fluid` value has one valid shared by its fields (see
+[Registers and valid](#registers-and-valid)).
 
 
 There are 3 explicit ways to interact with valids:
 
-* `tup.f1.[valid]` reads the valid for field `f1` from tuple `tup`.
+* `tup.f1.[valid]` reads the valid for field `f1` from tuple `tup`. It is a
+  `Bool` like any other (so are `.[retry]` and `.[fire]`): `U1(x.[valid])`
+  converts it to `0`/`1`, and an integer use without that conversion is a
+  type error, as for a `Bool` variable (`x.[valid] + 1`, `x.[valid] == 1`,
+  assigning it to a `U1`, or binding it to a `U1` input).
 
 * `tup.f1.[valid] = cond` explicitly sets the field `f1` valid to `cond`.
 
 * `a = b op c` — variable `a` will be valid if `b` AND `c` are valid.
+
+* `and`, `or` and `if` expressions short-circuit validity, left to right.
+  `b and c` is valid when `b` is valid and false, or when both are valid
+  (`b.[valid] and (!b or c.[valid])`); `b or c` when `b` is valid and
+  true, or when both are valid; a chain folds from the right, so the first
+  operand that decides the result hides the later ones. An `if` expression
+  has the valid of the arm it selects. (TBD: the select's own valid is not
+  part of it yet, so `if b { c } else { false }` stays valid where `b` is
+  invalid, while `b and c` does not.) So `done and (s.resp != x)` is valid
+  while `done` is false even if `s.resp` is not, while `(s.resp != x) and
+  done` is not: the guard comes first. The bitwise `&`/`|` do not
+  short-circuit.
 
 To produce a value only when the source is valid, write the conditional
 explicitly: `if tup.f1.[valid] and tup.f2.[valid] { tup.f1 + tup.f2 } else { 0sb? }`.
@@ -1260,80 +1295,77 @@ computed as follows:
 * Non-register variables are initialized with valid unless `nil` is used in the
   initialization, which explicitly clears the valid attribute.
 
-* Registers set the valid after reset, but if the reset clears the valid, there
-  is not guaranteed on attribute `[valid]` during reset. If the register does
-  not have a reset signal, the register is always valid unless explicitly
-  cleared.
+* A register declared with a reset value (`reg r:U8 = 0`) is valid once
+  reset. A register declared `= nil` starts *empty*: it is invalid after
+  reset, and valid once a valid value is written (see
+  [Registers and valid](#registers-and-valid)). There is no guarantee on
+  `[valid]` during reset.
 
 * Left-hand side variables `valids` are set to the and-gate of all the variable
-  valids used in the expression
+  valids used in the expression (including internal `comb`/`pipe`/`mod` outputs,
+  where `o = expr` sets `o.[valid] = expr.[valid]`).
 
-* memory/arrays do not tend to have reset signals. As such they are always
-  valid unless the memory has explicit reset code. In which case the valid
-  behaves like in flops.
+* Memories (`reg` arrays) keep no per-entry valid bit: `mem[i].[valid]` is
+  always true (modulo the index's own valid), and `= nil` on a `reg` array
+  simply means no reset is bound (see [Memories](08-memories.md)).
 
-* Writing to a register updates the register valid based on the din valid, or
-  when the attribute `[valid]` is explicitly managed.
+* Writing to a register declared `= nil` updates the register valid based on
+  the din valid, or when the attribute `[valid]` is explicitly managed. A
+  register with a reset value is always valid, so writing an invalid value
+  into it is an error (see [Reading an invalid value](#reading-an-invalid-value)).
 
 * conditionals (`if`) update valids independently for each path
 
-* A tuple field has the valid set to false if any of the tuple fields is
-  invalid
+* A tuple has its `[valid]` set to false if any of its fields is invalid
 
-* The valid computation can be overwritten with the `[valid]` attribute. This
-  is possible even during reset.
+* The valid computation can be overwritten with `x.[valid] = cond` (except on a
+  register declared with a reset value, which is always valid). The write
+  applies to the value `x` holds at that point in program order, so
+  `x = d; x.[valid] = c` makes `x` valid exactly when `c`.
 
 
 !!! Observation
     The variable valid calculation is similar to the Elastic 'output_written'
     from [Liam](https://masc.soe.ucsc.edu/docs/memocode17.pdf) but it is not an
-    elastic update because it does not consider the abort or retry.
+    elastic update because it does not consider the abort or retry. The full
+    Liam rules, with abort and retry, apply only inside
+    [`fluid` blocks](06d-fluid.md#the-fluid-rules).
 
 
-The previous rules will clear a valid only if an expression has no valid, but
-the only way to have a non-valid is if the inputs to the lambda are invalid or
-if the valid is explicitly clear. The rules are designed to have no overhead
-when valid are not used. The compiler should detect that the valid is true all
-the time, and the associated logic is removed.
+Invalid values arise from `= nil` initializers, conditional assignments that do
+not cover every path, empty registers (`reg r = nil`), conditional `pipe`/`mod`
+calls, or explicit `x.[valid] = false` writes. The rules are designed to have no
+overhead when `.[valid]` is not used: when the compiler proves `.[valid]` is
+always true, the associated logic is removed.
 
 
-Most statements evaluate independent of the valid expression. Expressions will
-evaluate the same if any of the inputs is valid or invalid. The valid attribute
-is computed in parallel to avoid being in the critical path. The exception are
-the verification statements like asserts and printing statatements like `puts`.
-These statements are gated or not performed if any of the inputs is invalid. To
-ignore the valid check, the `always` command can be appended before and as a
-result the statments will evaluate every cycle independent of the reset/valid
-status.
+Expressions evaluate regardless of whether their inputs are valid; the valid
+attribute is computed in parallel to stay off the critical path. Outside
+`fluid` blocks, invalid values are checked at *commit points* (see
+[Reading an invalid value](#reading-an-invalid-value) below):
+
+* An active `assert` or `assume` **fails** if an invalid value reaches it. Guard
+  optional values explicitly, e.g. `assert(foo.[valid] implies foo > 3)` or
+  `assert(foo.[valid] and foo > 3)`.
+* `puts` and `print` still print when given an invalid value, rendering the
+  invalid data as `inv` / `x` rather than failing or skipping the message.
 
 
 ```pyrope
-mut v1:U32 = nil                 // v1 is zero every cycle AND not valid
-assert(v1.[valid] == false)
-mut v2:U32 = 0                 // v2 is zero every cycle AND     valid
-assert(v2.[valid] == true)
+mut v1:U32 = nil                 // invalid: no value yet
+cassert(v1.[valid] == false)
+mut v2:U32 = 0                   // valid
+cassert(v2.[valid] == true and v2 == 0)
 
-cassert(v1.[valid])
-cassert(not v2.[valid])
+v1 = 0sb?                        // unknown bits, but now valid
+v2 = 0sb?
+cassert(v1.[valid] and v2.[valid])
 
-assert(v1 == 0 and v2 == 3) // data still same as usual
-
-v1 = 0sb?                      // OK, poison data
-v2 = 0sb?                      // OK, poison data, and update valid
-assert(v2.[valid]) // valid even though data is not
-
-assert(v1 != 0) // usual verilog x logic
-assert(v2 != 0) // usual verilog x logic
-
-const res1 = v1 + 0              // valid with just unknown 0sb? data
-const res2 = v2 + 0              // valid with just unknown 0sb? data
-
-assert(res1.[valid])
-assert(res2.[valid])
+const res1 = v1 + 0              // valid with unknown 0sb? data
+cassert(res1.[valid])
 
 reg counter:U32 = 0
-
-assert(counter.[valid])  // checked after reset: the register is valid once reset
+assert(counter.[valid])          // checked after reset: the register is valid once reset
 ```
 
 `valid` can be overwritten by the `init` constructor:
@@ -1363,7 +1395,7 @@ adding optional to each of the tuple fields.
 
 ```pyrope
 const Complex = (
-  ,reg v1:String = "foo"
+  ,mut v1:String = ""
   ,mut v2:String = nil
 
   ,comb init(ref self, v) {
@@ -1372,26 +1404,209 @@ const Complex = (
   }
 )
 
-mut x1:Complex = nil
-mut x2:Complex:[valid=false] = 0  // toggle valid, and set zero
-mut x3:Complex = 0
-x3.[valid] = false                // set invalid
+mut x1:Complex = nil             // v2 is nil, so x1.[valid] is false
+mut x2:Complex = "init"
+x2.[valid] = false               // clear valid on both fields
 
-assert(x1.v1 == "" and x1.v2 == "")
-assert(not x2.[valid] and not x2.v1.[valid] and not v2.v2.[valid])
-assert(x2.v1 == "" and x2.v2 == "")
+assert(not x1.[valid] and x1.v1 == "" and not x1.v2.[valid])
+assert(not x2.[valid] and not x2.v1.[valid] and not x2.v2.[valid])
 
-// When x2 is invalid, reads of x2 fields propagate 0sb?; comparisons against
-// concrete values are false in both directions.
+x2.v2 = "hello"                  // v2 becomes valid; v1 is still invalid, so x2.[valid] stays false
+assert(not x2.[valid] and x2.v2.[valid] and x2.v2 == "hello")
 
-x2.v2 = "hello" // direct access still OK
-
-assert(not x2.[valid] and x2.v1 == "" and x2.v2 == "hello")
-
-x2 = Complex("world") // explicit construction calls init
-
-assert(x2.[valid] and x2.v1 == "world")
+x2 = Complex("world")            // explicit construction sets both fields valid
+assert(x2.[valid] and x2.v1 == "world" and x2.v2 == "world")
 ```
+
+
+### Registers and valid
+
+A register declared `= nil` is a *token-holding* register. It starts empty,
+and its `.[valid]` says whether it holds a value:
+
+```pyrope
+reg slot:U8 = nil              // empty after reset (and after clear)
+
+const full = slot.[valid]
+if pop  { slot = nil }         // empties it
+if push { slot = d }           // a valid write fills it
+```
+
+* Reset and [clear](04b-attributes.md#implicit-clear) return the register to
+  invalid. The payload itself is never reset.
+* Writing a valid value makes it valid; writing `nil`, or any invalid value,
+  makes it invalid. This is how a bubble moves through a chain of such
+  registers.
+* The valid bit is hardware only when something reads it. A register whose
+  `.[valid]` is never read is the plain no-reset register it was before.
+* The valid lands at the same cycle as the payload: `x.[valid]` and `x`
+  are reads of one register (in a `mod`, cycle-0 state), also when
+  `x.[valid]` drives an output directly.
+* A register that must stay raw (no reset of any kind, always valid, an
+  unknown power-on value) says so: `reg x:U8:[reset_pin=false] = 0sb?`.
+  An unknown is no reset value, so `= 0sb?` alone is raw too, on a scalar as
+  on an array; `reg x:U8:[reset_pin=false] = nil` is the older spelling of
+  the same register. The rule is on the spelling: any initializer written
+  only of `?` digits, with either sign prefix (`0sb?`, `0ub????_????`), is
+  no reset value, while one with a known digit (`0ub0?`) is a (partly
+  unknown) reset value. Naming a reset beside it
+  (`reg x:U8:[reset_pin=r] = 0sb?`) is the error `reset-pin-no-reset`: the
+  reset would have nothing to restore (a Verilog `if (rst) q <= 'x` is a
+  reset to an unknown and becomes the raw register).
+* Every `reg` states what reset does to it. A `reg` with no initializer
+  (`reg x:U8`, also an output `-> (reg q:U8)`) is the compile error
+  `reg-needs-init`, whose hint offers the three forms: `= nil` (an empty
+  register), `= <value>` (its reset value, which is also its power-on value
+  in simulation) and `:[reset_pin=false] = 0sb?` (the raw register). A
+  register with `initial=N` is offered `= nil` (`initial=` is its reset
+  value) and `:[initial=N, reset_pin=false] = nil` (raw, power-on value N);
+  one that names a `clear_pin=` gets no raw form (a clear restores the reset
+  value). The Pyrope writer, also for Verilog-origin units, emits the raw form.
+* A register with a reset value (`reg total:U32 = 0`) cannot be empty: it is
+  always valid, and writing its `.[valid]` is an error.
+* `x.[valid] = c` writes the next valid explicitly, like any other write (the
+  last write in program order wins); the payload is not touched.
+* A tuple register declared `= nil` has one valid shared by its fields. A
+  whole-tuple write sets it (from the value's valid), `t = nil` clears it,
+  and a field write (`t.f = v`) updates that field and leaves the valid as it
+  is, so a token can be edited in place.
+* A copy out of such a register carries its valid, whole (`m = t`, also in
+  a declaration: `const m = t`, `const m:Row = t`, `mut m = t`) or field
+  by field (`m.a = t.a`, `m.b = t.b`): a tuple's valid is the AND of
+  its fields', and each field's is the valid of the value copied into it. The
+  same holds for a `mut` carried across the iterations of an unrolled loop
+  (a chain of `reg row:Row = nil` stages).
+* An `enable=` on the register gates its valid like its payload: a write the
+  enable blocks does not fill the register.
+* A stage value and the result of a `pipe`/`mod` call carry the valid of
+  the token that wrote them: the path condition where the store or call ran
+  (and the source's own valid), at the cycle the value lands. After
+  `if start { x = mul(a, b) }` with a 2-cycle `mul`, `x.[valid]` is `start`
+  two cycles ago. A staged tuple (`stage[1] s = (x=a, y=b)`) is one token:
+  `s.[valid]` is the same token valid, shared by its fields.
+* The valid crosses a call port. Inside a called `comb` or `mod` (inlined or
+  an instance), `x.[valid]` of an input is the argument's valid, and each
+  output (each field of a multi-output call result) carries its own valid to
+  the caller. A tuple port keeps a valid per entry, like any tuple: a field
+  left invalid does not invalidate its siblings across the port. On an
+  instance the compiler adds a hidden one-bit port `<entry>__valid` per port
+  entry (`x__valid`, `t.a__valid`) only where it is needed: where some caller
+  (or the callee) uses the valid and a `nil` can reach it. Every other port
+  list is the one the source declares, and a port the source names
+  `<entry>__valid` is an error where the hidden one is needed
+  (`valid-port-collision`). With a named top (`lhd compile --top`) only the
+  units the top reaches count, so a caller the top never reaches does not
+  change an interface. A rolled loop body (a `for` lifted into its own
+  unit) is an instance like any other, and a carried value's valid rides
+  beside it around the loop. A `pipe` result carries the call's token valid
+  (above) and its ports take no other: a value handed to one is a commit
+  point in the caller (below), and its outputs are its own commit points.
+* An empty register's valid is hardware only where its own lambda reads it
+  (`.[valid]` directly or through a copy or an operator). A value read from
+  an empty register nothing in its lambda reads the valid of counts as valid,
+  also across a port: a callee that reads `x.[valid]` adds no valid flop to its
+  caller.
+
+The pattern replaces a payload register paired with a hand-written valid
+register (`reg data` beside `reg data_valid = false`): the compiler owns the
+bit, writes the payload only on a valid write (`x = nil` changes only the
+valid), and checks the reads (see
+[Reading an invalid value](#reading-an-invalid-value)).
+
+Memories and `reg` arrays declared `= nil` keep their meaning: no reset is
+bound and the contents are undefined until written (see
+[Memories](08-memories.md)).
+
+### Reading an invalid value
+
+Outside `fluid` blocks, an invalid value is never waited for. Using one is
+an **error**, reported as early as possible:
+
+* a compile error where the compiler can prove it;
+* otherwise a simulation error and a formal verification failure;
+* synthesis may treat the value as unknown (`0sb?`), so no mux and no guard
+  is added to the hardware.
+
+The error is raised where the value would be *committed*, not at every
+operation that touches it:
+
+* a write that takes effect into a register or memory that cannot be empty
+  (one declared with a reset value; not while it is being reset),
+* a value handed to a call port that carries no valid: an input of a `pipe`,
+  of a unit read from Verilog or of a black box (the callee would consume it
+  as valid),
+* an output of the top-level unit. The output of an instantiated
+  (internal) `comb`/`mod` is not a commit point: its valid crosses
+  the call port and the consumer checks it at its own commit points. A
+  payload presented beside its own valid output (a valid-qualified bundle)
+  needs no guard: the consumer commits it only under that valid. The output
+  is a commit point again where a test drives the unit directly (it is the
+  top there), where the unit's ports carry no valid (a `pipe`) or where a
+  unit that does not track valids instantiates it (a `fluid` lambda, a unit
+  read from Verilog), and an output that is invalid
+  whenever it is presented is a compile error in every context.
+* an assertion (`assert` / `assume`) — an unguarded invalid operand fails the
+  check; guard optional values explicitly (`assert(v.[valid] implies v > 3)` or
+  `assert(v.[valid] and v > 3)`). `puts` and `print` are not commit points: they
+  still print and render invalid values as `inv` / `x`.
+
+Computing with an invalid value and then discarding the result is legal,
+which keeps speculative code free of extra `if`s:
+
+```pyrope
+mut v:U8 = nil
+if start { v = a }
+
+const s = v + 1                          // computed even when v is invalid
+o = if v.[valid] { s } else { 0 }        // OK at an output: garbage is never selected
+
+reg total:U16 = 0
+wrap total = total + v                   // error: commits garbage when start is false
+if v.[valid] { wrap total = total + v }  // OK
+```
+
+Written together as above, the second write wins whenever `v` is valid, so
+the first one commits only when `start` is false: the compiler proves it and
+reports `invalid-read` at compile time. Alone, the first write commits
+garbage only on the cycles where `start` is false, which only a simulation
+sees (a run-time check, below).
+
+The compiler first proves "path condition implies valid" at each commit
+point; a read inside the block that produced the value needs no guard (see
+[Conditional stateful calls](06b-instantiation.md#conditional-stateful-calls-and-clockreset-domains)).
+Only what it cannot prove remains as a runtime check, so well-guarded code
+pays nothing in simulation either.
+
+In LiveHD:
+
+* A commit point that is invalid whenever it takes effect is the compile
+  error `invalid-read` (for example `slot = nil` into `reg slot:U8 = 0`,
+  or a write guarded by `!c` of a value assigned only under `c`). A `nil`
+  that reaches an operator at compile time is still `nil-operand`.
+* A commit point it cannot prove keeps one runtime check. `lhd sim` reports
+  the first invalid commit at each site
+  (`lhd sim: error: invalid read (…) at file:line (cycle N)`) and fails the
+  test; `--set sim.warn_undefined=false` silences it, and the
+  `pass.lnast_sim` step of the run report counts the checks
+  (`invalid_checks:N`). A write into a register is not checked while that
+  register is being reset.
+* `::[validcheck=false]` turns the check off for one lambda (see
+  [validcheck](04b-attributes.md#validcheck-invalid-read-opt-out)), and units
+  read from Verilog never get it.
+* `nil` is not a don't-care: write `0sb?` for an output or a register value
+  that does not matter (`data = if reading { mem[i] } else { 0sb? }`).
+
+!!! WARNING "TBD"
+    Not checked yet (see [Implementation status](15-tbd.md)): formal
+    verification does not see the runtime checks; an empty register whose
+    `.[valid]` is never read carries no valid, so its content counts as
+    valid; the compile-time proof does not see through a call port (a
+    callee's valid that folds to a constant is used, any other is an opaque
+    bit, so such a commit keeps a run-time check); and units read from
+    Verilog and `fluid` units take no hidden valid port.
+
+Inside a `fluid` block the same read *waits* instead: the stage does nothing
+this cycle and the token is held (see [Fluid blocks](06d-fluid.md)).
 
 
 ## Variable initialization
@@ -1404,10 +1619,12 @@ optional (`.[valid]` attribute).
 The `const` and `mut` statements require an explicit initialization value for
 each cycle. There are exactly two ways to produce an undefined value:
 
-* **`nil`** — the variable is *invalid* (`.[valid]==false`). Reading it is
-  an assertion error at simulation and a compile error at elaboration
-  wherever the compiler can prove the read. Use `nil` when there is no
-  meaningful value yet.
+* **`nil`** — the variable is *invalid* (`.[valid]==false`). Using it is
+  an error: a compile error wherever the compiler can prove it, otherwise a
+  simulation and formal error (see
+  [Reading an invalid value](#reading-an-invalid-value)). Use `nil` when
+  there is no meaningful value yet. On a `reg` it declares an empty
+  register (see [Registers and valid](#registers-and-valid)).
 * **`0sb?`** (and related bit-literal forms like `0ub101?`, `0ub??10`) —
   unknown bits, behaving like Verilog `x`. The variable is still *valid*
   from the optional standpoint; only the bits are unknown. Use this for
@@ -1420,19 +1637,19 @@ expression.
 
 ```pyrope
 mut a:Signed = 0
-cassert(a==0 and a.[valid] and a.[valid])
+cassert(a == 0 and a.[valid])
 
 mut b:Signed = nil
-cassert(b==nil and b.[valid] == false and not b.[valid])
+cassert(b.[valid] == false and not b.[valid])
 b = 0
-cassert(b==0 and b.[valid] and b.[valid])
+cassert(b == 0 and b.[valid])
 
 mut d:[] = ()              // empty tuple literal
-cassert(d != nil and d.[valid])
+cassert(d.[valid])
 
-mut e:Signed = 0sb?           // valid but with unknown bits
-cassert(e.[valid])           // validity does not require known bits
-cassert(e != 0)              // error: comparison is unknown, so cassert fails
+mut e:Signed = 0sb?        // valid but with unknown bits
+cassert(e.[valid])         // validity does not require known bits
+cassert(e != 0)            // error: comparison is unknown, so cassert fails
 ```
 
 The same rules apply when a tuple or a type is declared. Tuple fields must

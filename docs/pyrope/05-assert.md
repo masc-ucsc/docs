@@ -79,8 +79,16 @@ next depends on where the lambda sits:
 A design-body `assert` or `assume` inside an `if`/`elif`/`else` branch, a
 `match` arm, or a conditionally called module (`if en { child(...) }`) inherits
 its enclosing path guard — `if cond { assert(x) }` checks `cond implies x`, and
-`if en { child(...) }` checks `child`'s obligations only while `en` holds.
+`if en { child(...) }` checks `child`'s obligations under the token valid of
+each stage (`en` delayed by that stage's cycle, see
+[Conditional stateful calls](06b-instantiation.md#conditional-stateful-calls-and-clockreset-domains)).
 `cassert` remains an unconditional elaboration-time check.
+
+Assertions are also commit points for optional validity (see
+[Reading an invalid value](04-variables.md#reading-an-invalid-value)): an active
+`assert` or `assume` that reads an operand whose `.[valid]` is `false` fails
+(`invalid-read`). Guard optional values explicitly in the assertion, e.g.
+`assert(foo.[valid] implies foo > 3)` or `assert(foo.[valid] and foo > 3)`.
 
 ```pyrope
 if cond {
@@ -215,11 +223,11 @@ An `assert` in a design body is checked in the run window after reset; an
 whole reset story — write `assert_always` when the claim must survive reset.
 
 !!! NOTE "Not implemented"
-    Valid-based gating (skipping a check while any operand is `.[valid]`-false)
-    does not exist: only the condition itself is wired into the obligation.
-    Neither does the `always_` statement family (`always_assert`,
-    `always_cassert`, `always_assume`, `always_cover`, `always_covercase`) —
-    the implemented spelling is `assert_always`.
+    The `always_` statement family (`always_assert`, `always_cassert`,
+    `always_assume`, `always_cover`, `always_covercase`) does not exist —
+    the implemented spelling is `assert_always`. (Checks are never auto-skipped
+    when an operand's `.[valid]` is false: reading an unguarded invalid value in
+    an active check is an error — see [Guarded verification statements](#guarded-verification-statements).)
 
 ## Random
 

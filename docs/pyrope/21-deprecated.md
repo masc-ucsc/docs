@@ -17,7 +17,17 @@ The plan is to add something like this feature in the future, once a cleaner imp
 
 ## Fluid pipelines
 
-The plan is to re-add the fluid pipelines syntax, but all the other features must be added first.
+Fluid pipelines are back as the `fluid` lambda kind, with the rules described
+in [Fluid Blocks](06d-fluid.md) (lowered by LiveHD, except fluid storage). The spelling changed:
+
+| Old | Now |
+|-----|-----|
+| `variable?` (valid check) | `variable.[valid]` |
+| `variable!` (backpressure check) | `variable.[retry]` |
+| `keep variable` (read, do not consume) | `variable.[retry] = true` |
+| `try { }` | `try { }` (with optional `else { }`), inside `fluid` only |
+| every block was fluid | only `fluid` lambdas wait; elsewhere an invalid read is an error |
+| `step` / `yield` inside a block | not planned; `step` is a `test` statement |
 
 
 ## async/await and coroutines
@@ -242,10 +252,10 @@ an ordered value sits at bit 0, and each later entry stacks above it. The
 migration is mechanical — reverse the argument order and pack a tuple:
 
 ```pyrope
-const a:u4 = 0ub1010
-const b:u8 = 1
+const a:U4 = 0ub1010
+const b:U8 = 1
 
-const c:u12 = (b, a)#[..]    // was `concat(a, b)`: `a` still on top, `b` at bit 0
+const c:U12 = (b, a)#[..]    // was `concat(a, b)`: `a` still on top, `b` at bit 0
 ```
 
 An argument that was itself a tuple or an array becomes a `...` splice, because
@@ -255,21 +265,21 @@ too: `concat` gave field 0 the top of the lane's window, and `#[..]` gives
 entry 0 the bottom of it.
 
 ```pyrope
-const stages:[3]u8 = (1, 2, 3)
-const inp:u8 = 4
+const stages:[3]U8 = (1, 2, 3)
+const inp:U8 = 4
 
 // `concat(stages, inp)` was {stages[0], stages[1], stages[2], inp}. The
 // faithful translation lists the entries reversed, each bound to a typed name
 // first: an entry states its window with a DECLARED type, and an element read
 // carries none of its own.
-const s0:u8 = stages[0]
-const s1:u8 = stages[1]
-const s2:u8 = stages[2]
-const same:u32 = (inp, s2, s1, s0)#[..]
+const s0:U8 = stages[0]
+const s1:U8 = stages[1]
+const s2:U8 = stages[2]
+const same:U32 = (inp, s2, s1, s0)#[..]
 cassert(same == 0x01020304)
 
 // A `...` splice is NOT that layout -- it is {stages[2], stages[1], stages[0], inp}:
-const natural:u32 = (inp, ...stages)#[..]
+const natural:U32 = (inp, ...stages)#[..]
 cassert(natural == 0x03020104)
 ```
 
@@ -295,7 +305,8 @@ while some_condition {
 }
 ```
 
-Fluid constructs:
+Fluid constructs (see [Fluid pipelines](#fluid-pipelines) for the current
+spelling of the first three):
 
 * `variable?` check if `variable` valid bit is set
 * `variable!` check if `variable` has a fluid backpressure

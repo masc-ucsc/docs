@@ -515,8 +515,10 @@ constructs:
   appears. See [Wire](04-variables.md#wire-single-driver-combinational-nets).
 
 * For pipeline timing, use `stage[N]` (declaration modifier that pipelines
-  the whole RHS over `N` cycles; `mod`-only) and `foo@[N]` (pure timing type
-  check, legal in both `mod` and `pipe` bodies — it asserts the inferred
+  the whole RHS over `N` cycles; valid in `mod` and `fluid`, with
+  `fluid stage[N]` inserting retry-aware fluid registers — see
+  [Fluid blocks](06d-fluid.md#storage-is-explicit)) and `foo@[N]` (pure timing
+  type check, legal in both `mod` and `pipe` bodies — it asserts the inferred
   stage and never inserts flops).
 
 * For debug-only sampling over time (inside `assert`, `test`, `formal`, …),
@@ -528,7 +530,7 @@ constructs:
 `foo@[N]` is a pure cycle-alignment type check, never a flop insertion, and
 is legal inside both `mod` and `pipe` bodies. `foo@[3]` checks that `foo` is
 3 pipeline stages ahead of the lambda inputs. To actually delay a value, use
-`stage[N] lhs = rhs` (a `mod`-only construct) or `past[N](x)`. There is no
+`stage[N] lhs = rhs` (in `mod` or `fluid`) or `past[N](x)`. There is no
 future-cycle read in synthesizable code.
 
 To feed a register's next-state into both the register and a same-cycle
@@ -741,6 +743,45 @@ such as a reset (`acc.reset = clock < 2`; a Bool expression binds to a `Reset`
 without a cast). Outside a `tick` block, `clock` is undefined unless the test
 declares it. A harness never feeds a constant to a `Clock` input (`clk=1` is an
 error); it passes a real Clock such as the tick's `clock`.
+
+**Explicit clock waveform (half-cycle steps).** A test may instead drive a DUT's
+`Clock` input with a Bool expression, `acc.clk = (clock & 1) == 0`. That
+instance's clock is then the waveform the test writes, and each `step` is ONE
+clock event: the rising edge when the driven level goes 0 to 1, the falling edge
+when it goes 1 to 0, and only a settle when it does not change. The `tick` then
+counts half cycles, and what the test drives before a falling-edge `step` is
+the high phase: the value a negedge register (`posclk=false`), a latch open in
+the high phase, or a two-edge elastic stage samples. Binding the tick's clock
+(`acc.clk = clock`, or leaving the input unbound) keeps the ordinary
+one-`step`-per-cycle mode. A constant stays an error (`acc.clk = true`, or a name
+bound to one: `const lo = false` then `acc.clk = lo`), and so is an integer
+(`acc.clk = clock & 1`; write `(clock & 1) == 1`): the waveform is a Bool. A
+DUT with more than one `Clock` input cannot be driven this way yet (TBD). Only a
+test can do this: hardware never derives a clock from a Bool.
+
+```pyrope
+mod half(clk:Clock, d:U8) -> (qp:U8@[], qn:U8@[]) {
+  reg rp:U8:[clock_pin=clk] = 0                  // posedge
+  reg rn:U8:[clock_pin=clk, posclk=false] = 0    // negedge
+  rp = d
+  rn = d
+  qp = rp
+  qn = rn
+}
+
+test half.high_phase {
+  mut h = half
+  tick 8 {                          // 8 steps = 4 cycles
+    h.clk = (clock & 1) == 0        // even steps rise, odd steps fall
+    h.d   = clock + 10              // changes every half cycle
+    step
+    if (clock & 1) == 1 {
+      assert(h.qn == clock + 10)    // the fall saw the high-phase value
+      assert(h.qp == clock + 9)     // the posedge register held
+    }
+  }
+}
+```
 
 ```pyrope
 mod counter(enable:Bool) -> (value:U8@[0]) {

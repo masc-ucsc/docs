@@ -91,13 +91,20 @@ literals (`0sb?` / `0ub?`) and `nil`:
   or faster circuit. Unknowns do not imply that a condition is unreachable;
   use `assume` to express those constraints.
 
-* **`nil` (invalid)**: An invalid value that must never be used in any
-  expression. Any arithmetic or decision with `nil` triggers a simulation
-  assertion error. The only allowed operation is copying or checking for
-  validity (`x.[valid]` returns false for `nil`). The compiler must prove that all
-  `nil` uses are eliminated at compile time, or a compile error is generated.
-  `nil` never exists in synthesized hardware — it is a compile-time and
-  simulation-time safety mechanism.
+* **`nil` (invalid)**: Marks a value whose `.[valid]` is `false`. Reaching an
+  operator or condition with a literal or compile-time-known `nil` is a compile
+  error (`nil-operand`). At runtime, an invalid value may flow through
+  speculative expressions (propagating `.[valid] == false`); outside `fluid`
+  blocks, an error (`invalid-read` — at compile time where provable, else at
+  simulation and formal verification) is raised only if the invalid value is
+  *committed*: written into a non-empty register or memory, presented as valid
+  on a top-level (or forced-valid) output, or checked by an `assert`/`assume`
+  (`puts` and `print` still print, rendering invalid data as `inv`/`x`). Inside
+  a `fluid` block, reading an invalid fluid input waits instead. `nil` never
+  exists as a separate value in synthesized hardware — synthesis treats
+  invalid payloads as don't-care (`0sb?`). See
+  [Reading an invalid value](04-variables.md#reading-an-invalid-value) and
+  [Fluid blocks](06d-fluid.md).
 
 ```pyrope
 const masked = 0ub? | 1         // may resolve to 1 or remain unknown
@@ -317,16 +324,16 @@ backticks, while `` `ELSE` `` and `` `u8` `` are non-reserved words and format
 as `ELSE` and `u8`.
 
 The built-in type words `U<N>`, `S<N>`, `Unsigned`, `Signed`, `Bool`, `String`,
-`Clock`, and `Reset` ([type system](07-typesystem.md)) are reserved words too.
+`Clock`, `Reset`, and `Clear` ([type system](07-typesystem.md)) are reserved words too.
 `U<N>` and `S<N>` stand for `U` or `S` followed by any digit string (`U0`,
 `U1333`, `S99999999`). They cannot be declared or used as a variable, port,
 parameter, lambda, or field name, not even after a `.` (`foo.U33` is an error);
 a name with that spelling must be backticked, and `` `U4` `` is then a
 variable, never the type (`` foo.`U33` `` is a field). Only these exact
-spellings are reserved: `Clock` and `Reset` need backticks as names, but the
-lowercase `clock` and `reset` are ordinary names (so the minted `clock:Clock`
-and `reset:Reset` inputs need no backticks), and so are `BOOL`, `STRING`, or
-`UNSIGNED`.
+spellings are reserved: `Clock`, `Reset`, and `Clear` need backticks as names,
+but the lowercase `clock`, `reset`, and `clear` are ordinary names (so the minted
+`clock:Clock` and `reset:Reset` inputs need no backticks, and `clear=` is a
+plain named argument), and so are `BOOL`, `STRING`, or `UNSIGNED`.
 
 The old lowercase type spellings are ordinary identifiers: `u`, `s`, or `i`
 followed by digits (`u8`, `s4`, `i32`), `bool`, `boolean`, `unsigned`,
@@ -472,8 +479,9 @@ call. This allows to have `puts` calls in `functions`.
 
 Pyrope only supports anonymous lambdas, but the lambdas can have attributes that restrict
 the lambda functionality to combinational only (`comb`), pipeline stages
-that have all the outputs with the same delay (`pipe`), or modules that can
-do anything — including orchestrating pipelined calls with explicit timing
+that have all the outputs with the same delay (`pipe`), latency-insensitive
+transactional streams (`fluid`), or modules that can
+do anything — including orchestrating pipelined and fluid calls with explicit timing
 (`mod`). [Lambda section](06-functions.md) has more details on the allowed
 syntax.
 
@@ -495,9 +503,11 @@ Pyrope naming for consistency:
 
 * `mod` has no constraints on registers or output structure (can be Mealy or Moore), operates cycle by cycle, and is also the kind used to orchestrate pipelined calls — `stage[N]` and `@[N]` are the timing constructs available inside `mod`. Unlike `pipe`, each `mod` output declares its own landing cycle `@[N]` (`N` from `0` to `n`) at the interface (`mod f(a:U8) -> (x:U8@[2], y:U8@[0])`); a cycle-0 output is a combinational feedthrough, legal in `mod` but forbidden in `pipe`. To generate an LGraph module (for Verilog or simulation), the concrete `comb`/`pipe`/`mod` interface must be fully typed and have a fixed port list. This can be written directly in the declaration, or deferred until a call binds untyped parameters, generics, and varargs to concrete declared actuals. A `comb` with an untyped input or generics is a template: it is always inlined and never generates its own LGraph. A fully typed `comb` (even one with a defaulted input) is a normal unit with its own LGraph.
 
-* `stage` is a reserved declaration modifier used inside `mod` blocks.
+* `fluid` (partly implemented, see the status note in [Fluid blocks](06d-fluid.md)) is a latency-insensitive transactional block with valid/retry handshakes on its inputs and outputs; it may instantiate `comb`, `pipe` (via `stage[N]`), and `fluid` (a `mod` only from a raw `::[fluidcheck=false]` body), and may be instantiated inside `mod` and `fluid` (see [Fluid blocks](06d-fluid.md)).
 
-* `comb`, `pipe`, or `mod` that declares `self` as its FIRST parameter is also called a method; methods may be called via UFCS (`obj.method(...)`) or directly (`method(obj, ...)`)
+* `stage` is a reserved declaration modifier used inside `mod` and `fluid` blocks (`fluid stage[N]` inserts retry-aware fluid registers in `mod` and `fluid`).
+
+* `comb`, `pipe`, `mod`, or `fluid` that declares `self` as its FIRST parameter is also called a method; methods may be called via UFCS (`obj.method(...)`) or directly (`method(obj, ...)`)
 
 
 ## Evaluation order
@@ -545,9 +555,10 @@ those have no side-effects, and hence the evaluation order is not important.
 
 A `pipe` can update state internally and has one or more cycle delays. As
 such, `pipe` statements can do many calls to `comb` lambdas, but not to
-other `pipe` lambdas. `pipe` lambdas can only be called inside `mod`
-lambdas, where their outputs are consumed via `stage[N]` with an explicit
-latency.
+other `pipe` lambdas. `pipe` lambdas can only be called inside `mod` and
+`fluid` lambdas, where their outputs are consumed via `stage[N]` with an
+explicit latency (inside `fluid`, a `pipe` token must not be droppable — see
+[`pipe` inside a fluid path](06d-fluid.md#pipe-inside-a-fluid-path)).
 
 
 

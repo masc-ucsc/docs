@@ -84,6 +84,20 @@ mut mem4:[13] = 0          // array 13 entries size, initialized to zero
 reg mem5:[4]U3 = (1,2,3,4) // mem 4 entries 3 bits each, initialized
 ```
 
+`= 0sb?` is the don't-care for every element type: `mut d:[2]U32 = 0sb?`,
+`mut b:[4]Bool = 0sb?` and `mut s:[2]S8 = 0sb?` all start with unknown
+contents (its sign bit is `?`, never a negative value). The rule is the
+scalar one: a `Bool` element takes only a single unknown bit (`0sb?` or
+`0ub?`), so `mut b:[2]Bool = 0ub1?` (2 or 3) is an error, and an unsigned
+element takes a value whose sign bit is `?` but not one whose sign bit is a
+known 1 (`mut a:[4]U8 = 0sb1?`, -2 or -1, does not fit).
+
+A lane of a `[N]Bool` array is a `Bool` and a lane of a `[N]U4` array is a
+`U4`, whether the index is a constant or a runtime value and whether the
+array is a `mut`, a `reg` or an array port (so `U1(q[i])` and
+`o:Bool = q[0]` need no extra cast, while `q[1] + 1` on a `[N]Bool` and
+`if q[1]` on a `[N]U1` are type errors, as for a scalar).
+
 A `for` loop whose body writes a memory or a `reg` array is always unrolled,
 one write per iteration; it is never kept as a compact (rolled) loop.
 
@@ -225,7 +239,7 @@ named `reset` is then a compile error). An instantiating caller auto-wires its
 own single `Reset` to that input; a caller with two or more `Reset` inputs must
 bind it explicitly. With two or more `Reset` inputs in the module itself, name
 the reset with `reset_pin=`. The memory is clocked the same way: by the
-module's single `Clock` input (minted as `clock:Clock` when there is none)
+module's single `Clock` variable (minted as `clock:Clock` when there is none)
 unless `clock_pin=` names another. The binding is by type (`Clock`/`Reset`,
 see [Type system](07-typesystem.md)), never by name.
 
@@ -238,11 +252,19 @@ update, which are suppressed for as long as the reset is held, and a suppressed
 write is not forwarded to a same-cycle read: a read during reset returns the
 committed contents.
 
+A [clear](04b-attributes.md#implicit-clear) acts on a memory exactly like its
+reset: a memory with an initializer is restored, one without a reset is left
+alone. A memory that must keep its contents through a flush (a cache, a
+predictor table) opts out with `clear_pin=false`.
+
 `initial=<contents>` (the packed contents, entry 0 in the low `bits`) is the
 same pin: next to an initializer it must spell the same value, and it is a
 compile error otherwise. Spell `= nil` (or `= 0sb?`) for an array with no reset
 value at all: no reset is bound and the contents are undefined until written —
-or given by `initial=` alone, which is then power-on contents only.
+or given by `initial=` alone, which is then power-on contents only. Unlike a
+scalar register declared `= nil` (an
+[empty register](04-variables.md#registers-and-valid)), a memory keeps no valid
+bit per entry.
 
 A file preload is a separate startup contract:
 `reg code:[256]U32 = std.readmemh("program.hex")` loads the image once at
@@ -339,7 +361,7 @@ is a typical decode stage from an in-order CPU:
     ```pyrope
     mut rf:[32]S64 = 0sb?
 
-    reg a:(data1:S64, data2:S64) = nil
+    reg a:(data1:S64, data2:S64):[reset_pin=false] = nil
 
     data_rs1 = a.data1
     data_rs2 = a.data2
@@ -550,8 +572,11 @@ assert(x4[3]) // error: out of bounds index
 ### Reset and initialization
 
 Like the `const` and `mut` statements, `reg` statements require an initialization
-value. While `const`/`mut` initialize every cycle, the `reg` initialization is the
-value to set during reset.
+value (a `reg` without one is the compile error `reg-needs-init`). While
+`const`/`mut` initialize every cycle, the `reg` initialization is the value to
+set during reset. `0sb?` sets no reset value at all: `reg r:U8 = 0sb?` and the
+explicit `reg r:U8:[reset_pin=false] = 0sb?` are the raw register (no reset, an
+unknown power-on value), on a scalar as on an array.
 
 
 Like in `const`/`mut` cases, the reset/initialization value can use the traditional
@@ -562,17 +587,14 @@ fail with unknowns.
 
 
 ```pyrope
-reg r_ver = 0sb?
+reg r_ver:U8 = 0sb?       // raw: no reset, unknown power-on value
+reg r:U8 = nil            // empty register: invalid after reset until written
 
-reg r = nil
-mut v = nil
+assert(not r.[valid])
+assert(r_ver.[valid])     // valid, with random 0/1 bits per simulation run
 
-assert(v == 0 and r == 0)
-
-assert(!(r_ver != 0)) // it will randomly fail
-assert(!(r_ver == 0)) // it will randomly fail
-assert(!(r_ver != 0sb?)) // it will randomly fail
-assert(!(r_ver == 0sb?)) // it will randomly fail
+assert(!(r_ver != 0))     // may randomly fail depending on the seed
+assert(!(r_ver == 0))     // may randomly fail depending on the seed
 ```
 
 

@@ -63,12 +63,14 @@ the register within the cycle, copy it into a local:
     `reset_pin=false` means no reset. A `Clock` is never bound to a constant:
     `clock_pin=0` is a compile error.
 
-Without `clock_pin`/`reset_pin`, a `reg` binds by type to the module's
-single `Clock` input and single `Reset` input, whatever their names. A
-module with two or more `Clock` (or `Reset`) inputs must name the pin on each
-register, as in `clock_pin=my_clk` above. `Clock` and `Reset` are defined in
+Without `clock_pin`/`reset_pin`/`clear_pin`, a `reg` binds by type to the
+module's single `Clock` variable, single `Reset` input, and single `Clear`
+input, whatever their names. A module with two or more `Clock` variables (or
+two or more `Reset`/`Clear` inputs) must name the pin on each register, as in
+`clock_pin=my_clk` above. `Clock`, `Reset`, and `Clear` are defined in
 [Type system](07-typesystem.md); the binding rules are in
-[Implicit clock and reset](04b-attributes.md#implicit-clock-and-reset).
+[Implicit clock and reset](04b-attributes.md#implicit-clock-and-reset) and
+[Implicit clear](04b-attributes.md#implicit-clear).
 
 ## Retiming
 
@@ -112,6 +114,34 @@ The three forms behave as follows:
   accordingly. Any range spelling is accepted (`pipe[A..=B]`, `pipe[A..+N]`);
   the `[...]` argument is just a range.
 
+The depth `N` (and a `stage[N]` count) is a literal, a compile-time
+constant, or a generic of the lambda that declares it; a generic is folded
+when the lambda is specialized, so each specialization has its own literal
+depth:
+
+```pyrope
+pipe[latency] mul<latency=3>(a:U64, b:U64) -> (c:U64) { wrap c = a * b }
+
+mod unit<latency=3>(go:Bool, a:U64, b:U64) -> (p:U64@[]) {
+  mut r:U64 = nil
+  if go {
+    stage[latency] t = mul<latency=latency>(a, b)   // the pipe and the stage agree per specialization
+    r = t
+  }
+  p = if r.[valid] { r } else { 0 }
+}
+```
+
+The folded value follows the rules of a literal one: an integer of at least 1
+(`mul<latency=0>(a, b)` is `invalid-pipe-depth`, a generic `stage[latency]`
+bound to 0 is `invalid-stage-count`). A call that takes the generic's default
+(`mul(a, b)`) is a pipe of the default depth like any other bind, and a
+caller's `stage[M]` is checked against the folded depth as against a literal
+one. A depth that names anything else is `invalid-pipe-depth`
+(`invalid-stage-count` for a stage). Inside a `fluid` body the stage count of
+a pipe call stays a literal (`fluid-stage-count`), which must equal the
+folded depth of the pipe it calls (`fluid-pipe-latency`).
+
 ### The `pipe` contract
 
 A `pipe` makes two promises — one behavioral, one structural:
@@ -144,6 +174,90 @@ pipeline (see [Fluid blocks](06d-fluid.md#relation-to-optional-valid)).
     closed through a `pipe` is sequential by construction. A `mod` can
     instantiate `pipe`s in feedback topologies without creating
     combinational loops, and loop checking stays modular.
+
+### Calling a `pipe` conditionally
+
+A `pipe` handles *tokens*. An unconditional call starts one every cycle. A
+call under a condition starts one only when the condition holds, and that
+condition is the token's `.[valid]`:
+
+```pyrope
+pipe[3] mul(a:U16, b:U16) -> (c:U32) { c = a * b }
+
+mod sparse(start:Bool, a:U16, b:U16) -> (reg total:U48@[3] = 0) {
+  if start {
+    stage[3] p = mul(a, b)      // one token per cycle in which `start` holds
+    wrap total = total + p      // runs at cycle 3 of that token
+  }
+}
+```
+
+* **In-flight tokens complete.** A token started at cycle `t` lands at
+  `t+N`, whatever the condition does afterwards. The condition never freezes
+  the pipe: it only decides whether a new token enters.
+* **Each stage follows its token.** A stage flop holds the valid of the token
+  it transports and is clocked only for a valid token. This is the clock
+  gating described above, now driven by the call condition.
+* **One valid chain per token.** The caller already keeps the token's valid
+  up to the cycle the result lands (the result's `.[valid]` and the
+  statements that read it), and the stages inside the `pipe` load from the
+  taps of that same chain, so `sparse` above keeps three one-bit valid
+  registers, not three in the caller and two more in `mul`. A reset or a
+  clear of the caller empties the chain, so a token in flight is dropped
+  inside the pipe too. A `pipe` with its own reset or clear (a `Reset` or
+  `Clear` input, declared or implied) keeps its own chain, which follows
+  them. (In LiveHD a `pipe` with one fixed latency `N >= 2` on every output,
+  at most one `Clock` and no reset or clear of its own takes the taps as
+  the hidden inputs `__valid_v1` .. `__valid_v<N-1>`, beside its activation
+  `__valid`; a declared port with one of those names is the error
+  `valid-tap-collision`.)
+* **State registers ignore bubbles.** A state register (an accumulator, a
+  counter), a memory write and the valid of a `= nil` register are written
+  only when the token at their stage is valid, so a cycle without a token
+  leaves them unchanged. A reset or a clear is not a token: it lands in its
+  own cycle, also on an `async=true` register.
+* **The result carries valid.** Statements that read the result inside the
+  conditional block run for the token that produced it. Elsewhere the read
+  must be guarded by `p.[valid]`; committing an invalid result is an error
+  (see [Reading an invalid value](04-variables.md#reading-an-invalid-value)).
+* **A `pipe` is never stalled by its consumer.** Its output cannot be
+  retried, and a result nobody reads is simply dropped. To stall a pipe on
+  purpose, bind its `Clock` to an explicit gated clock. Inside `fluid` code a
+  token that could be dropped is an error (see
+  [`pipe` inside a fluid path](06d-fluid.md#pipe-inside-a-fluid-path)).
+* **A clear empties it.** A `Clear` bound at the call drops the tokens in
+  flight and resets the state registers that do not opt out
+  (see [Implicit clear](04b-attributes.md#implicit-clear)).
+
+A stage flop of depth `N` is `N` registers, one per stage, and each loads
+only under the valid of the token at its stage: the enable a clock gate (or
+the simulator's update guard) reads directly. The payload of an absent token
+is never written, so the registers of a stage that holds no token keep their
+old value and toggle nothing. The one exception is a stage that loads before
+its token's condition exists: in `stage[1] c = s; if c { stage[2] y = b }`
+(`b` a cycle-0 value) the first register of `y` loads every cycle and the
+second loads under `c`. A value read through an array lane (`a[i]`) is timed
+like any other, and a constant lands with its condition.
+
+One select reads one token valid, so the results merged into a variable by
+the `if` that starts them must land in the same cycle: `if g { stage[2] t =
+p2(a); x = t } elif h { stage[1] u = p1(a); x = u }` is the compile error
+`stage-merge-latency` (give each result its own variable, read under its own
+`.[valid]`, or pad the shorter one with `stage[N]`).
+
+An `if` or `match` expression whose arm calls a `pipe` follows the same
+rule as the statement form: `o = if start { mul(a, b) } else { 0 }` is
+`if start { o = mul(a, b) } else { o = 0 }`, and its select reads the token
+valid of the cycle the result lands at. An unconditional call is the
+same whether or not the callee is also called under a condition somewhere
+else: its tokens are valid from the first cycle.
+
+!!! WARNING "TBD"
+    A `clear=` at the call does not drop the tokens of a callee with no
+    clearable state (the valid flops of the caller follow the caller's own
+    clear). See
+    [Conditional stateful calls](06b-instantiation.md#conditional-stateful-calls-and-clockreset-domains)
+    and [Implementation status](15-tbd.md).
 
 ### Registers inside a `pipe`: state vs stage
 
@@ -417,6 +531,8 @@ two complementary timing mechanisms for strong compile-time checking:
   the *action* that inserts or chooses pipeline stages.
   `stage[N] lhs = rhs` reads as "`lhs` is `rhs` delivered `N` cycles later".
   `N` must be positive; use a plain assignment for same-cycle delivery.
+  Without a type, `lhs` keeps the width and sign of `rhs` (`stage[1] t = a - 200`
+  delivers a negative value).
 
 * **`foo@[N]`** on a variable use: a pure **type check** asserting that `foo`
   lands at cycle `N`. It never inserts flops; a mismatch is a compile error.
@@ -436,7 +552,7 @@ trigger delay flop insertion use an explicit `stage[N]` declaration or
   `wire` and read that net (see
   [Wire](04-variables.md#wire-single-driver-combinational-nets)).
 * `stage[N]` picks how many pipeline stages the RHS `pipe` call inserts
-  (`mod` only). A `pipe` may accept a single fixed count or a range; the
+  (`mod` and `fluid`). A `pipe` may accept a single fixed count or a range; the
   caller picks within it with `stage[N]`. `N` must be positive; `stage[0]` is
   a compile error and should be written as a plain assignment. `stage[A..=B]`
   accepts any positive count in the range, and `stage[]` lets the toolchain
@@ -447,8 +563,12 @@ trigger delay flop insertion use an explicit `stage[N]` declaration or
 * `next`, `eventually`, `rose`, … (debug only) cover future-peek and
   window-quantified sampling.
 
-`stage[N]` is only valid inside `mod` blocks. It is not allowed in `comb`
-(pure combinational) or `pipe` (fixed-latency pipeline). `@[N]`, being a
+`stage[N]` is valid inside `mod` and `fluid` blocks (it is not allowed in
+`comb` or `pipe`). Plain `stage[N]` inserts fixed-latency pipeline stages
+(inside `fluid`, a token in it must not be droppable — see
+[`pipe` inside a fluid path](06d-fluid.md#pipe-inside-a-fluid-path));
+`fluid stage[N]` (valid in both `mod` and `fluid`) inserts retry-aware
+fluid registers (see [Storage is explicit](06d-fluid.md#storage-is-explicit)). `@[N]`, being a
 pure check that never changes the hardware, is legal inside both `mod`
 and `pipe` bodies (in a `pipe` it asserts the value's inferred stage σ);
 it is rejected in `comb`, where every value is by definition at cycle 0.
@@ -536,6 +656,13 @@ hardware contract and must be known at elaboration time — whereas software
 `await` is dynamic suspension with runtime-determined latency. Also, `@[N]`
 has no software counterpart; it is a hardware-specific type check for
 multi-input cycle alignment.
+
+The caller is never suspended. A [conditional call](#calling-a-pipe-conditionally)
+starts one operation and returns at once; the bound variable plays the role of
+the future, its `.[valid]` says whether a result arrived, and the statements
+that read it are the continuation. The "outstanding requests" a software runtime
+tracks are the valid bits of the stage flops. Dynamic latency and backpressure
+belong to [fluid blocks](06d-fluid.md).
 
 ```mermaid
 graph TD

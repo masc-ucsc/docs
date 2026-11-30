@@ -676,6 +676,24 @@ const test2 = enum(a, b)         // error: no expression form, write `enum Test2
 The `enum` keyword does not reference scope variables unless the reference is
 on the right-hand-side.
 
+A plain `enum` is private to its file. `pub enum` at file scope exports it, so a
+producer and a consumer share a port type and its named values. An importer
+names the enum `pkg.E` as a type and its entries `pkg.E.name`:
+
+```pyrope
+// Commands.prp
+pub enum MemCmd:U5 = (load=0, store=1)
+
+// Decode.prp
+const commands = import("Commands")
+pub comb isStore(cmd:commands.MemCmd) -> (yes:Bool) {
+  yes = cmd == commands.MemCmd.store
+}
+```
+
+`pub` is only valid on a file-scope enum, and importing a plain `enum` is an
+error (`not pub`).
+
 
 If an external variable wants to be used as a field, there has to be an explicit
 expression with a string type or a named tuple.

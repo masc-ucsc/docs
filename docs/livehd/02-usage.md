@@ -76,6 +76,20 @@ compilation chooses a fixed limit when launched. ABC keeps the independent
 `--set abc.threads=N` limit (0 selects its automatic cap). The former
 `formal.jobs`, `sim.jobs` and `synth.threads` settings are retired.
 
+`lhd sim` speed knobs live under `sim.tune.*` and never change a simulated
+value. `--set sim.tune.region=off|on|auto` (default `auto`, since 2026-11-29) controls
+token-region kernels: a register that loads only under a runtime guard (a
+stage payload under its token valid, a clock-gate activation) holds while the
+guard is off, so the logic only it needs is compiled into kernels the
+simulator calls only while the guard holds, with no change check. `on` forms
+every region of at least 32 words of code (64 without activity gating);
+`auto` forms only the regions a static cost model expects to pay, none in a
+small design that is one kernel without them, and gates a design too large
+for activity gating when the regions it would take gated cover a large share
+of it (and keeps it ungated when fewer survive once it is cut). The numbers
+behind `auto` are in `pass/lg2lnast/README.md` (`lhd describe
+sim.tune.region` prints the option's help).
+
 ## Typed inputs and outputs (kinds)
 
 Every input/output is a typed slot `KIND:PATH`. The main IR kinds:

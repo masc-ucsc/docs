@@ -10,14 +10,13 @@ hints, or even interact with the synthesis flow to read timing delays.
 
 A key difference between attributes and tuple fields is that attributes are
 compile-time metadata interpreted by the compiler flow. `valid` and `retry`
-are the only runtime exceptions: they temporarily use attribute syntax
-because a better syntax for the fluid handshake signals has not been settled.
-[Fluid support](06d-fluid.md) is not fully implemented.
-Fluid also defines `x.[fire]` as shorthand for
-`x.[valid] and !x.[retry]`; it is derived from those two signals.
+are the only runtime exceptions: they represent the token handshake signals
+using attribute syntax (with `x.[fire]` derived as shorthand for
+`x.[valid] and !x.[retry]`; `valid` and `retry` are independent signals).
+[Fluid](06d-fluid.md) lambdas and fluid stages (in a `fluid` body and in a `mod`) lower in LiveHD.
 
 Internally, types are also propagated as attributes, but basic types can only be
-an integer (`Unsigned`/`Signed`), `Bool`, `String`, `Clock`, or `Reset` (see
+an integer (`Unsigned`/`Signed`), `Bool`, `String`, `Clock`, `Reset`, or `Clear` (see
 [Type system](07-typesystem.md)).
 
 
@@ -37,8 +36,8 @@ There are two operations that can be done with attributes: **set** and
 **read**. The two operations have distinct syntax so the reader (and the
 parser) can never confuse them.
 
-* **Set** (`var::[attr]`): only allowed at *declaration* sites — `mut`,
-  `reg`, `const`, `comb`, `pipe`, `mod` — and on tuple fields at the point
+* **Set** (`var::[attr]`): only allowed at *declaration* sites — `mut`, `wire`,
+  `reg`, `const`, `comb`, `pipe`, `mod`, `fluid` — and on tuple fields at the point
   they are introduced. The set binds the attribute to all uses of the
   variable. If no value is given, the attribute is set to `true`. E.g:
   `reg counter::[clock_pin=clk1] = 0`, `const c::[debug] = 3`.
@@ -59,7 +58,8 @@ parser) can never confuse them.
 The two exceptions, `valid` and `retry`, represent *runtime* handshake signals
 rather than compile-time metadata. Their `.[...]` syntax can also appear on
 the LHS to drive the underlying wire (`self.[valid] = v != 33` or
-`req.[retry] = busy`); the fluid machinery remains TBD.
+`req.[retry] = busy`): on a fluid port, a value handed to a fluid call, or a
+fluid call result (see [Fluid Blocks](06d-fluid.md)).
 All other attributes (`max`, `bits`,
 `comptime`, `debug`, `key`, …) are read-only at use sites. Integer range
 metadata (`max`/`min`/`bits`/`sign`) comes from the declared type (except
@@ -146,15 +146,15 @@ cassert(b.[poison] and b==4)
 ```
 
 
-Attributes control fields like the default reset and clock signal. This allows
+Attributes control fields like the default reset, clear, and clock signal. This allows
 to change the control inside procedures. A `*_pin` attribute (`clock_pin`,
-`reset_pin`, ...) is always a connection: it connects the pin to the named
+`reset_pin`, `clear_pin`, ...) is always a connection: it connects the pin to the named
 wire, not to the wire's current value, so it takes the signal directly and is
 written without `ref` (`clock_pin=ref clk` is a compile error). A pin NAMES
-its signal: a `Clock`/`Reset`, a `U1`/`Bool` net (or a field of one), or a
+its signal: a `Clock`/`Reset`/`Clear`, a `U1`/`Bool` net (or a field of one), or a
 constant; an expression (`reset_pin=rst != 0`) is a compile error, so a
-computed reset is given a name first. A `Reset` is Bool-like, so
-`reset_pin=false` means no reset. A `Clock` is never bound to a constant, so
+computed reset or clear is given a name first. `Reset` and `Clear` are Bool-like, so
+`reset_pin=false` means no reset and `clear_pin=false` opts out of clear. A `Clock` is never bound to a constant, so
 `clock_pin` always names a `Clock` signal.
 
 ```pyrope
@@ -162,7 +162,8 @@ reg counter:U32 = 0
 
 reg counter2::[clock_pin=clk1]=0
 reg counter3::[reset_pin=rst2]=0
-reg counter5:U32:[reset_pin=false]=nil // OK, no reset
+reg counter5:U32:[reset_pin=false]=0sb? // OK, no reset (the raw register)
+reg counter10:U32                       // error: reg-needs-init (say = nil, = <value> or the raw form)
 reg counter6::[clock_pin=true]=0       // error: a Clock is never a constant
 reg counter7::[clock_pin=ref clk1]=0   // error: a pin takes the signal, no `ref`
 reg counter8::[reset_pin=rst2 or soft]=0 // error: a pin names a signal, not an expression
@@ -204,8 +205,9 @@ can be ignored if not supported by the tool:
 * `max_delay`, `min_delay`: synthesis optimizations checked at simulation
 * `max_load`, `max_fanout`, `max_cap`: synthesis optimization hints
 
-A clock or reset wire is not marked with an attribute: it is declared with the
-`Clock` or `Reset` type (see [Implicit clock and reset](#implicit-clock-and-reset)).
+A clock, reset, or clear wire is not marked with an attribute: it is declared with the
+`Clock`, `Reset`, or `Clear` type (see [Implicit clock and reset](#implicit-clock-and-reset)
+and [Implicit clear](#implicit-clear)).
 
 #### Block-scoped synthesis attributes (implemented)
 
@@ -293,7 +295,7 @@ Visibility is not an attribute: declarations are private by default, and the
 * `` `comptime` ``: indicates that the variable should be compile time or a compile error is generated
 * `` `const` ``: indicates that only one assignment to the variable can be done per cycle
 * `` `mut` ``: multiple assignments to the variable can be done
-* `` `type` ``: Either an integer (`Unsigned`/`Signed`) or `String` or `Bool` or `Clock` or `Reset` or `range` or complex tuple.
+* `` `type` ``: Either an integer (`Unsigned`/`Signed`) or `String` or `Bool` or `Clock` or `Reset` or `Clear` or `range` or complex tuple.
 * `size`: Number of unnamed entries in tuple or array (0 if no unnamed entries)
 * `fields`: string list (tuple) with tuple named fields
 
@@ -343,16 +345,22 @@ statement-level prefix on the assignment — see the
 
 Registers have the following attributes:
 
-* `valid`, `stop`: for elastic pipelines. `stop` is the canonical spelling —
-  it is the name in the attribute vocabulary and the `Fflop` cell pin
-  (`stop from next cycle`). `fire` is not an attribute: it is sugar for
-  `valid and !stop`. (TBD: nothing lowers either name yet.)
+* `valid`, `retry`: the token handshake. `valid` says the value is present;
+  on a register declared `= nil` it is the "holds a value" bit (see
+  [Registers and valid](04-variables.md#registers-and-valid)). `retry` is the
+  backpressure of [fluid](06d-fluid.md) values. `fire` is not stored: it is
+  sugar for `valid and !retry`. (`retry` lowers on fluid values, not on a
+  register: TBD with fluid storage. The `Fflop` cell pin keeps its older
+  name, `stop`.)
 * `async`: false by default, `async=true` selects an asynchronous reset
   (sensitive to the edge that asserts it: posedge, or negedge when
   `negreset`). This is the canonical spelling: the Verilog importer's
   inverse `sync=` (`sync=false` means `async=true`) is still accepted, with a
   deprecation warning
-* `initial`: reset value, loaded while the reset is asserted. With a `nil`
+* `initial`: reset value, loaded while the reset is asserted. On a scalar
+  register it is the reset value also beside `= nil`
+  (`reg x:U8:[initial=5] = nil` resets to 5 and binds the implicit reset like
+  `= 5`; the `nil` only fills the initializer slot). With a `nil`
   declaration and `reset_pin=false`, it instead supplies power-on-only contents
   (`reg q:U8:[initial=0xa5, reset_pin=false] = nil`), without creating a reset
 * `clock_pin`: the clock signal (`clock_pin=clk2`): a `Clock` input, a gated
@@ -364,7 +372,18 @@ Registers have the following attributes:
   first: `const any_rst = rst or soft`, then `reset_pin=any_rst`); defaults
   to the module's
   [implicit reset](#implicit-clock-and-reset). `reset_pin=false` means no
-  reset (the register must then be initialized with `nil`)
+  reset (the register must then be initialized with `0sb?`, the raw register,
+  or `nil`). An all-unknown initializer (`= 0sb?`) has no reset value, so
+  naming a reset signal beside it (`reset_pin=r`) is the error
+  `reset-pin-no-reset`
+* `clear_pin`: the clear signal (`clear_pin=flush`): the name of a `Clear` or
+  of a `Bool` net, never an expression (like `reset_pin`). It defaults to the
+  module's [implicit clear](#implicit-clear), and a clear acts on the register
+  exactly like its reset. `clear_pin=false` opts the register out: only the
+  reset restores it. Naming a clear on a register or register array that has
+  nothing to restore (`reset_pin=false`, `= 0sb?`, or `= nil` on an
+  array) is a compile error, and so is a constant other than `false`
+  (`clear_pin=true`)
 * `negreset`: active-low reset. `false` by default: a reset is active-high
   unless the register sets `negreset=true`. The reset's name carries no
   polarity (`rst_n` is active-high without `negreset=true`)
@@ -393,18 +412,23 @@ Registers have the following attributes:
   the name is accepted but no pass consumes it, so a register carrying it
   warns `reg-attr-not-lowered` and is retimed no differently)
 
-Pipestage accept the same register attributes but also two more:
-
-* `lat`: latency for the pipestage
-* `num`: maximum number of units allowed
+`fluid` lambdas may additionally carry protocol constraint attributes such as
+`fluid[lat=1..=70, ordered=true]` (see
+[Fluid blocks](06d-fluid.md#relation-to-pipe-stagen-and-n)).
 
 A register with a non-nil initializer needs a reset input. Whether that
 reset is synchronous or asynchronous is **target-dependent**, so it is an
 elaboration flag rather than a per-register default: `compile.upass.reset_style`
 (`sync` | `async`, default `sync` — FPGA-typical) selects how every
 implicit-reset flop wires its reset. A per-register `async` attribute (above)
-overrides the flag for that register. `reg foo = nil` declares a register with
-**no** reset.
+overrides the flag for that register. `reg foo = nil` declares a register
+whose payload has **no** reset. It starts *empty*: reset and clear return its
+`.[valid]` to false, and that bit is hardware only if something reads it
+(see [Registers and valid](04-variables.md#registers-and-valid)).
+`reg foo:[reset_pin=false] = 0sb?` is the raw register with no reset at all
+(an unknown is no reset value, so `= 0sb?` alone is raw as well; the older
+`reg foo:[reset_pin=false] = nil` means the same). A `reg` with no
+initializer is the error `reg-needs-init`.
 
 #### Implicit clock and reset
 
@@ -415,16 +439,48 @@ their names (both types are defined in
 distinct types (`Clock does Bool` is false). A register without
 `clock_pin`/`reset_pin` uses the module's implicit clock and reset:
 
-* Implicit clock: the module's single `Clock` input, whatever its name.
+* Implicit clock: the module's single `Clock` variable, whatever its name. The
+  module's `Clock` variables are its `Clock` inputs (a `Clock` field of a tuple
+  port included) plus every clock the module introduces: the result of
+  `Clock(clock_pin=..., enable=...)`, a local declared `:Clock` (`wire pclk:Clock`),
+  and a `Clock` output of a child instance. Variables are counted, not nets: a
+  `wire pclk:Clock` that a configuration drives from the input clock itself is
+  still a second `Clock` variable. A conditional stateful call
+  (`if en { child(...) }`) introduces no named `Clock` and does not count.
 * Implicit reset: the module's single `Reset` input, whatever its name. It is
   active-high unless the register sets `negreset=true`; a name ending in `_n`
-  has no meaning.
-* Two or more `Clock` inputs leave no implicit clock: every register must name
-  its clock with `clock_pin=x`, and one that relies on the implicit clock
-  is a compile error. Two or more `Reset` inputs likewise require
-  `reset_pin=x`.
+  has no meaning. A derived reset is a `Bool` expression, so only `Reset` inputs
+  are counted.
+* No `Clock` variable: `clock` is inferred (minted, below). Exactly one: every
+  register, memory, stage and child `Clock` input that needs a clock uses it.
+  Two or more leave no implicit clock: every register must name its clock with
+  `clock_pin=x`, every child `Clock` input is bound by name, and one that relies
+  on the implicit clock is a compile error (`clock-ambiguous`). Two or more
+  `Reset` inputs likewise require `reset_pin=x`. The module is then explicit in
+  every configuration:
+
+  ```pyrope
+  pub mod gated(clk:Clock, rst:Reset, en:Bool, d:U8) -> (q:U8@[], q2:U8@[]) {
+    const gclk = Clock(clock_pin=clk, enable=en)   // a second Clock variable
+    reg a:U8:[clock_pin=gclk] = 0
+    reg b:U8:[clock_pin=clk] = 0                   // not just `reg b:U8 = 0`
+    a = d
+    b = d
+    q = a
+    q2 = b
+  }
+  ```
+
+  A `stage[N]` has no `clock_pin` spelling: where a module has several `Clock`
+  variables, write the delay as a `reg` that names its clock.
+
+  To keep a register implicit, put the gated logic in a child with a single
+  `Clock` input and bind the gate at the call (`child(clk=gclk, ...)`): inside
+  the child every register is implicit.
 * A module with registers and no `Clock` (or `Reset`) input gets one minted:
-  `clock:Clock` (or `reset:Reset`). A module also mints one when an instance
+  `clock:Clock` (or `reset:Reset`). The minted one cannot be named in the body
+  (reading `clock` is an undefined read): declare `clock:Clock` as an input to
+  name it, for instance to gate it. A module also mints one when an instance
   in it needs its clock (or reset) auto-wired, see below. If a non-`Clock`
   input is already named `clock` (a non-`Reset` input named `reset`), minting
   is a compile error.
@@ -466,15 +522,18 @@ mod gated(clk:Clock, en:Bool, d:U8) -> (q:U8@[1]) {
 
 A `Reset` is Bool-like. It can be computed (`rst or soft_rst`, a
 synchronizer), the constant `false` means no reset, and a `Bool` expression
-binds to a `Reset` input without a cast. `reset_pin` takes a NAME, so a
+binds to a `Reset` input without a cast. An integer (a `U1`, the constant
+`0`) binds with a warning (`reset-bind-int`; `clear-bind-int` for a
+`Clear`) and will be an error, like an untyped clock or reset port. `reset_pin` takes a NAME, so a
 computed reset is named first (`const any_rst = rst or soft_rst`, then
 `reset_pin=any_rst`).
 
 At a call site, an unbound `Clock` (or `Reset`) input of a `mod`/`pipe` child
 (its declared one, or the one minted for it) is auto-wired to the caller's
-single `Clock` (or `Reset`), which is minted in the caller if it has none. A
-caller with two or more `Clock` (or `Reset`) inputs must bind every child
-`Clock` (or `Reset`) input explicitly; leaving one unbound is a compile error.
+single `Clock` variable (or single `Reset` input), which is minted in the caller
+if it has none. A caller with two or more `Clock` variables (or two or more
+`Reset` inputs) must bind every child `Clock` (or `Reset`) input explicitly;
+leaving one unbound is a compile error.
 A data input is never that implicit signal, whatever its name: in
 `mod h(rst:U1, ...)` an unbound child `rst:Reset` follows the `reset` minted
 for `h`, not `h`'s `rst`, and stays deasserted unless the caller of `h` drives
@@ -539,6 +598,82 @@ mod top(clk:Clock, rst:Reset, soft_rst:Bool, en:Bool) -> (q:U8@[0], q2:U8@[0], p
 }
 ```
 
+#### Implicit clear
+
+`Clear` is the third implicit signal, next to `Clock` and `Reset`, and it
+binds by **type** in the same way (the type is defined in
+[Type system](07-typesystem.md#clear)). A clear is a flush: it returns the
+state under it to its reset value without resetting the whole design. A
+pipeline flush, a killed request and the soft restart of one unit are clears.
+
+* **Effect.** A register or memory sees `reset_pin or clear_pin` as its reset
+  condition, so a clear restores a register or memory that has a reset
+  value. A register declared `= nil` and a [fluid register](06d-fluid.md#storage-is-explicit)
+  become empty; their payload is untouched. A memory without a reset and a
+  register with `reset_pin=false` are not affected. (Fluid registers wait for
+  the `fluid` lowering, see [Implementation status](15-tbd.md).)
+* **Always synchronous.** A clear acts on the clock edge, also on a register
+  with `async=true`: such a register keeps its asynchronous reset and loads
+  its reset value on a clock edge while the clear is asserted. A memory with
+  `async=true` cannot take a clear (compile error): give it
+  `clear_pin=false` or a synchronous reset.
+* **Implicit clear**: the module's single `Clear` input, whatever its name.
+  A module with clearable state and no `Clear` input gets `clear:Clear`
+  minted where a clear reaches it. As with a minted clock or reset, the minted
+  one cannot be named in the body: declare a `Clear` input to test it
+  (`if clr { ... }`). The minted name is `clear`: a module that needs one and
+  already has an output or a variable named `clear` is a compile error. A
+  module with an input named `clear` that is not typed `Clear` takes
+  `clear=` as that ordinary argument, so no implicit clear reaches it.
+* **A clear floods down, never up.** It starts at a binder (a `Clear` input,
+  or a `clear=` at a call) and reaches the modules below it through calls
+  that leave the clear unbound. Unlike the reset, it never travels up to a
+  caller: a module that no clear reaches keeps its port list exactly.
+* **No clear bound.** When no caller binds a clear, it is `false`, the logic
+  folds away, and the design is exactly what it was without it.
+* **Two or more `Clear` inputs** leave no implicit clear: every register that
+  can be cleared names its own with `clear_pin=x`.
+* **Opt out.** `clear_pin=false` on a register or memory keeps it through a
+  clear: a predictor table, a statistics counter, a cache that must survive
+  a pipeline flush. `clear_pin=other` names another clear.
+* **Call site.** An unbound `Clear` input of a child (declared, or minted) is
+  wired to the caller's single `Clear`, and to `false` when the caller has
+  none. `child(clear=flush, ...)` binds it explicitly; a minted one is bound
+  by its name, `clear`. A `Clear` is Bool-like, so a `Bool` expression binds
+  to it without a cast; an integer (`flush:U1`) binds with a warning
+  (`clear-bind-int`) and will be an error. Everything under the child (nested instances,
+  `pipe` stages, fluid registers) sees the same clear.
+* **`comb`.** A `comb` holds no state and can not declare a `Clear` input.
+* **Clock gating.** A clear reopens the gate of a
+  [conditional stateful call](06b-instantiation.md#conditional-stateful-calls-and-clockreset-domains)
+  exactly as the reset does (also for the synchronous clear of an
+  `async=true` register).
+
+A clear drops everything at once. A kill that depends on the token (a branch
+mask, a request tag) is ordinary code: read the token and do not forward it.
+
+```pyrope
+mod cnt(clr:Clear, en:Bool) -> (c:U8@[0], n:U8@[0]) {
+  reg count:U8 = 0                        // reset or clear restores 0
+  reg total:U8:[clear_pin=false] = 0      // reset only
+  reg last:U8 = nil                       // empty again after reset or clear
+  if en {
+    wrap count += 1
+    wrap total += 1
+    last = count
+  }
+  if clr { puts("flushed at count={count}") }   // a declared Clear can be tested
+  c = count
+  n = total
+}
+
+mod top(en:Bool, flush:Bool) -> (c:U8@[0], n:U8@[0]) {
+  const u = cnt(clr=flush, en=en)         // a Bool binds to a Clear without a cast
+  c = u.c
+  n = u.n
+}
+```
+
 ### Memories attribute list
 
 Memories are arrays with persistence like registers. As such, some of the attributes
@@ -582,6 +717,9 @@ are similar to registers, but unlike registers they can have multiple clocks.
   (see [Memories](08-memories.md))
 * `reset_pin`, `negreset`, `async`: as on a register — the reset that restores
   the initializer to every entry in one cycle
+* `clear_pin`: as on a register — synchronous flush (`clear_pin=flush`, or
+  `clear_pin=false` to keep the memory's contents across a flush; see
+  [Implicit clear](#implicit-clear))
 
 ### Lambda attribute list
 
@@ -595,6 +733,13 @@ Lambda attributes allow [Introspection](07-typesystem.md#introspection) which re
 * `timecheck`: `true` (default) runs the timing checks; `timecheck=false`
   turns them off for that lambda. See
   [timecheck: timing-check escape hatch](#timecheck-timing-check-escape-hatch).
+* `validcheck`: `true` (default) runs the invalid-read check;
+  `validcheck=false` turns it off for that lambda. See
+  [validcheck: invalid-read opt-out](#validcheck-invalid-read-opt-out).
+* `fluidcheck`: on a `fluid` lambda, `true` (default) infers the handshake
+  from the body; `fluidcheck=false` keeps the fluid ports and makes the body
+  raw, so it may instantiate a `mod`. See
+  [fluidcheck: raw fluid body](#fluidcheck-raw-fluid-body).
 
 #### timecheck: timing-check escape hatch
 
@@ -608,7 +753,21 @@ checks in that lambda:
 
 Inside such a lambda every plain `reg` is cycle-0 state (a Verilog-style
 flop, never a pipeline stage), and an undriven `wire` reads `x` instead of
-being a compile error. The Verilog importer and the Pyrope writer set it on
+being a compile error. A `stage[N]` declaration still carries its token, as
+it is part of what the code means, not a check: the condition of the `if`
+that starts it is read with the token, `N` cycles later, where its result is
+merged, tested with `.[valid]` or written to state (`if go { stage[1] t =
+p(a); x = t }` selects `x` with `go` delayed by one cycle). Only that path
+condition is delayed; every other select, enable, register and memory stays
+cycle-0, so a hand-pipelined unit keeps reading its stage registers as they
+are. That holds per `if`, not per signal: a second `if go { z = pb }` keeps the
+current `go` even when `go` also starts a stage elsewhere, and a register
+written under it loads under the current `go`. A unit whose `stage[N]`
+declarations all sit outside every `if` delays nothing, so a conditional
+caller still clock-gates it whole (its stage and state registers freeze
+together when it is not called). Results of different latencies merged into
+one variable under the `if` that starts them are an error here too
+(`stage-merge-latency`, see [Pipelining](06c-pipelining.md)). The Verilog importer and the Pyrope writer set it on
 every unit they produce. Hand-written code should use it only as an escape
 hatch. Any value other than `true`/`false` is a compile error.
 
@@ -632,6 +791,52 @@ conditional or feedback write, `if en { r = d }`, `r = r + 1`), which lands at
 its home stage -- while the same register on a gated clock
 (`clock_pin=Clock(clock_pin=clk, enable=en)`, no hold path in its data) lands
 one cycle later.
+
+#### validcheck: invalid-read opt-out
+
+`::[validcheck=false]` turns off the
+[invalid-read check](04-variables.md#reading-an-invalid-value) in that lambda:
+no compile-time `invalid-read` error and no simulation check at its commit
+points. The hardware is the same either way (the check never adds a mux or a
+guard). Units read from Verilog never get the check. A valid that crosses a
+call port is still computed in such a lambda (an argument's valid it reads,
+an output's valid a caller checks): the opt-out silences this lambda's own
+commit points, not its consumers'. It is meant for
+machine-emitted code whose `nil` means "no value yet" without a matching
+valid; hand-written code should guard the commit instead
+(`if x.[valid] { … }`). Any value other than `true`/`false` is a compile
+error. Attributes on one lambda go in one list:
+`mod legacy::[timecheck=false, validcheck=false](…)`.
+
+```pyrope
+pub mod imported::[validcheck=false](start:Bool, a:U8) -> (reg total:U16@[0] = 0) {
+  mut v:U8 = nil
+  if start { v = a }
+  wrap total = total + v        // not checked: `v` may be invalid when !start
+}
+```
+
+#### fluidcheck: raw fluid body
+
+`::[fluidcheck=false]` on a `fluid` lambda turns off the
+[fluid rules](06d-fluid.md#the-fluid-rules) inside its body and keeps its
+interface: callers still see fluid ports and bind the call with `fluid`.
+Inside, nothing is inferred and nothing waits; the body drives `.[retry]` and
+`.[valid]` itself, as a `mod` does, and may instantiate a `mod` or a unit
+read from Verilog, which an ordinary `fluid` body may not. Keeping the
+protocol is then the author's job. It is meant for the glue around an
+external block (see [Raw fluid blocks](06d-fluid.md#raw-fluid-blocks)). The
+attribute is an error on a `comb`, `pipe` or `mod`, and so is any value other
+than `true`/`false`.
+
+```pyrope
+fluid adapter::[fluidcheck=false](req:U8) -> (resp:U8) {
+  const m = legacy(d=req, v=req.[valid], hold=resp.[retry])   // a mod
+  req.[retry]  = !m.ready
+  resp         = m.q
+  resp.[valid] = m.done
+}
+```
 
 #### lg: explicit lgraph name
 
@@ -716,7 +921,7 @@ may take) with the destination's declared range. If the right-hand side may
 fall outside that range, above the `max` or below the `min`, the assignment
 is a compile error unless it carries `wrap` or `sat`. The error is mandatory,
 and the rule is the same for every typed destination: a local (`mut`,
-`const`, `wire`), a `reg`, a tuple field, a `comb`/`pipe`/`mod` output, and
+`const`, `wire`), a `reg`, a tuple field, a `comb`/`pipe`/`mod`/`fluid` output, and
 an argument bound to a typed input (see below). It covers comptime values,
 checked by value, and runtime values, checked on their computed range: a
 `reg cnt:U8` may hold any value in `0..=255`, so `cnt + 1` may reach 256 and
@@ -788,11 +993,11 @@ with an index cannot carry it (`wrap t[i] = a`, `wrap t[i].imm = a`):
 narrow into an intermediate variable with its own `wrap`/`sat` assignment,
 then store that variable into the entry.
 
-Argument binding follows the same overflow rule as an assignment, for `comb`
-and `mod`, generic or not: an argument whose range may not fit the
-parameter's declared range (a `U16` into `a:U4`, or into `a:Unsigned(bits=N)`
-with `N=4`) is a compile error, and an integer into a `Bool` parameter needs
-an explicit `Bool(x)`. The caller narrows explicitly:
+Argument binding follows the same overflow rule as an assignment, for every
+lambda kind (`comb`, `pipe`, `mod`, `fluid`), generic or not: an argument whose
+range may not fit the parameter's declared range (a `U16` into `a:U4`, or into
+`a:Unsigned(bits=N)` with `N=4`) is a compile error, and an integer into a
+`Bool` parameter needs an explicit `Bool(x)`. The caller narrows explicitly:
 
 ```pyrope
 comb f(a:U4) -> (r:U4) { r = a }

@@ -1,9 +1,17 @@
 # Fluid Blocks
 
-!!! WARNING "TBD"
-    `fluid` lambdas and the valid/retry/fire elastic machinery are not yet
-    implemented in LiveHD (the syntax parses, but nothing lowers). See
-    [Implementation status](15-tbd.md).
+!!! NOTE "Implementation status"
+    LiveHD lowers `fluid` lambdas with a combinational handshake: the
+    inferred valid/retry, `try`/`else`, the `x.[retry] = ...` and
+    `o.[valid] = ...` overrides, calls from `mod` and `fluid`, generic
+    fluid lambdas, raw fluid blocks (`fluidcheck=false`), fluid storage
+    (`fluid stage[N]` in a `fluid` body, a `mod` or a raw fluid block, a
+    tuple payload included) and a `pipe` inside a fluid path
+    (`stage[N] r = p(…)`) (task `3f-fluid`, subtasks E, F, FM, G, L and M).
+    Still TBD, and marked so below: fluid attributes and some protocol
+    checks. See [Implementation status](15-tbd.md). The rules on this page were settled on
+    2026-11-27 and replace the earlier draft, in which retry was always written
+    by hand.
 
 ## Motivation
 
@@ -11,10 +19,12 @@
 relationships. A `pipe` result is available at a known latency, and `@[N]`
 checks that a value is aligned to a known cycle.
 
-A **fluid** block is different. It describes a transactional stream where
-each input and output has a valid/retry handshake. The latency of a
-transaction may stretch because an internal unit is busy or because a
-downstream consumer applies backpressure.
+A **fluid** block is different. It describes a stream of transactions
+(*tokens*) where each input and output has a valid/retry handshake. The
+latency of a transaction may stretch because an internal unit is busy or
+because a downstream consumer applies backpressure. A fluid block is
+*latency-insensitive*: its results do not depend on how many cycles any
+stage takes, only on the order of the tokens it sees.
 
 A typical example is a floating-point unit in a CPU. The CPU presents an
 operation when it can issue one. The FPU may retry the request when a long
@@ -23,6 +33,36 @@ ready, the CPU or scoreboard may retry the response if writeback is blocked.
 
 This is not a `pipe@[1..]` case. `@[N]` is a static cycle-alignment type
 check; fluid availability is dynamic and protocol-driven.
+
+## Tokens: valid and retry
+
+Every lambda kind handles tokens; the kinds differ in what they promise
+about latency and backpressure:
+
+| Kind | Latency promise | Output may be retried | Storage |
+|------|-----------------|-----------------------|---------|
+| `comb` | 0 | same stage as the caller | none |
+| `pipe[N]` | exactly `N` | never | one register and a valid bit per stage (plus explicit `reg`) |
+| `fluid` | none (latency-insensitive) | yes | explicit (`fluid stage`, `stage`, `reg`) |
+| `mod` | per output, `@[N]` | raw wires | explicit (`stage`, `fluid stage`, `reg`) |
+
+Two independent bits describe a token on a port `x`:
+
+* `x.[valid]` goes from producer to consumer: the payload is meaningful
+  this cycle. It is the same inferred bit every Pyrope value has (see
+  [Optional](04-variables.md#optional)); the `if` around an assignment or a
+  call sets it.
+* `x.[retry]` goes from consumer to producer: backpressure (`!ready` — the
+  consumer cannot accept a token this cycle; if `x.[valid]` holds, keep the
+  payload stable and present it again). `.[valid]` and `.[retry]` are
+  independent signals — any combination of the two is legal, so `x.[retry]`
+  may be `true` even when `x.[valid]` is `false`. A stall is retry; it is
+  never expressed by making a condition false.
+* `x.[fire]` is shorthand for `x.[valid] and !x.[retry]`.
+
+Valid/retry is wire-compatible with valid/ready (`retry` is `!ready`). Retry
+is preferred over a "stop" that chains combinationally through the stages:
+the fluid register registers it (see [Storage](#storage-is-explicit)).
 
 ## Fluid Lambdas (`fluid`)
 
@@ -46,57 +86,327 @@ type FpuResp = (
 
 fluid fpu(req:FpuReq) -> (resp:FpuResp) {
   // req and resp have payload fields plus .[valid], .[retry], and .[fire]
+  resp = (state=req.state, result=req.src1 + req.src2, icc=0)
 }
 ```
-
-For each fluid port `x`, the compiler provides:
-
-* `x.[valid]` - producer to consumer; the payload is meaningful this cycle.
-* `x.[retry]` - consumer to producer; true means "do not consume/advance".
-* `x.[fire]` - shorthand for `x.[valid] and !x.[retry]`.
 
 The payload is still the declared type. For tuple payloads, fields are
-accessed normally:
+accessed normally (`req.op`). The handshake belongs to the whole
+transaction, not to each field.
+
+## The fluid rules
+
+Inside a `fluid` body the handshake is **inferred** from where fluid values
+are read and written. The unit is the *stage*: the logic between stage
+registers (a body with no `stage` is one stage). Four rules, from the Liam
+model[^liam], describe a stage:
+
+* **Atomicity.** A stage evaluates top to bottom. If it completes without
+  aborting, everything it touched updates together: every fluid output it
+  wrote becomes valid, every register it wrote updates, and every fluid
+  input it read is consumed.
+* **Abortion.** A stage aborts when it reads a fluid input that is not
+  valid, or writes a fluid output that is being retried.
+* **Consumption.** A valid input that the stage does not consume is retried,
+  so its producer holds it until it is consumed.
+* **Isolation.** An aborted stage consumes no input, produces no valid
+  output, and changes no register or memory.
+
+The compiler turns the rules into the handshake logic, evaluated in parallel
+with the data path:
+
+```text
+abort       = (some input read and not valid) or (some output written and retried)
+out.[valid] = written and not abort   (out's own retry does not count as an abort)
+in.[retry]  = abort or not read       (in's own missing valid does not count as an abort)
+reg write   = written and not abort
+```
+
+"Does not count" holds everywhere in the stage: an output's valid is computed
+with its own retry taken as false, also inside the abort of a `try` whose
+`else` arm the stage would run instead (see [`try` blocks](#try-blocks)).
+
+A tuple output is one token. It is written when the whole tuple is assigned,
+or when every field the stage writes by a field path (`r.p = ...`) is
+written: a field written only on some paths leaves the token unwritten on the
+others, so it never leaves with an undefined field. Its handshake belongs to
+the whole port: `r.p.[valid] = c` or `a.p.[retry] = c` on a field of a fluid
+port is an error (`fluid-handshake-field`), in a raw fluid block too.
+
+The two handshake wires of a port never depend on each other inside the block:
+
+* An output's valid never depends on its own retry: a retried output stays
+  presented and simply does not move (it fires when `valid and !retry`, which
+  is the same with or without that term).
+* An input's retry never depends on its own valid: it says whether the stage
+  could take a token on that input now, and with no token present it changes
+  nothing. What the compiler leaves out is the abort the missing valid
+  would cause.
+* Reading a handshake attribute is an observation: `x.[valid]`,
+  `x.[retry]` and `x.[fire]` never read the payload, so a statement that
+  only tests one consumes nothing, and the inferred handshake never depends
+  on such a test of the port's own other wire. A body that tests
+  `i.[valid]` itself (an optional input, `if a.[valid] { r = a } else {
+  r = 0 }`) has its retry evaluated as if `a` were valid (`a_retry =
+  r_retry` there), and a body that tests `o.[retry]` (`if o.[retry] { }
+  else { o = a }`) has its output valid evaluated as if `o` were not
+  retried (`o_valid = a_valid`). A priority merge (`if a.[valid] { o = a }
+  elif b.[valid] { o = b }`) gives `a_retry = o_retry` and `b_retry =
+  a_valid or o_retry`.
+* The same holds at a call boundary: a fluid call result is a token the body
+  consumes, so the retry the body answers into the call is evaluated with the
+  result's own valid as 1 (`fluid m = finc(a); if m.[valid] { o = m } elif
+  b.[valid] { o = b }` gives `a_retry = o_retry`, as when `a` is tested
+  directly). The observation is structural, on the combinational logic of
+  the body itself: a test that passes through a call (a `comb` helper fed
+  `a.[valid]`, whose result picks the token) is opaque to it, so there the
+  retry keeps the valid term (correct, only more conservative while no token
+  is present). Test the attribute directly to get the plain form.
+* An explicit `i.[retry] = c` is the author's and is set independently of
+  any valid; the common pass-through copies an output's back pressure to the
+  inputs, `a.[retry] = o.[retry]`. (Inside it too, `a.[valid]` reads as
+  true: an input's retry never depends on its own valid.)
+
+This keeps the boundary free of combinational loops: a producer's valid never
+waits on the retry its consumer derives from that valid, and a block that only
+passes tokens through adds no path from valid to retry. Two outputs of one
+stage still see each other's retry, so a token never leaves through one while
+the stage aborts, and the inputs of a join still see each other's valid.
+
+The simplest block passes the handshake straight through, and a block that
+reads two inputs is a join: it fires only when both are present.
 
 ```pyrope
-if req.[fire] {
-  const op = req.op
+fluid finc(a:U8) -> (r:U9) {
+  r = a + 1          // r.[valid] = a.[valid];  a.[retry] = r.[retry]
+}
+
+fluid fadd(a:U8, b:U8) -> (s:U9) {
+  s = a + b          // waits for both; an input that arrived early is held
 }
 ```
 
-The two handshake directions are written differently:
-
-* **`valid` is inferred.** Assigning a fluid value sets its `.[valid]` to
-  the path condition of the assignment — the same inference Pyrope already
-  performs for ordinary optional values. `if c { out = f(x) }` produces a
-  token exactly when `c` holds. An explicit `out.[valid] = ...` assignment
-  overrides the inference (allowed, never required), and an output that is
-  never assigned is never valid. An unconditional assignment means a token
-  every cycle.
-* **`retry` is explicit.** "I can not accept this token" is a policy
-  decision (busy, hazard, arbitration loss), not a fact the compiler can
-  derive. The consumer must drive `.[retry]`, or explicitly tie it false.
-
-For a fluid input, the caller assigns the payload (its `.[valid]` is
-inferred from the assignment) and the callee drives `.[retry]`. For a fluid
-output, the callee assigns the payload and the caller drives `.[retry]`.
-
-## Calling Fluid Blocks
-
-A `fluid` call must be bound with a `fluid` declaration:
+Control flow decides which inputs are read, so the same rules give a switch.
+Only the selected input is consumed; the other one is held:
 
 ```pyrope
-mod cpu(/*...*/) -> (/*...*/) {
-  fluid mut fpu_req:FpuReq
+fluid switch(s:Bool, a:U32, b:U32) -> (o:U32) {
+  if s {
+    o = a            // consumes s and a; b is not read, so it is held
+  } else {
+    o = b            // consumes s and b
+  }
+}
+```
+
+What counts as a read is decided where the statement runs:
+
+* A statement reads every fluid input its expressions name. An `if`/`elif`
+  chain reads each condition only where the earlier conditions are false, and
+  its arms run under their conditions. An `if` or `match` used as an
+  *expression* (`x = if c { a } else { b }`) reads the inputs of all its
+  arms; write an `if` statement to consume selectively.
+* An attribute read (`a.[valid]`, `a.[bits]`) never reads the payload.
+* A fluid input cannot be assigned (`fluid-input-write`); copy it into a
+  `mut` first.
+* A fluid call result the stage never reads is not consumed: its retry is
+  held, so the token handed to the callee stays where it is.
+
+A designer reasons about a stage in sequential terms ("it gets to this line
+and waits"), while the generated logic is parallel. The rules also remove a
+class of bugs of hand-written handshakes: invalid data taken as valid, and a
+retried token overwritten.
+
+!!! NOTE
+    The wait applies only inside `fluid` bodies. In `comb`, `pipe` and
+    `mod` code, reading an invalid value is an error, never a wait (see
+    [Reading an invalid value](04-variables.md#reading-an-invalid-value)).
+    A `mod` that binds fluid values handles the raw handshake itself: it
+    tests `.[valid]` or `.[fire]` and drives `.[retry]`
+    (see [Calling fluid blocks](#calling-fluid-blocks)).
+
+### Checking without waiting
+
+Reading the handshake attributes never aborts (the other half of each
+handshake, an input's `.[retry]`, an output's `.[valid]` and `.[fire]` of
+either, is what the stage itself computes, so the stage cannot read it:
+`fluid-handshake-self`):
+
+* `x.[valid]` tells whether a token is present on an input.
+* `x.[retry]` tells whether an output is being pushed back.
+
+Because a fluid block may look at these bits and decide, the order in which
+tokens leave a block can depend on timing. This is deliberate: it is what
+lets an opportunistic merge or an out-of-order unit keep full throughput. A
+design must not assume an ordering it does not enforce.
+
+A merge with fixed priority reads only the input it selects, so the others
+are held:
+
+```pyrope
+fluid result_queue(add:AddResp, mul:MulResp, sqrt:SqrtResp, div:DivResp)
+  -> (resp:FpuResp) {
+
+  // priority: add > mul > sqrt > div
+  if add.[valid]    { resp = add_to_resp(add) }
+  elif mul.[valid]  { resp = mul_to_resp(mul) }
+  elif sqrt.[valid] { resp = sqrt_to_resp(sqrt) }
+  elif div.[valid]  { resp = div_to_resp(div) }
+  // if resp is retried the stage aborts, and the selected input is held too
+}
+```
+
+### Holding a transaction
+
+The producer's half of a handshake cannot be written (`x.[valid]` of an
+input, `x.[retry]` of an output: `fluid-handshake-write`). The other half
+can be overridden, and the override holds only where it runs (the other paths
+keep the inferred value).
+
+The inferred handshake can be overridden, as valid can: an explicit
+`x.[retry] = cond` on an input, or `x.[valid] = cond` on an output, replaces
+the inferred value. It is allowed and never required. The override still obeys
+isolation: an aborted stage presents no valid output and consumes no input,
+whatever the override says (`o.[valid] = a != 0` waits for `a` like any read
+of `a`, and `x.[retry] = false` takes `x` only when the stage completes). An
+output's valid is not overridden inside the `else` arm of a `try`
+(`fluid-valid-override-else`): that arm runs when the try aborts, possibly
+because the output is retried.
+
+The override is how a stage looks at a token without consuming it. A decode
+stage that must wait for a hazard to clear:
+
+```pyrope
+fluid decode(tok:FetchTok) -> (out:DecodeTok) {
+  if raw_hazard(tok.inst) {
+    tok.[retry] = true       // looked at, not consumed: tok stays for the next cycle
+  } else {
+    out = decode_inst(tok)
+  }
+}
+```
+
+A retried transaction costs no local storage: the producer keeps the payload
+stable while `valid and retry` holds. To use a transaction's data beyond the
+cycle where it is consumed, capture what is needed into a `reg`.
+
+### `try` blocks
+
+An abort covers the whole stage unless a `try` block catches it. The
+statements of a `try` are atomic among themselves; if they abort, only they
+are undone, and the optional `else` runs instead.
+
+```pyrope
+fluid one2two(inp:U64) -> (o1:U64, o2:U64) {
+  try {
+    o1 = inp                 // first choice
+  } else {
+    o2 = inp                 // taken when inp is valid but o1 is retried
+  }
+}
+
+fluid regfile(r1addr:U5, r2addr:U5, waddr:U5, wdata:U64) -> (r1:U64, r2:U64) {
+  reg data:[32]U64 = nil
+  try { r1 = data[r1addr] }             // each port works on its own
+  try { r2 = data[r2addr] }
+  try { data[waddr] = wdata }
+}
+```
+
+When a `try` aborts, the `mut` variables and registers it wrote get back
+the values they had before it (a `wire` has no state and is not restored).
+Since a register reads its current (flop) value, a register or a fluid output
+written inside a `try` may not also be written before it in the same stage
+(`fluid-try-rewrite`, `fluid-try-output`), and a register is declared outside
+any `try` (`fluid-try-reg`). A memory or array written inside a `try` is not
+read after it in the same stage (`fluid-try-mem-read`): the write lands only
+when the try completes, while a later read follows program order. Outside a
+`fluid` lambda nothing aborts, so a `try` there is an error
+(`try-outside-fluid`).
+
+Without the three `try` blocks the register file would be one atomic stage:
+no read could happen unless a write was requested in the same cycle. Putting
+both reads in one `try` would instead guarantee that the two values are
+produced in the same cycle. `try` adds no capability over testing `.[valid]`
+and `.[retry]` by hand; it removes the need to work out what must be tested.
+
+## State in a fluid block
+
+Registers and memories never cause an abort, but their writes obey
+isolation: a write inside an aborted stage does not happen. State therefore
+stays in step with the tokens. A read of a memory after a write in the same
+stage still sees that write (program order, see
+[Memories](08-memories.md)): the read matters only when the stage completes,
+so the forwarded value never waits on the stage's own handshake.
+
+An in-flight operation is held in an *empty register*: a register declared
+with `= nil` starts invalid, a valid write fills it, and writing `nil`
+empties it (see [Registers and valid](04-variables.md#registers-and-valid)).
+Its `.[valid]` is the "busy" bit, so no separate flag is needed:
+
+```pyrope
+fluid div(req:DivReq) -> (resp:DivResp) {
+  reg op:DivState = nil            // empty after reset or clear
+
+  if op.[valid] {
+    if op.done {
+      resp = result(op)            // aborts, so op is kept, while resp is retried
+      op   = nil
+    } else {
+      op = advance(op)
+    }
+  } else {
+    op = start(req)                // consumes req; while busy, req is not read and is held
+  }
+}
+```
+
+A fluid block has work in a cycle only if an input token is valid or one of
+its registers holds a valid token. Clock gates and simulation skipping are
+derived from that fact. In `lhd sim` the skipping is a speed option,
+`--set sim.tune.region=off|on|auto` (default `auto`): the logic only a
+token-guarded register needs becomes token-region kernels that the simulator
+calls only while the token valid holds, with no check of the data they read.
+The simulated values are the same with every setting.
+
+## Calling fluid blocks
+
+A `fluid` call is bound with a `fluid` declaration. Inside a `fluid` body the
+caller is a stage like any other: reading the result waits for it.
+
+```pyrope
+fluid fmadd(a:FpIn, b:FpIn, c:FpIn) -> (r:FpOut) {
+  fluid (p=r) = fmul(a, b)         // p is the token on fmul's output r
+  fluid (s=r) = fadd_fp(p, c)      // a join of p and c
+  r = s
+}
+```
+
+(TBD: a single name bound to a call is the instance, as for any call: with a
+scalar output it is the output itself (`fluid y = finc(x)`), but with a tuple
+output its payload is read through the output's name (`p.r.v`) and it cannot
+be handed whole to another call. The rename form above binds the token on the
+output itself, in a `fluid` body and in a `mod`.)
+
+A `mod` is not a stage and never waits. It creates the request with an
+ordinary conditional assignment, whose path condition is the token's valid,
+and handles the response handshake itself:
+
+```pyrope
+mod cpu(issue_fpu:Bool, rd_state:U10, round:U2, op:U7, rs1:U64, rs2:U64,
+        other_stall:Bool, writeback_blocked:Bool) -> (stall:Bool@[0]) {
+  reg regfile:[1024]U64 = nil
+  fluid mut fpu_req:FpuReq = nil
 
   if issue_fpu {
     fpu_req = (state=rd_state, round=round, op=op, src1=rs1, src2=rs2)
-  }                                  // fpu_req.[valid] inferred = issue_fpu
+  }                                  // fpu_req.[valid] is issue_fpu
 
-  fluid fpu_resp = fpu(fpu_req)
+  fluid (fpu_resp=resp) = fpu(fpu_req)
 
-  // The CPU must account for request retry or the operation could be lost.
-  stall = fpu_req.[retry] or other_stall
+  // The CPU must account for request retry when issuing or the operation could be lost
+  // (fpu_req.[retry] is independent of valid, so it may be true while idle).
+  stall = (issue_fpu and fpu_req.[retry]) or other_stall
 
   fpu_resp.[retry] = writeback_blocked
 
@@ -106,181 +416,469 @@ mod cpu(/*...*/) -> (/*...*/) {
 }
 ```
 
-The following is rejected:
+The following is rejected (`fluid-call-unbound`), as is a fluid call used
+inline (`o = fpu(fpu_req)`): its handshake would be dropped.
 
 ```pyrope
 const fpu_resp = fpu(fpu_req)  // ERROR: fluid call result must be fluid
 ```
 
-`fluid` calls are allowed only inside `mod` and `fluid` lambdas:
+Each output of a fluid lambda is its own token. A callee with several
+outputs is bound one name per output (`fluid (o1, o2) = one2two(x)`, or
+`fluid (a=o1, b=o2) = ...` to rename); inside a `fluid` body that is the only
+form, and in a `mod` a single name also works, with the handshake per output
+(`t.o1.[retry] = c`, `t.o2.[fire]`; `t.[retry]` is `fluid-multi-output`). A
+renamed output is the token itself, also when it is a tuple: in a `mod`,
+`fluid (r=resp) = f(x)` binds `r` to `resp`, so `r.[retry] = busy`,
+`r.[valid]`, `r.[fire]` and `r.data` follow it. A
+response that is never read still has its `.[retry]` honoured.
 
-* `comb` may not instantiate `fluid`.
-* `pipe` may not instantiate `fluid`.
-* `mod` may instantiate `fluid`.
-* `fluid` may instantiate `fluid`.
+A fluid call is unconditional: the instance always exists and the handshake
+says when a token moves (`fluid-call-conditional`); put the `if` around the
+request's assignment instead. Inside a `fluid` body each data argument is a
+fluid input of the caller or the result of another fluid call, and its token
+is handed over whole: the stage does not read it and nothing else may
+consume it (`fluid-token-shared`, also for a `fluid mut` of a `mod` handed to
+two calls). A data argument passed by name (`f(a=x)`) follows the same rules
+as a positional one; only `Clock`, `Reset` and `Clear` ports take side
+signals, and a side-signal argument (`clear=k`, `clock=c`) carries no token:
+its source never gains a valid (a `reg k = nil` feeding a `clear=` stays a
+raw register). A value the stage computes reaches a
+fluid call through a `fluid stage`: `fluid stage[1] t = a + 1` stores it,
+and `fluid r = f(t)` hands the stored token over whole (`t` is then not read by
+any stage). A `fluid mut` inside a `fluid` body is not supported
+(`fluid-mut-in-fluid`): a token the stage computes and hands to a call whose
+result the same stage reads would close a valid/retry loop through the
+callee. In a
+`mod`, `fluid mut x:T = nil` is an ordinary `mut` whose valid is the path
+condition of its assignments, `x.[retry]` after the call reads the callee's
+retry, and a response whose `.[retry]` is never written is always accepted.
+The request's valid is that path condition and nothing else: assigning a
+value makes it valid, `x = nil` empties it, an explicit `x.[valid] = c`
+overrides it in program order (also after an unconditional `x = v`), and a
+token assigned whole (another `fluid mut`, a fluid call result, a fluid
+input) moves with its own valid and its payload's. An if or match expression
+assigned whole is its statement form: `x = if c { v } else { nil }` is
+`if c { x = v } else { x = nil }` (valid = c), so a `nil` arm empties the
+request. A plain value that happens to be `nil` (`x = p` with an empty
+`p`) is a value: the request is valid and its payload invalid. The valid
+of the payload is not part of it. An invalid part of the payload is a
+don't-care for the hardware, and the payload commits where the call takes the
+request: while the request is valid, an invalid payload is the
+[invalid-read](04-variables.md#reading-an-invalid-value) error (a compile
+error when provable, otherwise a simulation error). So a payload read from a
+raw pipeline register still starts the callee:
+
+```pyrope
+reg ex:(x:U8, y:Bool) = nil   // written per field: its shared valid never rises
+ex.x = d
+ex.y = have
+fluid mut a:U8 = nil
+if ex.y { a = ex.x }          // valid = ex.y; the payload is only checked
+fluid s = slowinc(a)
+```
+
+`fluid` calls are allowed only inside `mod` and `fluid` lambdas, and a `fluid`
+lambda may not instantiate `mod`:
+
+* `comb` may only instantiate `comb` (a fluid call is `fluid-call-from-comb`).
+* `pipe` may only instantiate `comb` (a fluid call is `fluid-call-from-pipe`).
+* `fluid` may instantiate `comb`, `pipe` (via `stage[N]`, see
+  [`pipe` inside a fluid path](#pipe-inside-a-fluid-path)), and `fluid` — not
+  `mod`, unless it is a [raw fluid block](#raw-fluid-blocks)
+  (`::[fluidcheck=false]`).
+* `mod` may instantiate `comb`, `pipe`, `fluid`, and `mod`.
 
 The `fluid`-inside-`fluid` rule is needed for hierarchy. A large unit such as
-an FPU can contain internal retry stages, arbiters, result queues, and other
+an FPU can contain internal stages, arbiters, result queues, and other
 fluid sub-blocks while exposing one fluid request/response interface.
 
-## The Fluid Contract
+### Raw fluid blocks
 
-A fluid port makes protocol promises, not cycle promises:
-
-* A transaction is consumed only when `input.[fire]` is true.
-* A transaction is produced or released only when `output.[fire]` is true.
-* Payload remains stable while `valid and retry` is true.
-* An input retry must be asserted when the block cannot accept the current
-  transaction.
-* An output valid must remain asserted while a produced transaction is being
-  retried.
-* A block that accepts a request whose result is not immediately consumed
-  must buffer enough state to preserve the transaction.
-
-For example:
+A `fluid` body may not instantiate a `mod`. A `mod` promises cycles, not
+tokens, and inside an inferred stage nothing says whether it should run or
+freeze when the stage aborts. The escape hatch is a lambda attribute, in the
+family of [`timecheck`](04b-attributes.md#timecheck-timing-check-escape-hatch)
+and [`validcheck`](04b-attributes.md#validcheck-invalid-read-opt-out):
 
 ```pyrope
-fluid fpu(req:FpuReq) -> (resp:FpuResp) {
-  reg busy = false
-  reg pending:FpuResp = nil
-  reg pending_valid = false
+fluid div_ip::[fluidcheck=false](req:DivReq) -> (resp:DivResp) {
+  // any mod, also one read from Verilog; it runs every cycle
+  const m = ext_div(start=req.[valid], a=req.a, b=req.b, pop=!resp.[retry])
 
-  req.[retry] = busy or pending_valid
-
-  if req.[fire] {
-    busy = true
-    start_operation(req)
-  }
-
-  if operation_done {
-    pending = operation_result
-    pending_valid = true
-    busy = false
-  }
-
-  if pending_valid {
-    resp = pending           // resp.[valid] inferred = pending_valid
-  }
-
-  if resp.[fire] {
-    pending_valid = false
-  }
+  req.[retry]  = !m.ready          // the body drives the handshake itself
+  resp         = (q=m.q, tag=m.tag)
+  resp.[valid] = m.done
 }
 ```
 
-## Holding a Transaction
+`::[fluidcheck=false]` keeps the fluid **interface** and turns the fluid
+rules off for the **body**:
 
-Fluid control often needs to hold a transaction at the current block. A CPU
-decode stage, for example, may see an instruction but hold it until a RAW
-hazard clears. Holding is expressed by driving `.[retry]`:
+* **Outside, it is an ordinary fluid block.** Each port is a payload with
+  valid and retry, a call is bound with `fluid`, and the stages of its
+  callers wait on it like on any other.
+* **Inside, nothing is inferred and nothing waits.** The body follows the
+  `mod` rules for fluid values: it tests `.[valid]`, `.[retry]` and
+  `.[fire]`, and it drives the `.[retry]` of its inputs and the `.[valid]` of
+  its outputs itself. There is no stage to abort, so a `try` block is an
+  error there.
+* **It may instantiate whatever a `mod` may**: a `mod`, a unit read from
+  Verilog, a `pipe`. An instance runs every cycle unless the body calls it
+  under a condition.
+* **The author owes the protocol**: no token lost or duplicated, a payload
+  stable while valid and retry both hold, and a retry that does not depend
+  combinationally on the fire of the same port. The block can be tested from
+  outside like any fluid block (see [Testing fluid code](#testing-fluid-code)).
+* **The handshake it drives is an ordinary value of the body.** A write
+  under an `if` keeps its path condition and the last write wins, as for a
+  `mut`; a read of the half the body drives (`req.[retry]`,
+  `resp.[valid]`, and `.[fire]` of either port) sees what the body wrote
+  so far. An input whose `.[retry]` is never written is held (retry stays
+  1), and an output whose `.[valid]` is never written is never valid. The
+  other half of each port belongs to the peer: writing `req.[valid]` or
+  `resp.[retry]` is an error (`fluid-handshake-write`).
+* **A half the body never writes reads the live handshake**, as in a `mod`.
+  An input handed whole to a fluid call (`fluid s = f(req)`) has the
+  callee's retry, so `req.[retry]` and `req.[fire]` read it (after the
+  call: a read before it is `fluid-retry-read-order`); any other input
+  reads as held. An output whose valid is never written reads `false`.
+* **The ports stay fluid**: a fluid input cannot be assigned
+  (`fluid-input-write`), and a `fluid mut` of the body is a fluid name a
+  fluid call may take, with the path condition of its assignment as its
+  valid (the `mod` rule).
+* **The invalid-read check still applies**, as in a `mod`; add
+  `validcheck=false` to turn that off too. A fluid output's payload commits
+  only while the `.[valid]` the body drives for it is high.
+
+Use it for the glue around an external or a legacy block. A unit that only
+needs state of its own stays an ordinary `fluid` with `reg`s, where the
+compiler writes the handshake.
+
+## Storage is explicit
+
+A `fluid` lambda boundary carries only the handshake, combinationally: no
+register is added at a port or at a call. Storage appears where the code
+asks for it with `fluid stage[N]` (`N >= 1`), valid in both `fluid` and `mod`
+blocks:
 
 ```pyrope
-fluid decode(tok:FetchTok) -> (out:DecodeTok) {
-  tok.[retry] = tok.[valid] and raw_hazard(tok.inst)
-
-  if tok.[fire] {
-    out = decode_inst(tok)   // out.[valid] inferred from the path condition
-  }
+fluid fbuf(a:U8) -> (r:U8) {
+  fluid stage[1] t = a       // one fluid register
+  r = t
 }
 ```
 
-The idiom has two levels, matching the protocol checks:
+On a fluid value, `fluid stage[N]` inserts `N` retry-aware registers. The default is the
+*fluid flop*, a two-entry buffer: it keeps one extra token so that retry is
+registered and never propagates combinationally from stage to stage. Where
+the fluid lambda itself shows that no retry can reach a stage (see the
+fluid flop below), it emits a single register and a valid bit, exactly like
+a `pipe` stage. A fluid stage without a type keeps its value's width and sign, like a
+`stage` (`fluid stage[1] t = a - 200` stores a negative value), but
+hands no declared type to a generic fluid call: write `fluid stage[1] t:U8 = …`
+there.
 
-* The retry decision **reads** the payload — legal under `.[valid]`, even
-  though the token may not fire this cycle.
-* The **consumption** — deriving `out` from `tok` — is guarded by
-  `.[fire]`.
+A fluid stage splits the body into stages. Writing `t` is an output of the
+stage that computes it; reading `t` is an input of a later stage, and the
+fluid rules above (abortion, consumption, isolation) hold per stage: each
+stage commits, aborts and answers retry on its own, and a register updates
+under the commit of the stage that writes it. Which stage a statement
+belongs to follows from what it reads:
 
-A retried transaction costs no local storage: the producer must keep the
-payload stable while `valid and retry` holds, so the data simply stays
-available at the input. To use a transaction's data **beyond** the cycle
-where it fires, capture what is needed into a `reg` at fire time. These are
-the only two ways to extend a transaction's lifetime: retry it (the
-producer holds it) or consume it and store locally.
-
-## Pass-Through Transactions
-
-Pipeline-style CPU stages often carry the same token through several blocks,
-adding or changing a few fields along the way. Prefer a tuple payload and
-return an updated token:
+* `fluid stage[N] t = e` written in stage `s` is read from stage `s + N` on.
+* A statement belongs to the latest stage among the fluid stages and the
+  values it reads (stage 0 when none). A fluid input or a fluid call result
+  is consumed by the stage that reads it, and a call result is read from the
+  stage of its arguments on.
+* Every write of a variable, an output or a register belongs to the latest
+  stage that writes it (so `r = 0` followed by `if t > 3 { r = t }` writes
+  `r` in the stage of `t`). Registers and memories are state: any stage
+  reads them.
+* A value computed in one stage is read by a later stage only through a
+  fluid stage (`fluid-stage-cross`): compute it in the later stage, or store
+  it in a fluid stage of its own (the later stage then joins the two tokens).
+  A token is consumed by one stage (`fluid-stage-split`).
+* A variable is not written from a fluid stage that reads it
+  (`fluid-stage-cycle`: in `mut x = a; fluid stage[1] t = x; x = t` the
+  write of `x` would move the stage after itself); give the later value its
+  own name, or keep the state in a `reg`.
+* Reading the handshake of a port (`a.[valid]`, `r.[retry]`, `.[fire]`)
+  reads no payload, so it ties a statement to no stage: `const run =
+  !r.[retry]` belongs to the stage of what else it reads (stage 0 when
+  nothing), not to the stage that writes `r`. Such a statement commits with
+  that stage, every cycle it commits: `if a.[valid] { wrap cnt += 1 }` alone
+  counts the cycles in which a token is presented on `a`, not the tokens a
+  later stage takes from `a`. To count tokens, count in the statement that
+  reads the token (`if a.[valid] { r = a; wrap cnt += 1 }`).
+* A `fluid stage` sits at the top level of the body (`fluid-stage-conditional`),
+  declares one name (`fluid-stage-lvalue`) with a value
+  (`fluid-stage-value`) and has one literal depth from 1 to 1024
+  (`fluid-stage-count`); its name is not assigned again
+  (`fluid-input-write`). `t.[valid]` reads whether a token is stored.
+* Its register attributes go to its fluid flops: `clock_pin` (the clock of
+  all four registers), `reset_pin` (the reset of both valids, and the
+  reset that retries the producer), `clear_pin` (`clear_pin=false` keeps
+  the unit's clear away) and `async`. Any other attribute, and
+  `reset_pin=false` (a valid always resets), is `fluid-stage-attr`.
 
 ```pyrope
-type FetchTok = (const pc:U64 = nil, const inst:U32 = nil)
-type DecodeTok = (...FetchTok, const src1:U64 = nil, const src2:U64 = nil)
-
-fluid decode(tok:FetchTok) -> (out:DecodeTok) {
-  tok.[retry] = tok.[valid] and hazard(tok.inst)
-
-  if tok.[fire] {
-    out = (
-      ...tok,
-      src1 = read_src1(tok.inst),
-      src2 = read_src2(tok.inst),
-    )
-  }
+fluid fpipe(a:U8, b:U8) -> (r:U11) {
+  fluid stage[1] x = a + 1      // stage 0: computes the token and stores it
+  fluid y = finc(x)             // the stored token handed whole to a fluid call
+  fluid stage[2] z = y          // two fluid flops: from stage 1 to stage 3
+  r = z + b                     // stage 3: a join of z and b
 }
 ```
 
-This replaces older `input output` stage ports with explicit transaction
-payloads. The handshake remains attached to the whole transaction, not to
-each individual field.
+The fluid flop is the `fflop` of the fluid repository (`USE_SELF_W2R1`):
+the payload register `t_q` and its shadow `t_shadow` (no reset), the valid
+`t_valid` and the shadow valid `t_shadow_valid` (reset, and emptied by a
+clear); the producer is retried while the shadow is full or reset is high
+(a clear never retries it: a token presented in the clear cycle is dropped,
+as `fflop.v` drops it).
+Each payload register loads only when it holds a token next cycle (`t_q`
+when it is not resending and a token is pending, `t_shadow` when it
+captures a token the retry turns back), where `fflop.v` loads them every
+cycle; the valids are `fflop.v`'s, so only an absent token's payload differs.
+A stage that never retries `t` (it reads `t` unconditionally and writes no
+fluid output) leaves the shadow valid at 0, and the compiler then builds
+only `t_q` and `t_valid`. (TBD: a caller that ties the consumer's retry to
+0 does not yet remove the shadow; the decision is made per lambda, before
+specialization.)
 
-## Protocol Type Checks
+Because fluid code is latency-insensitive, a tool may later merge two
+stages, split one, or move logic across them without changing the results.
+Such transformations start from the stages the source writes; the compiler
+never adds a stage on its own.
 
-The compiler should check fluid protocol use in addition to ordinary type
+Hand-written state uses ordinary registers (the `div` example above), and a
+deeper buffer is a queue written as a `fluid` lambda.
+
+A fluid stage may hold a tuple: the tuple is one token, its fluid flops copy
+it whole, and one valid covers every field (decision Q7). An untyped fluid
+stage of an input port, of a typed local (`const v:Pair = …`) or of an
+earlier fluid stage takes that type; a tuple literal, or an untyped local
+holding one, needs a declared type (`fluid stage[1] t:Pair = (x=a, y=b)`, else
+`fluid-stage-tuple`). A tuple whose field widths name a generic of the
+enclosing lambda (`(x:Unsigned(bits=W), …)`, a beat typed by a `sourceBits`
+generic) and a tuple bound to a type-valued generic (`T=Pair` of a
+`mod buf<T>` or a `fluid f<T>(din:T)`) are fluid payloads like any other. A plain `stage[N]` inside a
+`fluid` body that does not call a `pipe` is rejected (`fluid-plain-stage`),
+since its register would drop a token the next stage retries; a `pipe` is
+called through `stage[N]`, see the next section.
+
+### A fluid stage in a `mod`
+
+A `mod` (and a [raw fluid block](#raw-fluid-blocks)) drives the handshake
+itself, so a fluid stage there follows the mod rules of a fluid call. It
+stores a fluid name whole: a `fluid mut`, a fluid call result, another fluid
+stage, or in a raw block a fluid input (anything else is `fluid-stage-arg`):
+
+* **The input side** takes the stored token's valid (for a `fluid mut`, the
+  path condition of its assignments), and `x.[retry]` reads the stage's
+  retry, which is registered: the shadow entry is full, or reset is high.
+* **The output side** is the token `t`: `t.[valid]` says one is held,
+  `t.[retry] = c` holds it (a stage whose `.[retry]` is never written is
+  always accepted), `t.[fire]` is `t.[valid] and !t.[retry]`, and `t` can be
+  handed whole to a fluid call or to another fluid stage, which then drives
+  its retry. Reading the payload while no token is held is an
+  [invalid read](04-variables.md#reading-an-invalid-value), as for any fluid
+  call result: guard a plain output with `t.[valid]`.
+* **It always exists**, like a fluid call: it sits at the top level of the
+  body (`fluid-stage-conditional`); put the `if` around the assignment of
+  the `fluid mut` it stores.
+* **Clear and attributes** work as in a `fluid` body: a declared `Clear`
+  input of the mod empties both entries, `clear_pin=k` names another clear,
+  `clear_pin=false` opts out, and `clock_pin`/`reset_pin`/`async` go to its
+  fluid flops.
+* **Its payload type** is the stage's declared type, else that of the name it
+  stores (a `fluid mut x:T`, an earlier fluid stage, a fluid input); a fluid
+  call result with no declared type is specialized from the call. The type may
+  name the mod's generics, its local `type` aliases (also as tuple fields) and
+  its local `const`s. Storing an untyped `fluid mut` is `fluid-stage-type`. A
+  declared type never narrows the stored value: a wider value is a
+  `bitwidth-overflow` at the stage, as in a `fluid` body.
+
+```pyrope
+mod channel(have:Bool, a:U8, busy:Bool) -> (r:U8@[], rv:Bool@[], ready:Bool@[]) {
+  fluid mut x:U8 = nil
+  if have { x = a }            // x.[valid] is `have`
+  fluid stage[1] t = x         // one fluid flop between producer and consumer
+  t.[retry] = busy             // back pressure from the consumer
+  ready = not x.[retry]        // registered: never a combinational path from busy
+  rv    = t.[valid]
+  r     = if t.[valid] { t } else { 0 }
+}
+```
+
+This is the two-entry buffer of a ready/valid channel (`Queue` with two
+entries, BOOM's `ElasticReg`) without a hand-written queue. It lowers to the
+same fluid flop as a `fluid` body's stage, in an instance of its own.
+
+## Clear
+
+A flush drops tokens. Pyrope has one mechanism for it, shared by every
+lambda kind: `Clear`, an implicit signal bound by type like `Clock` and
+`Reset` (see [Implicit clear](04b-attributes.md#implicit-clear)).
+
+```pyrope
+fluid resp = div(req, clear=kill)   // everything under div sees the clear
+```
+
+A clear acts as a reset on everything under the cleared lambda: fluid
+registers and empty registers become empty, and registers and memories with
+a reset value return to it. A clear empties both entries of a fluid flop. A
+clear is not a retry: a token presented in the clear cycle is taken and
+DROPPED, exactly as `fflop.v` drops it (its `dinRetry` is the full shadow
+or the reset, never the clear). An inferred `fluid` body under a clear takes,
+presents and commits as in any other cycle while its state takes the clear,
+so a token stored into a register the clear empties is lost, and one passed
+straight through (or handed to a child whose state ignores the clear,
+`clear_pin=false`) is delivered once. A producer that must not lose a token
+holds it while the clear is high. A register or memory opts out with
+`clear_pin=false`. A lambda that declares a `Clear` input can test it in its
+body (`if clr { ... }`), like a reset.
+
+A kill that depends on the token (a branch mask, a request tag) is not a
+clear. Write it as code: a stage that reads the token and does not forward
+it has dropped it.
+
+```pyrope
+fluid squash(tok:Uop) -> (out:Uop) {
+  if !tok.wrong_path {
+    out = tok                // forwarded
+  }                          // else: tok was read, so it is consumed and dropped
+}
+```
+
+## `pipe` inside a fluid path
+
+A `pipe[N]` keeps its promise everywhere: the result lands exactly `N`
+cycles after the call, and it never accepts retry. Its stage registers
+cannot hold a token. In fluid code, a `pipe` result that the consuming stage
+could leave unread, because the stage may abort in the cycle the result
+arrives, would be lost. That is an error: at compile time where the compiler
+can prove it, otherwise in simulation.
+
+A fluid body calls a `pipe` through `stage[N]`, with `N` the pipe's
+latency (a literal; another count is `fluid-pipe-latency`, a direct call
+without `stage[N]` is `fluid-pipe-call`, and a `stage[N]` over a call of
+anything else, a `comb` or a cast, is `fluid-plain-stage`, since its value
+would not be delayed with its token):
+
+* `stage[N] r = p(args)` sits at the top level of the body
+  (`fluid-stage-conditional`) in the stage of what its arguments read. The
+  call starts an operation when that stage commits and every operand named
+  in the arguments is valid: an operand that is `nil` starts nothing, so an
+  operation is started conditionally by assigning its operand conditionally.
+  A fluid input passed to it is consumed by that stage.
+* `r` is a token of the stage `N` later: the statements that read it run
+  there, like those that read a `fluid stage[N]`. A pipe with several
+  outputs gives one token, read through its fields (`r.q + r.s`).
+  `r.[valid]` reads whether a token arrived. Its `.[retry]` cannot be
+  written (`fluid-pipe-retry`): the pipe keeps moving.
+* The token is lost when its stage does not take it in the cycle it arrives
+  (the stage aborts, or does not read `r`). The compiler reports it
+  (`fluid-pipe-drop`) when `r` is never read, or when the stage that reads
+  it may wait on a signal the lambda does not control: the valid of a fluid
+  input it reads, or the retry of a fluid output it writes. Any other case (a
+  fluid call result, a fluid stage, a `try`) is checked in simulation: a lost
+  token is an invalid read, reported once per site, which fails the test
+  (`validcheck=false` opts out, as for every invalid-read check).
+
+```pyrope
+pipe[3] mul(a:U16, b:U16) -> (c:U32) { c = a * b }
+
+fluid bad(a:U16, b:U16) -> (p:U32) {
+  stage[3] r = mul(a, b)
+  p = r                      // ERROR: when p is retried, the token in r is lost
+}
+```
+
+The fix is written out, so its cost is visible:
+
+* stall the pipe by binding it a gated `Clock` that stops while the output
+  is retried. A gated Clock built in the body (`Clock(clock_pin=c,
+  enable=e)`) and bound to the call (`p(…, clock=g)`; a `clock_pin=` on the
+  `stage` declaration is `fluid-stage-attr`) stalls the pipe and the valid
+  bits that carry its tokens. Those bits run on the ungated Clock `c` and
+  move only while `e` is true, so a reset or a clear always empties them,
+  stalled or not. The stage that starts an operation waits while `e` is
+  false, so a stalled pipe takes no new token; the stage the result arrives
+  in may take it while the pipe is stalled (its output holds), and the token
+  then leaves the last valid bit, so it is taken once:
+
+  ```pyrope
+  fluid gated(clock:Clock, a:U16, b:U16) -> (p:U32) {
+    const g = Clock(clock_pin=clock, enable=!p.[retry])
+    stage[3] r = mul(a, b, clock=g)   // frozen while p is retried
+    p = r
+  }
+  ```
+
+* start an operation only when its result is sure to be accepted: store the
+  result in a `fluid stage` and count the operations in flight against its
+  free space. A register written in a stage commits only with that stage, so
+  two counters count the starts and the results taken:
+
+  ```pyrope
+  fluid credit(a:U16, b:U16) -> (p:U32) {
+    reg started:U2 = 0
+    reg done:U2    = 0
+    mut used:U2    = 0
+    wrap used = started - done
+    mut x:U16 = nil
+    mut y:U16 = nil
+    if used != 2 {                 // a fluid stage holds two tokens
+      x = a                        // a and b are consumed only when an operation starts
+      y = b
+      wrap started += 1
+    }
+    stage[3] r = mul(a=x, b=y)     // starts only for valid operands
+    fluid stage[1] q = r           // the stage that takes r only stores it
+    {
+      p = q
+      wrap done += 1               // counts when p is taken
+    }
+  }
+  ```
+
+  The compiler cannot prove this scheme, so the run-time check stays on: a
+  wrong count fails the simulation at the statement that reads `r`.
+
+In plain `mod` code this is not an issue: an unread `pipe` result is a wire
+nobody looked at.
+
+## Protocol checks
+
+The compiler checks fluid protocol use in addition to ordinary type
 compatibility:
 
-* A fluid call argument must be a fluid value.
-* A fluid call result must be bound with `fluid`.
-* A fluid producer assigns the payload; `.[valid]` is the inferred path
-  condition of the assignment (an explicit `.[valid]` assignment
-  overrides). An output that is never assigned is never valid.
-* A fluid consumer must drive `.[retry]`, or explicitly tie it to false.
-* A payload **read** must be guarded by `.[valid]` (or a proof that valid
-  holds). Reading while retrying is legal and normal — hazard checks and
-  arbitration need it.
-* A **consuming effect** — updating a `reg` from a transaction, or deriving
-  an output transaction from it — must be guarded by `.[fire]`.
-* **Data lifetime**: a payload is only meaningful in cycles where
-  `.[valid]` holds. To use it longer, either assert `.[retry]` (the
-  producer holds the payload stable under `valid and retry`) or let it
-  fire and capture the needed fields into a `reg`. Reading the payload in
-  a later cycle without one of the two is a compile error.
+* Every data argument to a `fluid` call must be an explicit `fluid` variable
+  or port in both `mod` and `fluid` (bind an expression to a `fluid` variable
+  first; `Clock`, `Reset`, and `Clear` arguments are exempt), and a `fluid`
+  call result must be bound with `fluid` (`fluid-call-arg`,
+  `fluid-call-unbound`).
+* A token is never lost or duplicated by generated logic: a stage either
+  completes or changes nothing.
+* In a `mod` or a [raw fluid block](#raw-fluid-blocks), a payload is an
+  optional value like any other: it may be computed with freely, and
+  committing it needs `.[valid]` (the
+  [invalid-read check](04-variables.md#reading-an-invalid-value)). A
+  **consuming effect** (updating a `reg` from a transaction, deriving an
+  output transaction from it) must be guarded by `.[fire]`.
+* In a `mod`, a request-side `.[retry]` must be used to stall, hold, or
+  otherwise preserve the request. Ignoring it is a compile error unless
+  explicitly waived: an ignored retry silently drops operations. (TBD: not
+  checked yet, nor the `.[fire]` guard of a consuming effect.)
 * An input's `.[retry]` must not combinationally depend on that same
-  input's `.[fire]` (checked as a handshake combinational loop).
-* A request-side `.[retry]` must be used to stall, hold, or otherwise
-  preserve the request. Ignoring retry is a compile error unless explicitly
-  waived.
-* Payload written under `valid and retry` must be stable across cycles.
-
-The retry-use rule is intentionally strict. If a CPU issues an FPU operation
-and ignores `fpu_req.[retry]`, the operation can be silently dropped. The
-language should reject that pattern.
-
-When several internal producers can finish at once, the fluid block owns the
-arbitration and retries the producers that lose:
-
-```pyrope
-fluid result_queue(add:AddResp, mul:MulResp, sqrt:SqrtResp, div:DivResp)
-  -> (resp:FpuResp) {
-
-  // fixed priority: add > mul > sqrt > div; losers are retried
-  add.[retry]  = resp.[retry]
-  mul.[retry]  = resp.[retry] or add.[valid]
-  sqrt.[retry] = resp.[retry] or add.[valid] or mul.[valid]
-  div.[retry]  = resp.[retry] or add.[valid] or mul.[valid] or sqrt.[valid]
-
-  if add.[fire]    { resp = add_to_resp(add) }
-  elif mul.[fire]  { resp = mul_to_resp(mul) }
-  elif sqrt.[fire] { resp = sqrt_to_resp(sqrt) }
-  elif div.[fire]  { resp = div_to_resp(div) }
-  // resp.[valid] inferred: the or of the four fire conditions
-}
-```
-
-The example gives add highest priority, then multiply, square root, and
-divide. A real implementation may use a different policy, but the policy
-belongs inside the fluid block that merges the streams.
+  input's `.[fire]` (checked as a handshake combinational loop). Inside a
+  `fluid` body this holds by construction: the stage cannot read the half of
+  a handshake it computes (`fluid-handshake-self`).
+* A payload presented under `valid and retry` must be stable across cycles
+  (TBD: not checked).
+* A `pipe` token must not be droppable (previous section).
 
 ## Relation to Optional Valid
 
@@ -288,22 +886,16 @@ Fluid validity is not a new mechanism. Pyrope already infers `.[valid]` for
 ordinary values as the path condition of their assignment. That one
 inferred bit serves three roles:
 
-* **Read safety** — consuming a value whose valid is false is an error.
-  This is the existing optional-valid rule.
+* **Read safety** — using a value whose valid is false is an error outside
+  `fluid`, and a wait inside it.
 * **Power** — a flop holding a value with inferred valid `C` does not need
-  to be clocked when `!C`. Because invalid data is unreadable, payload
+  to be clocked when `!C`. Because invalid data can not be committed, payload
   flops are don't-care on invalid cycles, which licenses automatic clock
   gating — including the compiler-inserted `pipe` stage flops, which
   inherit the valid of the value they transport and gate themselves as
-  bubbles travel (see [Pipelining](06c-pipelining.md)). Simulation
-  randomizes invalid payloads so code that peeks at gated-off data fails
-  loudly instead of working in simulation and breaking on the netlist.
+  bubbles travel (see [Pipelining](06c-pipelining.md)).
 * **Protocol** — under `fluid`, the same bit becomes the producer half of
   the handshake, with `.[retry]` and `.[fire]` added on top.
-
-`valid` is inferred from where you assign; `retry` is explicit because it
-is a decision, not a fact. Do not use a fluid value as if it were an
-ordinary optional value unless the handshake has fired.
 
 ## Relation to `pipe`, `stage[N]`, and `@[N]`
 
@@ -336,12 +928,35 @@ fluid[lat=1..=70, ordered=true] fpu(req:FpuReq) -> (resp:FpuResp) {
 ```
 
 These attributes constrain protocol behavior, but they do not make the
-result cycle-addressable with `@[N]`.
+result cycle-addressable with `@[N]`. (TBD: nothing checks them yet, so
+LiveHD rejects the bracket, `fluid-config-not-implemented`, rather than
+ignore it.)
 
 ## Lowering
 
-A fluid port lowers to payload plus handshake signals. For a request/response
-FPU:
+Every data port of a `fluid` lambda is a token; `Clock`, `Reset` and
+`Clear` ports (also through a type alias) are side signals. (TBD: a plain
+data side signal that never aborts has no spelling yet; a producer that ties
+its `_valid` high and ignores its `_retry` gives the same circuit.) A port `p` lowers to its payload plus two
+1-bit ports named `p_valid` and `p_retry` (`p_valid` in and `p_retry` out
+for an input, the reverse for an output). A tuple port is one transaction:
+its fields share one pair, named after the port. A declared port that takes
+one of those names is an error (`fluid-port-collision`). A fluid output has
+no landing cycle (`r:T@[N]` is `fluid-output-timing`). The generated module
+for `fadd` above:
+
+```verilog
+module fadd(input  [7:0] a, input  a_valid, output a_retry,
+            input  [7:0] b, input  b_valid, output b_retry,
+            output [8:0] s, output s_valid, input  s_retry);
+  assign s       = a + b;
+  assign s_valid = a_valid && b_valid;    // never reads its own s_retry
+  assign a_retry = !b_valid || s_retry;   // never reads its own a_valid
+  assign b_retry = !a_valid || s_retry;
+endmodule
+```
+
+For a request/response FPU:
 
 ```text
 req payload        -> state, round, op, src1, src2
@@ -353,7 +968,7 @@ resp.[valid]       <- fpu_ready
 resp.[retry]       -> in_retry
 ```
 
-For a simple retry stage:
+For a fluid register (`fluid stage[1]`):
 
 ```text
 input payload      -> din
@@ -367,3 +982,20 @@ output.[retry]     -> qRetry
 
 `.[fire]` does not need to lower to a stored signal unless it is referenced;
 it is the combinational expression `valid and !retry`.
+
+## Testing fluid code
+
+Latency-insensitive code can be tested the same way whatever it computes:
+
+* drive random valid on the inputs and random retry on the outputs, and
+  compare the output stream with the combinational function applied to the
+  input stream;
+* let fluid registers add a random delay in simulation, which exposes code
+  that assumed a latency;
+* compare two variants of a design (more stages, a forwarding path) after
+  merging each into a single stage, where they must be equivalent.
+
+[^liam]: Liam: An Actor Based Programming Model for HDLs, Haven Skinner, Rafael
+T. Possignolo, and Jose Renau. 15th ACM-IEEE International Conference on Formal
+Methods and Models for System Design (MEMOCODE), October 2017. See also Fluid
+Pipelines: Elastic Circuitry meets Out-of-Order Execution (ICCD 2016).
