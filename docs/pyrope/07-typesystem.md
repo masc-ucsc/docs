@@ -320,11 +320,14 @@ puts("b:{b}")             // b:(c="hello",d=100)
 (`type Byte = U8` and `U8` are the same type), and it can be used wherever the
 type can be written: ports, locals, `reg`, tuple fields, array elements, generic
 arguments and other aliases. `pub type` at file scope exports the alias, an
-importer names it `pkg.Name` (see [import](#import)).
+importer names it `pkg.Name` (see [import](#import)), and may alias that name
+in turn (`type Resp = pkg.Resp`) or pass it as a generic argument
+(`f<T=pkg.Resp>(…)`).
 
 ```pyrope
 type Byte = U8
 type Resp = (data:Byte, ok:Bool)
+type Ack  = Resp        // the same tuple type
 ```
 
 #### Parameterized type aliases

@@ -171,7 +171,12 @@ This keeps the boundary free of combinational loops: a producer's valid never
 waits on the retry its consumer derives from that valid, and a block that only
 passes tokens through adds no path from valid to retry. Two outputs of one
 stage still see each other's retry, so a token never leaves through one while
-the stage aborts, and the inputs of a join still see each other's valid.
+the stage aborts, and the inputs of a join still see each other's valid. Two
+outputs written only in different arms of one `if`/`elif`/`else` or
+`match` (a switch) never are both written, so neither valid depends on the
+other's retry (likewise an input's retry on the terms of a write in another
+arm than its read): a switch whose outputs meet again in a merge closes no
+loop.
 
 The simplest block passes the handshake straight through, and a block that
 reads two inputs is a join: it fires only when both are present.
@@ -185,6 +190,14 @@ fluid fadd(a:U8, b:U8) -> (s:U9) {
   s = a + b          // waits for both; an input that arrived early is held
 }
 ```
+
+A join of two tokens that are never present together never fires. The
+compiler warns (`fluid-join-exclusive`) when a stage reads two outputs of one
+fluid call directly (not under an `if` that tests that output's own
+`.[valid]`) and the callee writes them in different arms; read such outputs
+in a merge (`if a.[valid] { … } elif b.[valid] { … }`). A token that goes
+through a fluid stage or another fluid unit first may be held there and meet a
+later token of the other output, so that join can fire and is not warned.
 
 Control flow decides which inputs are read, so the same rules give a switch.
 Only the selected input is consumed; the other one is held:
@@ -577,7 +590,13 @@ fluid flop below), it emits a single register and a valid bit, exactly like
 a `pipe` stage. A fluid stage without a type keeps its value's width and sign, like a
 `stage` (`fluid stage[1] t = a - 200` stores a negative value), but
 hands no declared type to a generic fluid call: write `fluid stage[1] t:U8 = …`
-there.
+there. An untyped fluid stage of a fluid call result (`fluid (r=o) = f(x)`,
+then `fluid stage[1] s = r`) takes the declared type of that output when
+`f` is a file-scope fluid lambda declared earlier in the same file (and no
+nested lambda reuses its name); otherwise a tuple payload needs its type
+written (`fluid stage[1] s:T = r`). The result of an imported fluid
+(`pkg.f(…)`) always needs it: its output types are not known while the file
+lowers (`fluid-stage-tuple`).
 
 A fluid stage splits the body into stages. Writing `t` is an output of the
 stage that computes it; reading `t` is an input of a later stage, and the
