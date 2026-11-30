@@ -733,6 +733,33 @@ the previous `step` settled, not the inputs driven by the statements just above
 it, so for an output that depends combinationally on those inputs the two
 placements differ by a cycle.
 
+**Checking for a DUT field (`has`).** Inside a test, `acc has "name"` (or
+`'name'`) is a compile-time Bool: true when the instance's module has an input,
+output, or register that `acc.name` can access. An `if` arm (or `elif`/`else`
+chain, or an `if` used as a value) that it rules out is dropped before anything
+inside it is resolved, so the reads in a dropped arm are never an error. One
+testbench can then drive variants of a DUT that differ in ports, for example a
+Pyrope model with extra trace outputs and the Verilog it replaces, both bound
+through `import("lg:dut")`. `not (acc has "x")`, and `and`/`or` where the `has`
+side alone decides the result, are folded the same way. The name must be a
+constant string.
+
+```pyrope
+const dut = import("lg:dut")    // the Pyrope or the Verilog build of the same module
+
+test dut.trace {
+  mut acc = dut
+  tick 100 {
+    step
+    if acc has "traceTime" {    // dropped for a DUT without the trace port
+      if acc.logLanes != 0 {
+        puts("LOG {acc.traceTime} {acc.logLanes}")
+      }
+    }
+  }
+}
+```
+
 Each `tick` block gets a minted `clock:Clock`. In simulation a Clock is a cycle
 counter, and this one counts the tick's cycles: it is `0` in the first
 iteration and each `step` advances it. The DUT instances stepped inside the tick

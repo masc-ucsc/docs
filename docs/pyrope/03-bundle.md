@@ -65,6 +65,13 @@ cassert(u has 1)        // an unnamed tuple has positions 0 and 1
 cassert(not (u has 2))
 ```
 
+On a module instance, `has` checks the module's interface. The result of a call
+that stays an instance (`const r = sub(a=1)`) has the callee's declared outputs as
+its fields, so `r has 'o'` is a compile-time Bool. An `if` arm that it rules out
+is not elaborated, so `r.extra` inside `if r has 'extra' { ... }` is not an error
+when `sub` has no `extra` output. In a `test`, the inputs and readable registers
+of a DUT instance also count (see [Testing](05b-statements.md#testing-test)).
+
 Tuple named fields can have a default type and or contents:
 
 ```pyrope
