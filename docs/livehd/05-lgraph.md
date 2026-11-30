@@ -764,16 +764,41 @@ not be connected.
 
 ### Fflop (Fluid flop)
 
-Flop with elastic/fluid handshaking:
+One fluid flop: exactly `fflop.v` of the fluid repository (`USE_SELF_W2R1`,
+copied to livehd `ware/fluid/fflop.v`). Two entries, the main `q` and the
+`shadowq`, each with a valid, all on the posedge:
 
 | Sink | Meaning |
 |------|---------|
-| `valid` | valid in |
-| `initial` | reset value |
-| `clock_pin` | clock driver |
-| `din` | data in |
-| `stop` | stop (back-pressure) from the next cycle |
-| `reset_pin` | reset driver |
+| `valid` | `dinValid`: a token is presented on `din` |
+| `clock_pin` | posedge clock |
+| `din` | payload in |
+| `flush` | fflop.v's `clear`: empties both entries, never retries the producer |
+| `stop` | `qRetry`: the token on `q` is retried |
+| `reset_pin` | synchronous reset (empties both entries and retries the producer) |
+
+| Driver (pid) | Meaning |
+|------|---------|
+| `q` (0) | payload out |
+| `qValid` (1) | a token is on `q` |
+| `dinRetry` (2) | `shadowValid \| reset`: the producer must hold its token |
+
+Next state, with `c1 = qValid & stop` (resend) and `c2 = valid | shadowValid`
+(pending): `shadowValid' = c1 & c2`, `qValid' = c1 | c2` (both 0 under reset
+or flush), `shadowq' = shadowValid ? shadowq : din`, `q' = c1 ? q :
+(shadowValid ? shadowq : din)`. Latch-based and negedge implementations of the
+retry-stage library (mascrtl `stage_flop_retry`, `stage_latch_retry`) are legal
+implementations of the same behaviour when the inputs change after the posedge.
+
+Producers: `lhd pass fflop` (and `--set pass.semdiff.fflop=true` in memory) turns
+every instance of a fluid-flop module into one cell: the Verilog `fflop` and its
+parameter specializations, its Pyrope translation, and the generated lambda of a
+Pyrope `fluid stage` (every typed fluid stage is such an instance by default;
+`fluid f::[fflop=false]` opts a body out). A tuple payload is concatenated, first field most
+significant. Every command that does not model the cell (simulation, Verilog
+emission, synthesis, LEC) replaces it by its four flops, named
+`<cell>.q`, `<cell>.shadowq`, `<cell>.shadowValid` and `<cell>.priv_qValidla2`;
+`lhd pass semdiff` pairs cells as state.
 
 ### Memory
 

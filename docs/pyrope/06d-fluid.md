@@ -656,15 +656,22 @@ the payload register `t_q` and its shadow `t_shadow` (no reset), the valid
 clear); the producer is retried while the shadow is full or reset is high
 (a clear never retries it: a token presented in the clear cycle is dropped,
 as `fflop.v` drops it).
-Each payload register loads only when it holds a token next cycle (`t_q`
-when it is not resending and a token is pending, `t_shadow` when it
-captures a token the retry turns back), where `fflop.v` loads them every
-cycle; the valids are `fflop.v`'s, so only an absent token's payload differs.
-A stage that never retries `t` (it reads `t` unconditionally and writes no
-fluid output) leaves the shadow valid at 0, and the compiler then builds
-only `t_q` and `t_valid`. (TBD: a caller that ties the consumer's retry to
-0 does not yet remove the shadow; the decision is made per lambda, before
-specialization.)
+With `fflop=false` each payload register loads only when it holds a token
+next cycle (`t_q` when it is not resending and a token is pending,
+`t_shadow` when it captures a token the retry turns back), and a stage that
+never retries `t` keeps only `t_q` and `t_valid`; by default (below) the
+stage is `fflop.v` exactly.
+
+Every typed fluid stage is one instance of a generated mod that is exactly
+`fflop.v` (the default): both payload entries load
+every cycle they are free, so an absent token's payload is don't-care and only
+it can differ from the earlier lowering, and a shadow entry nothing can fill
+stays. `lhd pass fflop` turns each instance into one LGraph `Fflop` cell, the
+cell a Verilog `fflop` instance also becomes, so a Pyrope design and its
+Verilog twin pair fluid flop to fluid flop in `lhd pass semdiff` and
+`lhd lec`. The lambda attribute `fflop=false` (`fluid f::[fflop=false](…)`,
+also on a raw fluid block or a `mod`) keeps the register lowering described
+above for that body.
 
 Because fluid code is latency-insensitive, a tool may later merge two
 stages, split one, or move logic across them without changing the results.
