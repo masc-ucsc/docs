@@ -115,9 +115,9 @@ The three forms behave as follows:
   the `[...]` argument is just a range.
 
 The depth `N` (and a `stage[N]` count) is a literal, a compile-time
-constant, or a generic of the lambda that declares it; a generic is folded
-when the lambda is specialized, so each specialization has its own literal
-depth:
+constant, a generic of the lambda that declares it, or a compile-time
+expression over those (`stage[latency - 1]`); a generic is folded when the
+lambda is specialized, so each specialization has its own literal depth:
 
 ```pyrope
 pipe[latency] mul<latency=3>(a:U64, b:U64) -> (c:U64) { wrap c = a * b }
