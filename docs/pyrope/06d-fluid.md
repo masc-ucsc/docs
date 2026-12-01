@@ -7,7 +7,9 @@
     fluid lambdas, raw fluid blocks (`fluidcheck=false`), fluid storage
     (`fluid stage[N]` in a `fluid` body, a `mod` or a raw fluid block, a
     tuple payload included) and a `pipe` inside a fluid path
-    (`stage[N] r = p(…)`) (task `3f-fluid`, subtasks E, F, FM, G, L and M).
+    (`stage[N] r = p(…)`) (task `3f-fluid`, subtasks E, F, FM, G, L and M),
+    and the randomized harness and fluid-flop jitter of `lhd sim`
+    ([Testing fluid code](#testing-fluid-code), subtask I).
     Still TBD, and marked so below: fluid attributes and some protocol
     checks. See [Implementation status](15-tbd.md). The rules on this page were settled on
     2026-11-27 and replace the earlier draft, in which retry was always written
@@ -1020,6 +1022,93 @@ Latency-insensitive code can be tested the same way whatever it computes:
   that assumed a latency;
 * compare two variants of a design (more stages, a forwarding path) after
   merging each into a single stage, where they must be equivalent.
+
+`lhd sim` does the first two without a hand-written testbench.
+
+### Randomized harness (`sim.fuzz.*`)
+
+`--set sim.fuzz.lambda=NAME` runs a generated harness on the `fluid` lambda
+`NAME` instead of the file's `test` blocks. A `mod` whose ports follow the
+fluid lowering (`x`, `x_valid`, `x_retry`) and a `pipe[N]` lambda work too.
+
+```text
+lhd sim fpu.prp --set sim.fuzz.lambda=fpu                            # vs a second fpu
+lhd sim fpu.prp --set sim.fuzz.lambda=fpu --set sim.fuzz.golden=fpu_ref  # vs a comb
+lhd sim mul.prp --set sim.fuzz.lambda=mul3 --set sim.fuzz.golden=mul_comb # a pipe[3]
+lhd sim fpu.prp --set sim.fuzz.lambda=fpu --seed 7 --set sim.fluid.jitter=20
+```
+
+The harness behaves like a legal producer and consumer:
+
+* An idle input presents its next token in a cycle with probability
+  `sim.fuzz.valid` (default 50%). It holds the token, with a stable payload,
+  until the token is taken (`valid and !retry`). Each input sends
+  `sim.fuzz.tokens` tokens (default 200).
+* Each output is retried in a cycle with probability `sim.fuzz.retry`
+  (default 30%). After the last input token is taken the outputs drain
+  without retry.
+* The payload of token `k` on an input is a hash of the seed, the port, the
+  field and `k`. A lost, duplicated or reordered token therefore shows up as
+  a wrong payload, never as an accidental match.
+
+Each output token is checked in order against a reference
+(`sim.fuzz.golden`):
+
+* A `comb` with the same port names: token `j` of every output must equal
+  the comb applied to token `j` of every input. This mode assumes that each
+  firing takes one token from every input and gives one token to every
+  output, like a join.
+* A lambda with the same fluid ports, or nothing (the default, the lambda
+  itself): a second instance runs at another timing. It takes every input
+  token as soon as it can, and its outputs wait only while the design under
+  test lags. The two output streams must be equal. This mode covers switches
+  and other lambdas that do not consume every input on every firing.
+* For a `pipe[N]` lambda, which has no handshake ports, a `comb` is
+  required. A token enters every cycle, and the output at cycle `t` must
+  equal the comb of the input at `t-N`. `N` is read from the literal
+  `pipe[N] NAME` declaration.
+
+The first mismatch fails the test and is reported with the output, the token
+index, the cycle, and every payload field of the design and of the reference:
+
+```text
+fluid fuzz: first mismatch on output `r` of `drop_retry`: token 0 (cycle 11): r design=44 reference=67
+```
+
+At the end, every input must have taken all its tokens (otherwise the run
+deadlocked) and no reference token may be left over (lost) or design token
+be unmatched (duplicated). A stall of 2000 cycles stops the run.
+
+The run is reproducible: `--seed` (`lhd.seed`, default 0) fixes every payload
+and every valid and retry choice. The harness is ordinary Pyrope test code.
+It is written to `<workdir>/fuzz/fuzz_NAME.prp`, where it can be read or
+copied into a hand-written test.
+
+A design whose output order depends on timing does not fit the in-order
+check. Examples are a priority merge on `.[valid]`, a `try`/`else` that picks
+an output by its retry, and an out-of-order unit pool. Such a design fails
+against a second instance at another timing, as the rules allow (see
+[Checking without waiting](#checking-without-waiting)). Check it with a
+scoreboard that does not depend on order.
+
+### Random fluid-flop delay (`sim.fluid.jitter`)
+
+`--set sim.fluid.jitter=P` (0 to 99, default 0) makes every fluid flop
+withhold its token in a cycle with probability `P`%. The flop then drives
+`valid` low to its consumer and resends internally, as if the consumer had
+retried a token it never saw. The flop's `dinRetry` is unchanged, so the
+shadow entry takes the producer's token as for any retry. A token that was
+already presented and retried in the previous cycle is never withdrawn: it
+stays on the output until it fires.
+
+This is legal fluid behaviour that only adds latency. A latency-insensitive
+design still passes every test that does not count cycles, while a design
+that assumes a fluid flop's one-cycle latency fails. The jitter applies to
+the default fflop lowering of a typed `fluid stage` (one `___fflop_*` mod per
+flop) and works with any test, not only with the harness. A stage that opts
+out (`fflop=false`, or an untyped stage) is not jittered. It is simulation
+only: synthesis, `lhd lec` and `lhd compile` never see it. The seed is
+`--seed`, and each flop salts it with its own name.
 
 [^liam]: Liam: An Actor Based Programming Model for HDLs, Haven Skinner, Rafael
 T. Possignolo, and Jose Renau. 15th ACM-IEEE International Conference on Formal
