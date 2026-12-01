@@ -362,6 +362,13 @@ spelling of the same function — a combinational body with `N` appended
 output flops. Different legal spellings of the same `pipe` therefore pass
 LEC against each other by construction.
 
+!!! WARNING "TBD"
+    LiveHD does not retime yet: a comb body keeps its `N` stage flops at the
+    outputs, so the whole body is one cycle of logic ahead of them, and
+    `lhd synth` does not move them. Where the logic should be split, write the
+    stage registers in the body (the "Explicit stage register" example below).
+    See [Implementation status](15-tbd.md).
+
 The diagnostics name the offending nodes and stages:
 
 * `stage mismatch: 'tmp' is at stage 1, 'a' at stage 0` — cross-stage
