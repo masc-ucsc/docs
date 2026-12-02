@@ -403,9 +403,11 @@ lambda nothing is added, and when `f` is a `comb` it becomes a fluid comb
 with one fluid-flop stage, exactly `fluid stage[1] p = f(…)`. A one-output call whose output is a tuple binds that tuple, for every callee
 kind ([Binding return values](06-functions.md#binding-return-values)): `p.v`
 reads its field and `p` is handed whole to another call (the instance spelling
-`p.r.v` is an error, `call-value-field`). (TBD: the conversion applies to a `comb` defined in
-the same file; an imported one is an error, `fluid-bind-not-fluid`, until it is
-converted too: write `fluid stage[1] p = f(…)`.)
+`p.r.v` is an error, `call-value-field`). The conversion applies to a `comb`
+defined in the same file or in the unit it is imported from (`const f =
+import("lib.f")`, or `lib.f(…)`). (TBD: a `comb` reached through a re-export
+is not seen; that binding is an error, `fluid-bind-not-fluid`: write
+`fluid stage[1] p = f(…)`.)
 
 A `mod` is not a stage and never waits. It creates the request with an
 ordinary conditional assignment, whose path condition is the token's valid,
