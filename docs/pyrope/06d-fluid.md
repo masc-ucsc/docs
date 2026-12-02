@@ -401,8 +401,9 @@ fluid fmadd(a:FpIn, b:FpIn, c:FpIn) -> (r:FpOut) {
 and makes sure `p` is the output of a fluid flop: when `f` is a `fluid`
 lambda nothing is added, and when `f` is a `comb` it becomes a fluid comb
 with one fluid-flop stage, exactly `fluid stage[1] p = f(…)`. (TBD: the
-conversion applies to a `comb` defined in the same file; for an imported one
-write `fluid stage[1] p = f(…)`. A one-output call whose output is a tuple
+conversion applies to a `comb` defined in the same file; an imported one is
+an error, `fluid-bind-not-fluid`, until it is converted too: write
+`fluid stage[1] p = f(…)`. A one-output call whose output is a tuple
 still binds the instance in a `mod` or `fluid` callee (`p.r.v`, and `p`
 cannot be handed whole to another call); the rename form above binds the
 token on the output itself.)
