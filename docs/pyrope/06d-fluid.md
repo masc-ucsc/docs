@@ -951,14 +951,16 @@ fluid attributes:
 
 ```pyrope
 fluid[lat=1..=70, ordered=true] fpu(req:FpuReq) -> (resp:FpuResp) {
-  // ...
+  resp = (result=req.src1)  // the operation itself
 }
 ```
 
 These attributes constrain protocol behavior, but they do not make the
-result cycle-addressable with `@[N]`. (TBD: nothing checks them yet, so
-LiveHD rejects the bracket, `fluid-config-not-implemented`, rather than
-ignore it.)
+result cycle-addressable with `@[N]`. `lat` is how many pipeline stages the
+block may use from beginning to end, so a tool may repipeline it within that
+range; `ordered` says the tokens must keep their order through such a
+transformation. (TBD: LiveHD has no fluid repipeline pass yet, so it accepts
+the bracket, ignores it and warns, `fluid-config-tbd`.)
 
 ## Lowering
 
