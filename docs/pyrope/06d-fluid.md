@@ -910,8 +910,14 @@ compatibility:
   input's `.[fire]` (checked as a handshake combinational loop). Inside a
   `fluid` body this holds by construction: the stage cannot read the half of
   a handshake it computes (`fluid-handshake-self`).
-* A payload presented under `valid and retry` must be stable across cycles
-  (TBD: not checked).
+* A payload presented under `valid and retry` must be stable across cycles.
+  `lhd sim` checks it where a `mod` or a raw fluid block presents a token
+  from its own registers (a request to a fluid call, or a raw block's fluid
+  output): a token held one cycle and still presented the next must carry
+  the same payload, an invalid-read error otherwise (`validcheck=false`
+  opts out). Withdrawing a retried token is the ignored-retry rule above.
+  (TBD: a payload taken from an input is not checked; the check is
+  simulation-only and adds nothing to the hardware.)
 * A `pipe` token must not be droppable (previous section).
 
 ## Relation to Optional Valid
