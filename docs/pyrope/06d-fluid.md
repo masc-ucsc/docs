@@ -397,11 +397,15 @@ fluid fmadd(a:FpIn, b:FpIn, c:FpIn) -> (r:FpOut) {
 }
 ```
 
-(TBD: a single name bound to a call is the instance, as for any call: with a
-scalar output it is the output itself (`fluid y = finc(x)`), but with a tuple
-output its payload is read through the output's name (`p.r.v`) and it cannot
-be handed whole to another call. The rename form above binds the token on the
-output itself, in a `fluid` body and in a `mod`.)
+`fluid p = f(…)` assigns the call's value to `p`, as `const p = f(…)` does,
+and makes sure `p` is the output of a fluid flop: when `f` is a `fluid`
+lambda nothing is added, and when `f` is a `comb` it becomes a fluid comb
+with one fluid-flop stage, exactly `fluid stage[1] p = f(…)`. (TBD: the
+conversion applies to a `comb` defined in the same file; for an imported one
+write `fluid stage[1] p = f(…)`. A one-output call whose output is a tuple
+still binds the instance in a `mod` or `fluid` callee (`p.r.v`, and `p`
+cannot be handed whole to another call); the rename form above binds the
+token on the output itself.)
 
 A `mod` is not a stage and never waits. It creates the request with an
 ordinary conditional assignment, whose path condition is the token's valid,
