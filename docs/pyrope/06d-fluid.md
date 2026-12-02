@@ -403,7 +403,7 @@ lambda nothing is added, and when `f` is a `comb` it becomes a fluid comb
 with one fluid-flop stage, exactly `fluid stage[1] p = f(…)`. A one-output call whose output is a tuple binds that tuple, for every callee
 kind ([Binding return values](06-functions.md#binding-return-values)): `p.v`
 reads its field and `p` is handed whole to another call (the instance spelling
-`p.r.v` is still accepted). (TBD: the conversion applies to a `comb` defined in
+`p.r.v` is an error, `call-value-field`). (TBD: the conversion applies to a `comb` defined in
 the same file; an imported one is an error, `fluid-bind-not-fluid`, until it is
 converted too: write `fluid stage[1] p = f(…)`.)
 

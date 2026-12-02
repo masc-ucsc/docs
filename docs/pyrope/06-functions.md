@@ -743,6 +743,9 @@ There is no positional return list and no binding by order.
   cassert(inner.first == 100)       // `inner` IS the tuple (no `inner.p` level)
   ```
 
+  This holds for every callee kind (`comb`, `mod`, `fluid`): `inner.p.first`
+  is a compile error (`call-value-field`), since the tuple has no field `p`.
+
 * **Several outputs.** Binding to one variable produces a tuple whose fields
   have the output names. Alternatively, destructure into names that **match the
   output names**, or rename a slot explicitly (`x=two.p1`). A slot that matches
