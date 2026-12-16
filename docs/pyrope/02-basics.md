@@ -59,6 +59,40 @@ the binary encoding.
 0sb0?0          // 0 or 2 in decimal (signed)
 ```
 
+Use **`0b?`** to fill a typed destination with independent unknown bits.
+The fill has no sign or width of its own. The destination supplies both,
+including in the result arms of an `if` or `match` expression. A tuple
+receives a fill in each typed field, recursively.
+
+```pyrope
+mut word:U137 = 0b?
+mut offset:S9 = 0b?
+mut live:Bool = 0b?
+mut pair:(value:U8, flag:Bool) = 0b?
+word = if live { 42 } else { 0b? }
+```
+
+Only the exact spelling `0b?` is a fill. Write a sign prefix for every
+other binary pattern. For example, `0ub????` assigned to a `U8` leaves
+four known zeros above the four unknown bits. The expressions
+`mut t = 0b?` and `0b? + 1` have no destination type for the fill and
+are errors. Use `nil` when a variable has no valid value yet.
+
+Every possible value of a signed binary literal must fit the destination.
+The single digit of `0sb?` is the sign bit, so it means 0 or −1. Assigning
+it to an unsigned variable is a compile error, even in a register declared
+with `reset_pin=false`. For an unsigned bit pattern use `0ub`. An explicit
+`wrap`, `sat` or bit selection applies its own conversion.
+
+```pyrope
+mut byte:U8 = 0sb0?0  // 0 or 2, both fit
+byte = 0sb?           // error, −1 is outside the range of U8
+byte = 0sb1?          // error, both possible values are negative
+byte = 0ub?           // 0 or 1
+byte = 0b?            // eight independent unknown bits
+mut delta:S8 = 0sb?   // 0 or −1
+```
+
 The Verilog high impedance `z` is not supported. Tri-state behavior can be
 expressed with `unique if`, which EDA tools can optimize to tri-state buffers
 when appropriate.
@@ -746,7 +780,7 @@ still folds to a constant.
 
 Each variable declaration (`mut` or `const`) must have an assigned value. There
 is no implicit default: write a concrete value (`0`, `false`, `""`), `nil` for
-no value yet, or `0sb?` for unknown bits (see
+no value yet, or `0b?` to fill a typed destination with unknown bits (see
 [Variable initialization](04-variables.md#variable-initialization)).
 
 ```pyrope
@@ -772,8 +806,8 @@ const Foo = 33   // immutable because of `const`; casing carries no meaning
 Foo  = 34        // error: `Foo` already declared as immutable
 ```
 
-When the variable is a tuple or a range style, `0sb?` can not be applied
-because it is restricted for integers. `nil` should be used in those cases.
+For an untyped tuple, use `nil` until its fields are defined. For a typed
+tuple, `0b?` gives each field a valid value with unknown bits.
 
 ```pyrope
 mut tup = nil
