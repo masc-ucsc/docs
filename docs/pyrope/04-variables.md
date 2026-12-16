@@ -1443,21 +1443,21 @@ if push { slot = d }           // a valid write fills it
   are reads of one register (in a `mod`, cycle-0 state), also when
   `x.[valid]` drives an output directly.
 * A register that must stay raw (no reset of any kind, always valid, an
-  unknown power-on value) says so: `reg x:U8:[reset_pin=false] = 0sb?`.
-  An unknown is no reset value, so `= 0sb?` alone is raw too, on a scalar as
+  unknown power-on value) says so: `reg x:U8:[reset_pin=false] = 0b?`.
+  An unknown is no reset value, so `= 0b?` alone is raw too, on a scalar as
   on an array; `reg x:U8:[reset_pin=false] = nil` is the older spelling of
   the same register. The rule is on the spelling: any initializer written
-  only of `?` digits, with either sign prefix (`0sb?`, `0ub????_????`), is
+  only of `?` digits, including the fill (`0b?`, `0ub????_????`), is
   no reset value, while one with a known digit (`0ub0?`) is a (partly
   unknown) reset value. Naming a reset beside it
-  (`reg x:U8:[reset_pin=r] = 0sb?`) is the error `reset-pin-no-reset`: the
+  (`reg x:U8:[reset_pin=r] = 0b?`) is the error `reset-pin-no-reset`: the
   reset would have nothing to restore (a Verilog `if (rst) q <= 'x` is a
   reset to an unknown and becomes the raw register).
 * Every `reg` states what reset does to it. A `reg` with no initializer
   (`reg x:U8`, also an output `-> (reg q:U8)`) is the compile error
   `reg-needs-init`, whose hint offers the three forms: `= nil` (an empty
   register), `= <value>` (its reset value, which is also its power-on value
-  in simulation) and `:[reset_pin=false] = 0sb?` (the raw register). A
+  in simulation) and `:[reset_pin=false] = 0b?` (the raw register). A
   register with `initial=N` is offered `= nil` (`initial=` is its reset
   value) and `:[initial=N, reset_pin=false] = nil` (raw, power-on value N);
   one that names a `clear_pin=` gets no raw form (a clear restores the reset
@@ -1593,8 +1593,8 @@ In LiveHD:
 * `::[validcheck=false]` turns the check off for one lambda (see
   [validcheck](04b-attributes.md#validcheck-invalid-read-opt-out)), and units
   read from Verilog never get it.
-* `nil` is not a don't-care: write `0sb?` for an output or a register value
-  that does not matter (`data = if reading { mem[i] } else { 0sb? }`).
+* `nil` is not a don't-care: write `0b?` for an output or a register value
+  that does not matter (`data = if reading { mem[i] } else { 0b? }`).
 
 !!! WARNING "TBD"
     Not checked yet (see [Implementation status](15-tbd.md)): formal

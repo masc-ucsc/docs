@@ -84,13 +84,11 @@ mut mem4:[13] = 0          // array 13 entries size, initialized to zero
 reg mem5:[4]U3 = (1,2,3,4) // mem 4 entries 3 bits each, initialized
 ```
 
-`= 0sb?` is the don't-care for every element type: `mut d:[2]U32 = 0sb?`,
-`mut b:[4]Bool = 0sb?` and `mut s:[2]S8 = 0sb?` all start with unknown
-contents (its sign bit is `?`, never a negative value). The rule is the
-scalar one: a `Bool` element takes only a single unknown bit (`0sb?` or
-`0ub?`), so `mut b:[2]Bool = 0ub1?` (2 or 3) is an error, and an unsigned
-element takes a value whose sign bit is `?` but not one whose sign bit is a
-known 1 (`mut a:[4]U8 = 0sb1?`, -2 or -1, does not fit).
+Use `0b?` to fill a typed array with unknown bits. For example,
+`mut d:[2]U32 = 0b?`, `mut b:[4]Bool = 0b?` and `mut s:[2]S8 = 0b?`
+all start with unknown contents. Other initializers must fit the element
+type. The pattern `0ub1?` (2 or 3) cannot initialize a Bool, and
+`0sb1?` (−2 or −1) cannot initialize a U8.
 
 A lane of a `[N]Bool` array is a `Bool` and a lane of a `[N]U4` array is a
 `U4`, whether the index is a constant or a runtime value and whether the
@@ -259,7 +257,7 @@ predictor table) opts out with `clear_pin=false`.
 
 `initial=<contents>` (the packed contents, entry 0 in the low `bits`) is the
 same pin: next to an initializer it must spell the same value, and it is a
-compile error otherwise. Spell `= nil` (or `= 0sb?`) for an array with no reset
+compile error otherwise. Spell `= nil` (or `= 0b?`) for an array with no reset
 value at all: no reset is bound and the contents are undefined until written —
 or given by `initial=` alone, which is then power-on contents only. Unlike a
 scalar register declared `= nil` (an
@@ -347,7 +345,7 @@ is a typical decode stage from an in-order CPU:
 
 === "Flop the inputs"
     ```pyrope
-    reg rf:[32]S64 = 0sb?   // random initialized
+    reg rf:[32]S64 = 0b?   // random initialized
 
     reg a:(addr1:U5, addr2:U5) = (addr1=0, addr2=0)
 
@@ -359,7 +357,7 @@ is a typical decode stage from an in-order CPU:
 
 === "Flop the outputs"
     ```pyrope
-    mut rf:[32]S64 = 0sb?
+    mut rf:[32]S64 = 0b?
 
     reg a:(data1:S64, data2:S64):[reset_pin=false] = nil
 
@@ -574,8 +572,8 @@ assert(x4[3]) // error: out of bounds index
 Like the `const` and `mut` statements, `reg` statements require an initialization
 value (a `reg` without one is the compile error `reg-needs-init`). While
 `const`/`mut` initialize every cycle, the `reg` initialization is the value to
-set during reset. `0sb?` sets no reset value at all: `reg r:U8 = 0sb?` and the
-explicit `reg r:U8:[reset_pin=false] = 0sb?` are the raw register (no reset, an
+set during reset. `0b?` sets no reset value at all: `reg r:U8 = 0b?` and the
+explicit `reg r:U8:[reset_pin=false] = 0b?` are the raw register (no reset, an
 unknown power-on value), on a scalar as on an array.
 
 
@@ -587,7 +585,7 @@ fail with unknowns.
 
 
 ```pyrope
-reg r_ver:U8 = 0sb?       // raw: no reset, unknown power-on value
+reg r_ver:U8 = 0b?       // raw: no reset, unknown power-on value
 reg r:U8 = nil            // empty register: invalid after reset until written
 
 assert(not r.[valid])
