@@ -60,8 +60,8 @@ the register within the cycle, copy it into a local:
     connections, so they take the signal directly, with no `ref`
     (`clock_pin=my_clk`, `reset_pin=my_wire`). A reset is Bool-like, so
     `my_wire` may be a computed Bool (`rst or soft_rst`), and the constant
-    `reset_pin=false` means no reset. A `Clock` is never bound to a constant:
-    `clock_pin=0` is a compile error.
+    `reset_pin=false` means no reset. A constant clock never ticks:
+    `clock_pin=0` is a warning, and the register is simplified away.
 
 Without `clock_pin`/`reset_pin`/`clear_pin`, a `reg` binds by type to the
 module's single `Clock` variable, single `Reset` input, and single `Clear`

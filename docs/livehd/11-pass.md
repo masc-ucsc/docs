@@ -68,16 +68,19 @@ the [result JSON](02-usage.md)). See the "Error handling" section of
 
 ### Using clang when building
 
-The regression system builds for both gcc and clang. To force a clang build, set the following environment variables before building:
+LiveHD builds with both gcc and clang. To switch to clang, select it (see
+[Compiler selection](01-install.md#compiler-selection)) and build:
 
 ```sh
-CXX=clang++ CC=clang bazel build -c dbg //...
+tools/configure_toolchain.py clang
+bazel build -c dbg //...
 ```
 
 ### Tracing and profiling
 
-Use the current Perfetto instrumentation in `core/perf_tracing.hpp`; see
-[tracing and profiling](10-bazel.md#tracing-and-profiling). The old `lgbench` /
+Run the command with `--bench` and mark the pass's work with `LHD_BENCH`
+(`core/bench.hpp`); see [tracing and profiling](10-bazel.md#tracing-and-profiling).
+The old Perfetto SDK build (`--define profiling=1`) and the `lgbench` /
 `LGBENCH_PERF` instructions do not describe the current tree.
 
 Developer-only environment controls use the `LHD_` prefix and are read through

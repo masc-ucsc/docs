@@ -154,8 +154,9 @@ written without `ref` (`clock_pin=ref clk` is a compile error). A pin NAMES
 its signal: a `Clock`/`Reset`/`Clear`, a `U1`/`Bool` net (or a field of one), or a
 constant; an expression (`reset_pin=rst != 0`) is a compile error, so a
 computed reset or clear is given a name first. `Reset` and `Clear` are Bool-like, so
-`reset_pin=false` means no reset and `clear_pin=false` opts out of clear. A `Clock` is never bound to a constant, so
-`clock_pin` always names a `Clock` signal.
+`reset_pin=false` means no reset and `clear_pin=false` opts out of clear. A constant `clock_pin` is a clock that never
+ticks: LiveHD warns (`clock-const`) and simplifies the register away (see
+[Implicit clock and reset](#implicit-clock-and-reset)).
 
 ```pyrope
 reg counter:U32 = 0
@@ -164,7 +165,7 @@ reg counter2::[clock_pin=clk1]=0
 reg counter3::[reset_pin=rst2]=0
 reg counter5:U32:[reset_pin=false]=0sb? // OK, no reset (the raw register)
 reg counter10:U32                       // error: reg-needs-init (say = nil, = <value> or the raw form)
-reg counter6::[clock_pin=true]=0       // error: a Clock is never a constant
+reg counter6::[clock_pin=true]=0       // warning: never ticks, the register is simplified away
 reg counter7::[clock_pin=ref clk1]=0   // error: a pin takes the signal, no `ref`
 reg counter8::[reset_pin=rst2 or soft]=0 // error: a pin names a signal, not an expression
 
@@ -546,17 +547,24 @@ compile error), so nothing is auto-wired into it. A comb input that the body
 never reads may be omitted at a call (nothing is wired), while omitting one
 the comb reads is the ordinary missing-argument error.
 
-Binding a constant to a `Clock` is always a compile error: `clock_pin=k` with
-a constant `k`, or a call that binds a constant to a `Clock` input, whether
-or not a register reads that clock. A register whose clock a constant holds
-off through a `Clock_cell` never ticks and is also a compile error. A `Bool`
-input is data whatever its name, so binding a constant to it is legal. The
-same rule applies to Verilog read by LiveHD: a register or a memory port
-whose clock is a constant (`always @(posedge clk)` in a module instantiated
-with `.clk(1'b0)`) or is left unconnected (`.clk()`, or the port omitted) is a
-compile error naming the register, or the memory. The name means nothing
-there either: an unconnected input that clocks no register or memory is plain
-data.
+A clock tied to a constant never ticks, which is how a block is disabled:
+`clock_pin=k` with a constant `k`, a call that binds a constant to a `Clock`
+input, or a `Clock_cell` whose enable a constant holds off. It is not an
+error. When a register is left on such a clock LiveHD warns, naming the
+register (`clock-const`, or `clock-const-bind` at the call), and simplifies it
+away together with the logic only it reads. The register never loads, so it
+reads unknown (`?`) unless a value needs no clock edge: an asynchronous
+reset's value, or a power-on `initial`. A synchronous reset never lands. A
+call that ties the clock off gets its own copy of the callee, so other
+instances keep their registers. A memory port on such a clock never commits:
+the warning names the memory and the port is idled. A constant bound to a
+`Clock` input that clocks nothing is silent, and a `Bool` input is data
+whatever its name. The same rule applies to Verilog read by LiveHD: a
+register or a memory port whose clock is a constant (`always @(posedge clk)`
+in a module instantiated with `.clk(1'b0)`) or is left unconnected (`.clk()`,
+or the port omitted) gets the warning and is simplified away. The name means
+nothing there either: an unconnected input that clocks no register or memory
+is plain data.
 
 ```pyrope
 mod cnt8(core_clk:Clock, rst_n:Reset, en:Bool) -> (q:U8@[0]) {
@@ -590,7 +598,7 @@ mod bad_mint(clock:U1, d:U8) -> (q:U8@[0]) {
 mod top(clk:Clock, rst:Reset, soft_rst:Bool, en:Bool) -> (q:U8@[0], q2:U8@[0], p:U8@[0]) {
   const c = cnt8(en=en)                          // OK, 'core_clk'/'rst_n' wired to 'clk'/'rst'
   const d = cnt8(rst_n=rst or soft_rst, en=en)   // OK, a computed reset; 'core_clk' auto-wired
-  const e = cnt8(core_clk=true, en=en)           // error: a Clock is never bound to a constant
+  const e = cnt8(core_clk=true, en=en)           // warning: 'cnt' never ticks, it is simplified away
   const f = U1(clk)                              // error: a Clock is not data
   p  = parity(clk=true, a=c.q)                   // OK, a constant into a data input
   q  = c.q
@@ -684,7 +692,8 @@ are similar to registers, but unlike registers they can have multiple clocks.
 * `size`: The number of entries. Total size in bits is $size x bits$.
 * `clock_pin`: Optional clock pin (`clock_pin=clk2`), the module's
   [implicit clock](#implicit-clock-and-reset) by default. Like a register's,
-  it names a `Clock` (never a constant, a `Reset` or data). A tuple is possible
+  it names a `Clock` (never a `Reset` or data; a constant idles the port, with
+  a warning). A tuple is possible
   to specify the clock for each address port.
 * `din`: Tuple for memory data in port. The read ports must be hardwired to `0`.
 * `enable`: Tuple for each memory port. Write or read enable (read ports can have enable too).

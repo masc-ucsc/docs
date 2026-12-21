@@ -336,8 +336,9 @@ name. An instance's clock and reset follow the
   `Clock` input explicitly (`counter(clk=clk_b, …)`); an unbound one is a
   compile error (`clock-ambiguous`). The same holds for two or more `Reset` inputs, `reset_pin`,
   and child `Reset` inputs.
-* A `Clock` input can never be bound to a constant (`counter(clk=true, …)`
-  is a compile error). A `Reset` input is Bool-like: it takes any `Bool`
+* A `Clock` input bound to a constant (`counter(clk=true, …)`) never ticks:
+  that instance is disabled. LiveHD warns (`clock-const-bind`) and simplifies
+  its registers away. A `Reset` input is Bool-like: it takes any `Bool`
   expression, and the constant `false` means "no reset" (an integer, a `U1`
   or `0`, warns: `reset-bind-int`).
 * A `comb` cannot declare a `Clock`, `Reset`, or `Clear` input (compile error), so
@@ -363,7 +364,7 @@ mod counter(clk:Clock, rst:Reset, en:Bool) -> (v:U8@[0]) {
 
 pub mod top(ck:Clock, rs:Reset, en:Bool) -> (r:U8@[0], s:U8@[0]) {
   const a = counter(en=en)            // OK: 'clk' and 'rst' wired to top's 'ck' and 'rs'
-  const b = counter(clk=true, en=en)  // error: a Clock bound to a constant
+  const b = counter(clk=true, en=en)  // warning: 'c' never ticks, it is simplified away
   r = a.v
   s = b.v
 }

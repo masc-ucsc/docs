@@ -101,14 +101,16 @@ a clock pin, a `Clock_cell` (clock gating with an `en` enable), another
 `Clock` port, or the explicit `enable` attribute of a `latch=true` register.
 A latch enable reads the physical level, with `enable_high=false` selecting
 the low phase. Other uses as data remain illegal: arithmetic on it or a conversion such as `U1(clk)` is a compile
-error. A `Clock` is never bound to a constant and never modified except
-through a `Clock_cell`; there are no derived clocks or clock muxes (use
-enables). A `Clock_cell` is written as a `Clock` construction with named
+error. A `Clock` is never modified except through a `Clock_cell`; there are
+no derived clocks or clock muxes (use enables). A `Clock` bound to a constant
+never ticks, which disables the block it clocks: LiveHD warns and simplifies
+away the registers on it (see
+[Implicit clock and reset](04b-attributes.md#implicit-clock-and-reset)). A `Clock_cell` is written as a `Clock` construction with named
 arguments, `Clock(clock_pin=clk, enable=en)`: an ICG whose result is a gated
 `Clock` (the one-argument `Clock(x)` is not a cast). `invert=true` (a literal)
 makes it an active-low gate: it idles high, samples `en` while `clk` is high and
 gates the falling edge (clock the register with `posclk=false`). A test passes a real
-`Clock` to its design, never a constant (`clk=1`): each `tick` block has a
+`Clock` to its design (a constant such as `clk=1` warns and holds the clock still, so the instance never ticks): each `tick` block has a
 minted `clock:Clock` that counts the tick's cycles from 0 (see
 [Running cycles](05b-statements.md#running-cycles-tick)). A test may also drive a
 DUT's `Clock` input with a Bool waveform (`acc.clk = (clock & 1) == 0`), one

@@ -768,8 +768,10 @@ a single Clock. A test is a debug context, so the numeric
 view of `clock` is legal there: use it in `puts`, `assert`, and to drive inputs
 such as a reset (`acc.reset = clock < 2`; a Bool expression binds to a `Reset`
 without a cast). Outside a `tick` block, `clock` is undefined unless the test
-declares it. A harness never feeds a constant to a `Clock` input (`clk=1` is an
-error); it passes a real Clock such as the tick's `clock`.
+declares it. A harness that feeds a constant to a `Clock` input (`acc.clk = 1`)
+ties that clock off: a warning (`clock-bound-to-constant`), and the instance
+never ticks, so its registers keep their reset value. To clock the design,
+pass a real Clock such as the tick's `clock`, or leave the input unbound.
 
 **Explicit clock waveform (half-cycle steps).** A test may instead drive a DUT's
 `Clock` input with a Bool expression, `acc.clk = (clock & 1) == 0`. That
@@ -780,8 +782,10 @@ counts half cycles, and what the test drives before a falling-edge `step` is
 the high phase: the value a negedge register (`posclk=false`), a latch open in
 the high phase, or a two-edge elastic stage samples. Binding the tick's clock
 (`acc.clk = clock`, or leaving the input unbound) keeps the ordinary
-one-`step`-per-cycle mode. A constant stays an error (`acc.clk = true`, or a name
-bound to one: `const lo = false` then `acc.clk = lo`), and so is an integer
+one-`step`-per-cycle mode. A constant (`acc.clk = true`, `acc.clk = 1`, or a name
+bound to one: `const lo = false` then `acc.clk = lo`) is a warning: a level that
+never changes never ticks, so an instance whose every drive is the same constant is
+held still. A computed integer is an error
 (`acc.clk = clock & 1`; write `(clock & 1) == 1`): the waveform is a Bool. A
 DUT with more than one `Clock` input cannot be driven this way yet (TBD). Only a
 test can do this: hardware never derives a clock from a Bool.

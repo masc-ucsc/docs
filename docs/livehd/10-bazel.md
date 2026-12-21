@@ -139,52 +139,50 @@ Notice that lhd still needs the directory inside
 
 ## Tracing and profiling
 
-LiveHD is instrumented with [Perfetto](https://perfetto.dev) track events.
+Every `lhd` binary can record where a run spends its time and memory: add
+`--bench` to any command (no special build). See
+[Where the time goes](02-usage.md#where-the-time-goes-bench) for the flag, the
+trace and the table it prints.
 
-Build with profiling on:
+### Adding regions
 
-```sh
-bazel build --define=profiling=1 -c opt //...
-```
-
-Run the operations you want to trace; a `livehd.trace` file is written to the
-current working directory. Open [ui.perfetto.dev](https://ui.perfetto.dev) and
-drag the trace file in to view it.
-
-### Adding trace events
-
-Include `perf_tracing.hpp`, then:
+The steps a flow runs (every EPRP method through `run_step`, every
+`Phase_timer` of the kernel) are *phases* of the trace already. Inside a pass,
+mark the work worth seeing with a *slice*: it lands on the track of the thread
+that ran it, with that thread's CPU time.
 
 ```cpp
-#include "perf_tracing.hpp"
+#include "bench.hpp"
 
-{ TRACE_EVENT(category, event); ... }          // RAII (function/scope timing)
-
-TRACE_EVENT_BEGIN(category, event); ...        // events that don't nest by scope
-TRACE_EVENT_END(category);
+void Pass_foo::do_graph(Graph& g) {
+  LHD_BENCH("pass", "foo.graph", g.get_name());  // category, name, optional detail; the rest of the block
+  ...
+}
 ```
 
-For a runtime-computed event name:
+The arguments are evaluated only while a trace is being recorded, and a site
+costs one atomic load otherwise, so a slice per unit, graph or region is fine.
+Keep the name a fixed string and put what varies (the module, the file) in the
+detail: the table sums slices by name. Slices shorter than 100 us are counted
+in the table but not written to the trace.
+
+A step that the kernel times with neither `run_step` nor a `Phase_timer`
+becomes a phase with a scope of its own:
 
 ```cpp
-TRACE_EVENT(category, nullptr, [&name](perfetto::EventContext ctx) {
-  ctx.event()->set_name(name);
-});
+livehd::bench::Scope phase;
+phase.begin_phase("synth.liberty");  // ends with the scope, or at phase.end()
 ```
 
-New categories are declared in `core/perf_tracing.hpp` via
-`PERFETTO_DEFINE_CATEGORIES`:
+Threads started through `core/worker_pool.hpp` (`run_workers`,
+`parallel_for_each`, `Async_worker`) show as slices named after the region
+that started them, one track per thread running at once. Threads a library
+starts on its own (OpenTimer's taskflow pool) are still visible as `cpu thread
+N` counter tracks: the recorder samples the CPU of every thread of the process.
 
-```cpp
-perfetto::Category(category).SetDescription(description)
-```
-
-### System-wide mode
-
-Follow Perfetto's
-[Linux tracing quickstart](https://perfetto.dev/docs/quickstart/linux-tracing#building-from-source),
-add `data_sources {config {name: "track_event"}}` to
-`test/configs/scheduling.cfg`, and run
-`tools/tmux -c test/configs/scheduling.cfg -C out/linux -n` (the tmux window
-prints the command that launches the tracing session). The trace file `trace`
-lands in a temporary directory.
+The recorder (`core/bench.cpp`) writes the trace as it goes, so a run that is
+killed leaves the steps finished so far and the one it was in. A forked child
+never touches its parent's trace; its CPU is charged to the phase that waited
+for it (`child s`). An `lhd` process started below a traced run (a route or
+placement worker) records into the directory named by `LHD_BENCH_CHILDREN`,
+which the owner sets, merges into its trace and removes.

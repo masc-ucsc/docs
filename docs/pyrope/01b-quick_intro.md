@@ -159,8 +159,9 @@ named `reset`) is then a compile error. With two or more `Clock` variables (or
 (a `_pin` takes the signal directly, no `ref`; `async=true` selects an
 asynchronous reset). A reset is active-high unless `negreset=true`; the name
 (`rst_n`) means nothing. A `Clock` is not data: it only drives clock pins,
-`Clock` ports, or a `Clock_cell` (clock gating), is never bound to a constant,
-and `U1(clk)` is an error; its simulation cycle count is readable only in
+`Clock` ports, or a `Clock_cell` (clock gating), and `U1(clk)` is an error (a
+`Clock` tied to a constant never ticks: a warning, and the registers on it
+are simplified away); its simulation cycle count is readable only in
 tests, `puts`, and `assert`/`cassert`. `Reset` and `Clear` are Bool-like: they
 can be computed (`rst or soft_rst`), and `false` means none (`clear_pin=false`
 opts a register or memory out of synchronous flushes). An instance's unbound

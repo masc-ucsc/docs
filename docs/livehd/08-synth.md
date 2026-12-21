@@ -15,6 +15,41 @@ working directory. Placement is off by default; `synth.place=true` enables the
 physical flow with the required LEF inputs. Experimental `legroute.local`
 remains opt-in and is not the default legalizer.
 
+### Cell libraries: one file or a list
+
+`synth.liberty` takes one Liberty file or a comma-separated list, read in order
+like repeated OpenROAD `read_liberty` calls. A PDK that ships a corner as
+several views needs no merge step:
+
+```sh
+lhd synth dut.sv --top dut --workdir W --set synth.liberty=\
+asap7sc7p5t_AO_RVT_FF.lib,asap7sc7p5t_INVBUF_RVT_FF.lib,asap7sc7p5t_OA_RVT_FF.lib,\
+asap7sc7p5t_SEQ_RVT_FF.lib,asap7sc7p5t_SIMPLE_RVT_FF.lib
+```
+
+The list becomes one merged library per corner under `W/liberty/` (a per-user
+cache directory without `--workdir`), so the mapper, the timers and the placer
+all read the same cells. The rules:
+
+- **One operating condition is one corner.** Libraries with the same
+  `nom_process`/`nom_voltage`/`nom_temperature` are merged. A table template two
+  of them define under one name with different axes keeps each library's axes.
+- **A cell has one model per operating condition.** A second, different
+  definition of a cell at the same condition is ignored (the first read wins,
+  as in OpenSTA) and reported as a warning that names the file and the cells.
+- **The same cell at another operating condition is another corner.** Listing
+  the FF and the SS files together gives two corners; a library that conflicts
+  with neither (a macro, a view only one corner ships) joins both. The slowest
+  corner (by the FO4 delay of its smallest inverter) is the one mapped to, sized
+  with and timed for setup; the fastest is the hold corner of the placement
+  timers and of OpenTimer (its min library). A corner in between is not timed.
+- **A library of other units stays its own file.** A macro in ns/pF beside
+  standard cells in ps/fF is read by the timers after the merged library, like
+  a `synth.macro_liberty` entry.
+
+`-d synth.liberty` prints the corners found, their files and which one times
+setup and hold; the same record is always in the `--emit diagnostics:` file.
+
 See the [synthesis methodology](../lhd/03-synthesis.md) and
 [physical-flow chapter](../lhd/04-physical.md) for the algorithms, assumptions
 and experimental boundaries. Individual `lhd pass color|abc|opentimer` commands

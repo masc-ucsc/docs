@@ -63,6 +63,8 @@ Shared arguments honored by the execution commands:
 | `--emit-dir KIND:DIR/` | declared directory output (`ln:`, `lg:`, `pyrope:`, `lnast-dump:`) |
 | `--top <name>` | top module/function |
 | `--config lhd.toml` | pass-flag defaults from a config file (see below) |
+| `@FILE` | more command-line arguments read from `FILE` (see below) |
+| `--bench[=FILE]` | record time, memory and busy threads per phase ([see below](#where-the-time-goes-bench)) |
 | `--result-json PATH` | structured result object (JSON) to a file (else stdout) |
 | `--workdir DIR` | named workspace for logs, intermediates and persistent reuse; controlled by `lhd.incremental` |
 | `-q`/`--quiet`, `--verbose` | stderr verbosity; never pollutes the stdout protocol |
@@ -277,6 +279,97 @@ so a config file and the equivalent explicit flags hash identically.
 ```sh
 $ lhd describe config    # prints the lhd.toml schema
 ```
+
+### Options files (`@FILE`)
+
+Any argument that starts with `@` is replaced, in place, by the arguments read
+from that file, as with `gcc @file` and `clang @file`. Unlike `--config`, the
+file holds ordinary command-line text (commands, sources, `--top`, `--set`,
+`--emit`), so a long flow invocation ported from a script stays readable:
+
+```sh
+$ cat asap7.opts
+# cell libraries and constraints shared by every step
+--set synth.liberty=lib/AO_RVT_FF.lib,lib/INVBUF_RVT_FF.lib,lib/SEQ_RVT_FF.lib
+--set synth.lef=lef/tech.lef,lef/cells.lef
+--set "synth.sdc=constraints/my design.sdc"
+$ lhd synth @asap7.opts cpu.sv --top cpu --workdir W
+```
+
+Arguments are separated by whitespace, so one per line or several per line
+both work. `'...'` and `"..."` keep blanks inside one argument, a backslash
+takes the next character literally (at the end of a line it continues the
+line), and `#` where an argument would start comments out the rest of the
+line. A file may name other `@FILE`s. Paths inside the file are relative to
+the working directory, exactly as if typed. Nothing after a bare `--` is
+expanded, and a missing file is an error. The recorded invocation and the
+`run_id` are those of the expanded command.
+
+## Where the time goes (`--bench`)
+
+`--bench` works with every command and every build. It records the run's
+main steps and writes two files: a trace (`lhd_bench.json`, or the `FILE` of
+`--bench=FILE`) and a table of the phases next to it (`lhd_bench.txt`), which
+is also printed at the end unless `-q` is given.
+
+```sh
+$ lhd synth cpu.sv --top cpu --workdir W --bench
+lhd bench: lhd synth verilog: 2.790 s wall, 3.230 s cpu (1.16 threads, lhd.jobs=18), peak memory 834 MB
+  phase                     n     wall s      %  threads  max thr   child s    mem MB   peak MB  delta MB
+  lhd synth verilog         1      2.789  100.0     1.16     1.91                  42       834       +34
+    (in no phase)                  0.527   18.9
+    synth.liberty           1      1.002   35.9     1.00     1.06                 545       545      +525
+    inou.slang              1      0.065    2.3     1.10     1.10                 576       576       +31
+    ...
+    pass.color              1      0.154    5.5     1.00     1.05                 576       576        +0
+    pass.abc                1      0.435   15.6     1.00     1.03                 586       586        +9
+    pass.opentimer          1      0.601   21.5     1.73     1.91                  42       834      -544
+regions inside the phases, summed over the threads that ran them:
+  region                          n     wall s      cpu s
+  OPENTIMER_work                  1      0.582      0.103
+  verilog_tolnast                 1      0.065      0.065
+  ...
+single-threaded steps (lhd.jobs=18):
+  synth.liberty: 1.002 s (35.9% of the run) on 1.00 threads
+  trace: lhd_bench.json (open in https://ui.perfetto.dev)
+```
+
+Per phase: how often it ran (`n`), its wall time and share of the run, the
+average number of busy threads (`threads`: the CPU of the process and of the
+child processes the phase waited for, over its wall time), the busiest 100 ms
+(`max thr`), the CPU of those children (`child s`), and the memory of the
+process when the phase ended, the highest it reached during the phase and the
+change across it. Memory is the resident set on Linux and the physical footprint
+on macOS. `(in no phase)` is the time of the run no step accounts for. The
+regions are the instrumented parts of the passes, summed by name over every
+thread that ran them (wall time and that thread's CPU: `OPENTIMER_work` above
+mostly waits for its pool). A step of at least one second and 5% of the run
+that stayed near one thread while `lhd.jobs` allows more is listed again at the
+end.
+
+The trace is a Chrome trace-event file: drop it on
+[ui.perfetto.dev](https://ui.perfetto.dev) (or `chrome://tracing`). It holds
+
+- the phases, nested, on the `main` track, each with the numbers of the table;
+- the instrumented regions inside them (a unit, a graph, a worker) on the track
+  of the thread that ran them, with that thread's CPU time;
+- counter tracks sampled over the whole run: `mem_mb`, `threads_busy` and one
+  `cpu main` / `cpu thread N` per thread of the process, so a pool that no
+  region instruments still shows which threads worked and when;
+- the `lhd` worker processes the run started (route, placement), as processes
+  of their own.
+
+The file is written while the run goes: a run that is killed or times out
+leaves a trace that ends with the step it was in.
+
+`--bench-hw` also reads the hardware counters and adds instructions per cycle
+(`ipc`) to every phase and as a counter track; on Linux (`perf_event_open`,
+when `perf_event_paranoid` allows it) also cache and branch misses per
+thousand instructions. It is off by default.
+
+`--bench` is not an input of the run: the `run_id`, every cache key and the
+recorded invocation are the same with and without it. While it is off, the
+instrumentation costs one atomic load per region.
 
 ## Equivalence checking (LEC)
 

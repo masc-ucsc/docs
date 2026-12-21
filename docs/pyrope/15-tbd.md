@@ -159,17 +159,18 @@ Notes:
       means nothing. A Clock's numeric view (its simulation cycle count) is
       legal only in debug contexts (`test`, `puts`, `assert`/`cassert`); in
       synthesizable logic a Clock only drives clock pins, a `Clock_cell` or
-      another `Clock` port, so `U1(clk)` is an error. A Clock is never bound to
-      a constant and is modified only through a `Clock_cell`; there are no
-      derived clocks or clock muxes for now (use enables). A `Reset` is Bool-like: a Bool expression binds to it
+      another `Clock` port, so `U1(clk)` is an error. A Clock is modified only
+      through a `Clock_cell`; there are no derived clocks or clock muxes for
+      now (use enables). A Clock bound to a constant never ticks: a warning,
+      and the registers on it are simplified away. A `Reset` is Bool-like: a Bool expression binds to it
       without a cast, and `false` means no reset. `Clock` and `Reset` are
       distinct types. An instance auto-wires an unbound child `Clock`/`Reset`
       input to the caller's single one; a caller with two or more must bind
       each explicitly. A `comb` can not have `Clock`/`Reset` inputs.
     * **Tests** (see [Running cycles](05b-statements.md#running-cycles-tick)).
       Each `tick` block mints a `clock:Clock` whose count is the tick's 0-based
-      cycle index, advanced by `step`. A harness passes a real Clock, never a
-      constant such as `clk=1`.
+      cycle index, advanced by `step`. A harness passes a real Clock; a
+      constant such as `clk=1` warns and never ticks.
     * **Memories** (see [Memories](08-memories.md)). The default `ordering` of
       a `reg` array is `"program"`. `std.clog2(x)` is a comptime built-in.
     * **Other parser rules.** `wrap` needs an initializer (`wrap const y:U8`
