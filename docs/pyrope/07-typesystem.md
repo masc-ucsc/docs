@@ -151,8 +151,8 @@ comb gated(c:Clock, a:U8) -> (y:U8) { y = a } // error: a comb has no Clock inpu
 mod gate_en(clk:Clock, en:Bool, d:U8) -> (q:U8@[1]) {
   const gclk = Clock(clock_pin=clk, enable=en) // a Clock_cell: clk gated by en
   reg r::[clock_pin=gclk] = 0                  // loads only on cycles where en is high
-  r = d
   q = r
+  r = d
 }
 ```
 
@@ -247,6 +247,10 @@ optimize.
     cassert((dest does U32) and (foo does U16) and (v does U8))
     dest = foo + v
     ```
+
+A type carries a range and a structure, nothing else. The
+[formal contracts chapter](16-formal_contracts.md) leaves refinement types,
+which would add a predicate over the value, for later.
 
 
 ## Building types
@@ -362,8 +366,8 @@ comb split<W=8>(r:Req<W>) -> (lo:Unsigned(bits=W)) {
 mod fetch<W=8, C=(const dLen=16)>(r:Req<W>, d:DmemResp<C>, v:[4]Row<W>)
   -> (o:Req<W>@[1], q:Row<C.dLen>@[1]) {
   reg held:Req<W> = nil
-  held = r
   o = held
+  held = r
   q = d.data
 }
 ```

@@ -100,6 +100,12 @@ The recommendation is to write as many `assert` and `assume` as possible.
 `assume` is the stronger statement: it tells the tool a case cannot happen, and
 a proven one is available to the optimizer as a don't-care.
 
+!!! NOTE "Contracts"
+    The [formal contracts chapter](16-formal_contracts.md) adds `requires`
+    and `ensures` clauses to a lambda signature (a `requires` is proven by each
+    caller, not where it stands) and lets the operands of a verification
+    statement sit at different cycles of one token. `lhd formal verify` checks both.
+
 ## Compile-time prints
 
 `cputs(msg)` is the compile-time analog of `puts`. The compiler evaluates the
@@ -465,6 +471,11 @@ jq '.obligations' w/formal_report.json   # the same table machine-readable, ever
                                          # formalfail.prp/.json + a replay VCD under w/
 ```
 
+A block about a lambda that has a [formal contract](16-formal_contracts.md), and
+with no `assume_nocheck`, is different: its statements are helper facts of that
+contract. They are proven with it, at every instance, and may read its token
+models (`acc.items.len()`), loop with `for` and branch with `if`.
+
 The dotted block name is the enable/disable handle (`--formal <glob>` selects
 blocks); presence in the file list is the activation — there is no
 registration step. Property expressions are ordinary Pyrope (casts, bit
@@ -473,6 +484,10 @@ so their semantics can never diverge from the language. The same sidecar
 format is the target for tool-mined invariants: proven helper facts are
 emitted as `formal` blocks with provenance comments, re-checked on every run,
 and speed up the remaining proofs.
+
+In the [formal contracts chapter](16-formal_contracts.md#lean-collateral) these
+blocks keep holding helper facts only. Lean proofs and waivers live in files of
+their own and refer to a goal by name (not implemented).
 
 ## Hierarchy access from verification code
 

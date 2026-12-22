@@ -15,7 +15,7 @@
     [`regref`](05b-statements.md#test-only-statements) all work today;
     `peek`/`poke` are **removed** in favor of bare reads and `regref` writes. Still not implemented: the whole [temporal library](#temporal-library)
     below (`past`/`rose`/`fell`/`stable`/`changed`/`eventually`/`always` — only
-    the pipelining form `past[N](x)` exists, and only in a design body), the
+    the pipelining `delay[N](x)` exists, and only in a design body), the
     `force`/`release`. `for`/`while`/`loop` statements, `.[rand]` and
     `.[crand]` are rejected inside a `test` block (write a cycle loop as
     `tick N { … }`), and a `test` nested in a top-scope `for` is not found. See
@@ -335,11 +335,13 @@ signal such as `dut.req` is passed as `x=dut.req`.
 !!! WARNING "Not implemented"
     Nothing in this section works today. It is the agreed target surface, kept
     here so the syntax is settled before the implementation lands. The only
-    temporal construct that exists is the *pipelining* `past[N](x)`
-    ([Pipelining](06c-pipelining.md)), which is a different operator — it
-    shifts the landing cycle rather than sampling history, so it cannot be
-    compared against a present-cycle value. `lhd formal verify` rejects any of
-    the calls below with an explicit "not implemented" diagnostic rather than
+    related construct that exists is the *pipelining* `delay[N](x)`
+    ([Pipelining](06c-pipelining.md), spelled `past[N](x)` in LiveHD today). It
+    shifts the landing cycle rather than sampling history, so in design code it
+    cannot be combined with a present-cycle value. (The
+    [formal contracts chapter](16-formal_contracts.md) lets a verification
+    statement compare values of one token across cycles.)
+    `lhd formal verify` rejects any of the calls below with an explicit "not implemented" diagnostic rather than
     attempting an unsound proof.
 
 ```pyrope
@@ -370,7 +372,7 @@ Two rules make these tractable:
 
 * They are **history sampling, not pipelining.** `past(x, n)` does not move the
   expression's cycle, so `assert(past(x) == x)` is well typed. (The pipelining
-  `past[N]` does move it, which is why the two are separate operators.)
+  `delay[N]` does move it, which is why the two are separate operators.)
 * A window `w` is a **bounded** range such as `1..=10`. Inside a `formal` block
   the engine resolves the whole family by indexing the bounded-model unrolling —
   `past(x, n)` at cycle `c` is the cycle-`c−n` value, and a window expands to an
@@ -458,7 +460,7 @@ intentionally does not add:
 | `cpp("target")` | `test` only | TBD | Bind an external C++ model (golden model, scoreboard) |
 
 Everything else in this chapter is built from existing Pyrope verification
-constructs. Note that the *pipelining* `past[N](x)`
+constructs. Note that the *pipelining* `delay[N](x)`
 ([Pipelining](06c-pipelining.md)) is a different operator from the verification
 `past(x, n)` above: it shifts the expression's landing cycle, so it cannot be
 compared against a present-cycle value.

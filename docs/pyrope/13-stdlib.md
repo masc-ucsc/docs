@@ -10,6 +10,10 @@ wish-list.
 is not a file on the import path: `import("prp")` below is a different, much
 larger library.
 
+`std` is the only built-in namespace today. The
+[formal contracts chapter](16-formal_contracts.md) reserves a second one, `proof`,
+for proof-only types.
+
 `std.clog2(x)` returns the number of bits needed to index `x` entries, with
 Verilog `$clog2` semantics: the smallest `n` such that `(1 << n) >= x`. It is
 comptime only; `x <= 0` or a runtime `x` is a compile error.

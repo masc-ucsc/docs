@@ -9,16 +9,31 @@ While it's possible to instantiate low-level flops, the recommended, programmer-
 
 A register's value at the start of a cycle is its **current state**. New
 values are assigned with plain `=` (e.g., `counter = d`, or
-`wrap counter = counter + 1` when the new value may overflow). To use a
-register's next-state value in the same cycle (e.g. to feed a consumer or
-close a loop), name that value as a `wire` (single-driver combinational net)
-and read the wire in both places — see
-[Wire](04-variables.md#wire-single-driver-combinational-nets).
+`wrap counter = counter + 1` when the new value may overflow).
 
-In our syntax, a bare reference to `total` reads the register's current
-state. If you need to snapshot the current value before later code modifies
-the register within the cycle, copy it into a local:
-`const counter_q = counter`.
+Reads follow **program order**, exactly like a variable: a read returns the
+last value written before it, and the current state when no write precedes it.
+Where the read sits therefore decides the hardware:
+
+```pyrope
+mod total_q(add:U8) -> (result:U9@[1]) {
+  reg total:U9 = 0
+  result = total             // before the write: the flop output
+  wrap total = total + add
+}
+
+mod total_d(add:U8) -> (result:U9@[0]) {
+  reg total:U9 = 0
+  wrap total = total + add
+  result = total             // after the write: flop plus adder
+}
+```
+
+The two outputs differ by one cycle, and the [timing
+check](04b-attributes.md#timecheck-timing-check-escape-hatch) tells them apart. To keep the current
+state for later in the cycle, copy it before the write
+(`const total_q = total`). `ordering="old"` makes every read of a register the
+flop output (see [Tuple registers](04-variables.md#tuple-registers)).
 
 === "Structural flop style"
     !!! WARNING "TBD"
@@ -259,6 +274,39 @@ else: its tokens are valid from the first cycle.
     [Conditional stateful calls](06b-instantiation.md#conditional-stateful-calls-and-clockreset-domains)
     and [Implementation status](15-tbd.md).
 
+### A `pipe` that calls a `pipe`
+
+A `pipe` may be built from other pipes. The call is staged as in a `mod`, and
+`stage[N]` moves the result by the latency of the callee:
+
+```pyrope
+pipe[3] mul(a:U16, b:U16) -> (c:U32) { c = a * b }
+
+pipe[4] mul_add(a:U16, b:U16, d:U32) -> (r:U33) {
+  stage[3] p = mul(a, b)       // p is at stage 3
+  r = p + delay[3](d)          // both at stage 3; the compiler pads one flop
+}
+```
+
+* Every argument of the call must be at the same stage, like the operands of
+  any operation.
+* The parent keeps its own promise. A deeper callee that no longer fits the
+  declared latency is an error in the parent, unless the parent takes the depth
+  as a generic (`pipe[LAT + 1] mul_add<LAT>`) or is a bare `pipe`.
+* Feedback through a called `pipe` is rejected. A state register keeps its value
+  within one stage, and the loop would be `N` cycles long. An accumulator over a
+  pipelined adder belongs in a `mod`.
+* A token of the parent is a token of the callee: a bubble in one is a bubble in
+  the other, and a call under a condition follows
+  [the same rules](#calling-a-pipe-conditionally) as in a `mod`.
+
+A design that only needs fixed latencies can therefore stay a `pipe` at every
+level. A `mod` is for outputs that land at different cycles, and for handshakes.
+
+!!! WARNING "TBD"
+    LiveHD accepts neither the call nor `stage[N]` inside a `pipe` yet. See
+    [Implementation status](15-tbd.md).
+
 ### Registers inside a `pipe`: state vs stage
 
 A `pipe` body may declare `reg` variables. The compiler classifies every
@@ -268,8 +316,8 @@ never annotated:
 * **State register** — participates in feedback: its next value depends,
   directly or transitively, on its own current value. Accumulators,
   counters, valid bits, FSM state. A state register is *pinned* to a home
-  stage and adds no pipeline latency. Reading it returns the current state
-  (`q`), exactly like `reg` everywhere else in Pyrope.
+  stage and adds no pipeline latency. A read before its write returns the
+  current state (`q`), exactly like `reg` everywhere else in Pyrope.
 
 * **Stage register** — pure feedforward transport: its next value is a
   function of inputs and earlier stages only. It is an explicit pipeline
@@ -300,7 +348,9 @@ stage `σ` computed at cycle `t` derives from the inputs of cycle `t-σ`.
 
 1. **Build the dataflow graph.** One node per operation. Each register `r`
    contributes a sequential edge from its write side `r.d` (next value) to
-   its read side `r.q` (current value). Incomplete writes are completed
+   its read side `r.q` (current value). A read that a write precedes in
+   program order is not a read of `r.q`: it is a combinational use of the
+   written value. Incomplete writes are completed
    first with the implicit hold (`r.d = r.q` on untaken paths).
 
 2. **Classify registers (strongly connected components).** Run an SCC pass
@@ -318,7 +368,8 @@ stage `σ` computed at cycle `t` derives from the inputs of cycle `t-σ`.
        inherits it
      * stage register: `σ(q) = σ(d) + 1`
      * state register: `σ(q) = σ(d)` — pinned at its home stage
-     * `past[n](x)`: `σ = σ(x) + n`
+     * `delay[n](x)` and `stage[n] y = x`: `σ = σ(x) + n`
+     * a call of a `pipe[n]`: every result has `σ = σ(arguments) + n`
      * `wire` net: a combinational net carries the stage of its driver —
        never a stage shift
      * plain output: `σ <= N`; the compiler appends the missing `N - σ`
@@ -337,8 +388,16 @@ the operation that introduced it, naming both stages.
     mismatch, in contrast, has two plausible meanings (delay the early
     operand, or the writer made an off-by-one mistake), and silently
     picking one is precisely the bug class `pipe` exists to eliminate. Use
-    `past[n](x)` or an explicit stage register to state which alignment was
+    `delay[n](x)` or an explicit stage register to state which alignment was
     intended.
+
+!!! NOTE "Contracts"
+    These rules are about design code. The
+    [formal contracts chapter](16-formal_contracts.md) keeps them and adds two
+    things: a verification statement may compare values of one token at
+    different stages, and a state element may be read away from its home stage
+    through a declaration that carries a proven claim, a bypass or a stall (the
+    second is not implemented).
 
 For `pipe[A..=B]`, the body must support the **entire** declared range:
 its intrinsic depth `max σ(output)` must be `<= A`, or the declaration
@@ -391,9 +450,9 @@ The diagnostics name the offending nodes and stages:
     ```pyrope
     pipe[1] acc_mix(a:U32, b:U32) -> (x:U32) {
       reg tmp:U32 = 0
+      wrap x = tmp + a    // state q ⊕ input: both σ=0 — legal
       wrap tmp += a + b   // reads its own q → state register, home stage 0
       // Equivalent: wrap tmp = tmp + a + b
-      wrap x = tmp + a    // state q ⊕ input: both σ=0 — legal
     }
     // x[t] == tmp[t-1] + a[t-1]
     ```
@@ -402,9 +461,9 @@ The diagnostics name the offending nodes and stages:
     ```pyrope
     pipe[1] split(a:U32, b:U32) -> (x:U32, y:U32) {
       reg tmp:U32 = 0
-      wrap tmp = a + b    // unconditional, feedforward → stage register
       x = tmp             // σ=1 == N: the explicit reg is the pipeline flop
       wrap y = tmp + 1    // σ=1 == N
+      wrap tmp = a + b    // unconditional, feedforward → stage register
     }
     // LEC-equivalent to:
     // pipe[1] split(a:U32, b:U32) -> (x:U32, y:U32) {
@@ -430,10 +489,10 @@ The diagnostics name the offending nodes and stages:
     ```pyrope
     pipe[2] mac(a:U16, b:U16) -> (acc:U32) {
       reg prod:U32 = 0
-      wrap prod = a * b   // stage register: prod.q at σ=1
       reg sum:U32 = 0
-      wrap sum += prod    // state register, home stage 1 (anchored by prod.q)
       acc = sum           // σ=1; the compiler pads 1 flop → lands at N=2
+      wrap sum += prod    // state register, home stage 1 (anchored by prod.q)
+      wrap prod = a * b   // stage register: prod.q at σ=1
     }
     ```
 
@@ -443,8 +502,8 @@ The diagnostics name the offending nodes and stages:
     ```pyrope
     pipe[1] bad_mix(a:U32, b:U32) -> (x:U32) {
       reg tmp:U32 = 0
-      wrap tmp = a + b    // feedforward → stage register: tmp.q at σ=1
       wrap x = tmp + a    // ERROR: 'tmp' is at stage 1, 'a' at stage 0
+      wrap tmp = a + b    // feedforward → stage register: tmp.q at σ=1
     }
     ```
 
@@ -457,7 +516,7 @@ The diagnostics name the offending nodes and stages:
     off-by-one bug. If the mix is intended, align it explicitly:
 
     ```pyrope
-      wrap x = tmp + past[1](a)   // both at stage 1 — accepted
+      wrap x = tmp + delay[1](a)  // both at stage 1 — accepted
     ```
 
 === "Feedforward reg output"
@@ -483,9 +542,9 @@ The diagnostics name the offending nodes and stages:
     pipe[1] too_deep(a:U32) -> (x:U32) {
       reg st1:U32 = 0
       reg st2:U32 = 0
-      wrap st1 = a + 1    // stage register: σ=1
-      wrap st2 = st1 + 1  // stage register: σ=2
       x = st2             // ERROR: output 'x' lands at stage 2, pipe declares 1
+      wrap st2 = st1 + 1  // stage register: σ=2
+      wrap st1 = a + 1    // stage register: σ=1
     }
     // legal as pipe[2] (or as bare pipe called with stage[M], M >= 2)
     ```
@@ -548,18 +607,18 @@ two complementary timing mechanisms for strong compile-time checking:
 
 `foo@[N]` never inserts flops — it is *only* an alignment assertion. To
 trigger delay flop insertion use an explicit `stage[N]` declaration or
-`past[N](x)`. There is no future-cycle read in synthesizable code.
+`delay[N](x)`. There is no future-cycle read in synthesizable code.
 
-* Bare `counter` reads the current 'q' value; snapshot with a local
-  (`const counter_q = counter`) if you need to capture it before later
-  in-cycle updates.
-* `past[n](counter)` reads the value `n` cycles ago. The compiler inserts
-  the flops (see [Temporal library](09-verification.md#temporal-library)).
-* To read a register's next-state value in the same cycle, name it as a
-  `wire` and read that net (see
+* Bare `counter` reads the last value written before it, or the current 'q'
+  value when no write precedes it; snapshot with a local
+  (`const counter_q = counter`) if you need 'q' after an in-cycle update.
+* `delay[n](counter)` reads the value `n` cycles ago. The compiler inserts
+  the flops, and the result lands `n` cycles later.
+* A register's next-state value is a read after its last write. To read it
+  *before* the write textually, name it as a `wire` (see
   [Wire](04-variables.md#wire-single-driver-combinational-nets)).
 * `stage[N]` picks how many pipeline stages the RHS `pipe` call inserts
-  (`mod` and `fluid`). A `pipe` may accept a single fixed count or a range; the
+  (`pipe`, `mod` and `fluid`). A `pipe` may accept a single fixed count or a range; the
   caller picks within it with `stage[N]`. `N` must be positive; `stage[0]` is
   a compile error and should be written as a plain assignment. `stage[A..=B]`
   accepts any positive count in the range, and `stage[]` lets the toolchain
@@ -570,8 +629,8 @@ trigger delay flop insertion use an explicit `stage[N]` declaration or
 * `next`, `eventually`, `rose`, … (debug only) cover future-peek and
   window-quantified sampling.
 
-`stage[N]` is valid inside `mod` and `fluid` blocks (it is not allowed in
-`comb` or `pipe`). Plain `stage[N]` inserts fixed-latency pipeline stages
+`stage[N]` is valid inside `pipe`, `mod` and `fluid` blocks (it is not allowed
+in `comb`). Plain `stage[N]` inserts fixed-latency pipeline stages
 (inside `fluid`, a token in it must not be droppable — see
 [`pipe` inside a fluid path](06d-fluid.md#pipe-inside-a-fluid-path));
 `fluid stage[N]` (valid in both `mod` and `fluid`) inserts retry-aware
@@ -581,7 +640,7 @@ and `pipe` bodies (in a `pipe` it asserts the value's inferred stage σ);
 it is rejected in `comb`, where every value is by definition at cycle 0.
 Inside a `mod`, register state is read via bare variable references
 (current value); the next-state value is exposed by naming it as a `wire`,
-and prior-cycle values via `past[n](x)`.
+and prior-cycle values via `delay[n](x)`.
 
 `mod` blocks naturally use `reg` for persistent state across cycles. A
 single `mod` can both orchestrate pipeline stages with explicit timing and

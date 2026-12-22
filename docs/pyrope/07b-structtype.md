@@ -745,7 +745,10 @@ cassert(Circle does Shape) // extra check that the exclude did not remove too ma
 Pyrope has structural typing and allows inferring types. Preconditions that
 used to be carried on a `where` clause are now plain `cassert` / `assert`
 statements at the top of the body (compile-time where possible, runtime
-otherwise). The caller is responsible for meeting them.
+otherwise). The caller is responsible for meeting them. The
+[formal contracts chapter](16-formal_contracts.md) lets a runtime
+precondition be written as a `requires` clause on the signature, which
+`lhd formal verify` proves at each caller.
 
 ```pyrope
 comb rotate(a) -> (r) {

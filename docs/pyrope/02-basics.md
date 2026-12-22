@@ -588,9 +588,10 @@ those have no side-effects, and hence the evaluation order is not important.
 
 
 A `pipe` can update state internally and has one or more cycle delays. As
-such, `pipe` statements can do many calls to `comb` lambdas, but not to
-other `pipe` lambdas. `pipe` lambdas can only be called inside `mod` and
-`fluid` lambdas, where their outputs are consumed via `stage[N]` with an
+such, `pipe` statements can do many calls to `comb` lambdas and to other
+`pipe` lambdas (TBD in LiveHD, see [Implementation status](15-tbd.md)). A
+`pipe` lambda can be called inside `pipe`, `mod` and
+`fluid` lambdas, where its outputs are consumed via `stage[N]` with an
 explicit latency (inside `fluid`, a `pipe` token must not be droppable — see
 [`pipe` inside a fluid path](06d-fluid.md#pipe-inside-a-fluid-path)).
 

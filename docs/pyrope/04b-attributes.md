@@ -465,10 +465,10 @@ distinct types (`Clock does Bool` is false). A register without
     const gclk = Clock(clock_pin=clk, enable=en)   // a second Clock variable
     reg a:U8:[clock_pin=gclk] = 0
     reg b:U8:[clock_pin=clk] = 0                   // not just `reg b:U8 = 0`
-    a = d
-    b = d
     q = a
     q2 = b
+    a = d
+    b = d
   }
   ```
 
@@ -516,8 +516,8 @@ on that domain's synchronous reset — see
 mod gated(clk:Clock, en:Bool, d:U8) -> (q:U8@[1]) {
   const gclk = Clock(clock_pin=clk, enable=en) // clk gated by en (a Clock_cell)
   reg r::[clock_pin=gclk] = 0                  // loads only on cycles where en is high
-  r = d
   q = r
+  r = d
 }
 ```
 
@@ -591,8 +591,8 @@ comb gate(c:Clock, a:U8) -> (p:U8) { p = a }  // error: a comb has no Clock inpu
 
 mod bad_mint(clock:U1, d:U8) -> (q:U8@[0]) {
   reg r:U8 = 0      // error: minting 'clock:Clock' clashes with the U1 input 'clock'
-  r = d
   q = r
+  r = d
 }
 
 mod top(clk:Clock, rst:Reset, soft_rst:Bool, en:Bool) -> (q:U8@[0], q2:U8@[0], p:U8@[0]) {
@@ -665,14 +665,14 @@ mod cnt(clr:Clear, en:Bool) -> (c:U8@[0], n:U8@[0]) {
   reg count:U8 = 0                        // reset or clear restores 0
   reg total:U8:[clear_pin=false] = 0      // reset only
   reg last:U8 = nil                       // empty again after reset or clear
-  if en {
-    wrap count += 1
-    wrap total += 1
-    last = count
-  }
-  if clr { puts("flushed at count={count}") }   // a declared Clear can be tested
   c = count
   n = total
+  if clr { puts("flushed at count={count}") }   // a declared Clear can be tested
+  if en {
+    last = count
+    wrap count += 1
+    wrap total += 1
+  }
 }
 
 mod top(en:Bool, flush:Bool) -> (c:U8@[0], n:U8@[0]) {
@@ -706,7 +706,8 @@ are similar to registers, but unlike registers they can have multiple clocks.
   whatever the program order. `"none"`: no
   guarantee — a same-cycle read of a written address is undefined (random in
   simulation, `?` in formal). See
-  [Same-cycle ordering](08-memories.md#same-cycle-ordering). Replaces the
+  [Same-cycle ordering](08-memories.md#same-cycle-ordering). A scalar or tuple
+  register takes `"program"` (default) and `"old"`. Replaces the
   deprecated `fwd=true|false` attribute. At the cell level it lowers to the
   `fwd` per-(read-port, write-port) bit matrix (bit `r*n_wr + w` forwards
   write port `w` to read port `r`), which the RTL `__memory` vocabulary still
@@ -783,23 +784,48 @@ hatch. Any value other than `true`/`false` is a compile error.
 ```pyrope
 pub mod legacy::[timecheck=false](clk:Clock, d:U4) -> (q:U4@[0]) {
   reg r:U4 = 0
-  r = d
   q = r         // OK here: 'r' is cycle-0 state, no landing-cycle check
+  r = d
 }
 ```
 
-Without `timecheck=false`, a plain body `reg` written every cycle from its
-inputs and read directly or through a bit slice by a `mod` output lands one
-cycle after those inputs, so `reg r:U4 = 0; r = d; q = r` needs `q:U4@[1]`.
-That holds with the implicit clock and with an explicit `clock_pin`/`reset_pin`
-alike (the `Clock`/`Reset` signals themselves carry no cycle), and for a whole
-write and bit-slice writes (`r#[0..<4] = d`) alike. Not settled yet (see
-[Implementation status](15-tbd.md)): a body register read only through other
-logic (`q = r ^ 1`) is cycle-0 state today, and so is one with a hold path (a
-conditional or feedback write, `if en { r = d }`, `r = r + 1`), which lands at
-its home stage -- while the same register on a gated clock
-(`clock_pin=Clock(clock_pin=clk, enable=en)`, no hold path in its data) lands
-one cycle later.
+With the checks on, a register read lands by where it sits, because reads follow
+[program order](06c-pipelining.md#registers-and-state):
+
+* **Before the write** it is the flop output, one cycle after the newest input
+  the register holds. An enable, feedback (`r = r + d`) or logic after the
+  register (`q = r ^ 1`) does not change that: `@[1]` for a register fed by the
+  inputs.
+  An enable decides when a register loads, not how old its data is: two registers
+  in a row land at `@[2]`, with or without `if en { … }` around both writes. The
+  enable counts only when no data input reaches the register, as in a counter
+  (`if en { wrap n = n + 1 }`, read before the write: `@[1]`).
+* **After the write** it includes the inputs of the write, so it lands with them:
+  `@[0]`.
+
+```pyrope
+mod before(add:U8) -> (result:U9@[1]) {
+  reg tmp:U9 = 0
+  result = tmp               // the flop output: @[1]
+  wrap tmp = tmp + add
+}
+
+mod after(add:U8) -> (result:U9@[1]) {
+  reg tmp:U9 = 0
+  wrap tmp = tmp + add
+  result = tmp               // error: lands at 0, it includes this cycle's `add`
+}
+```
+
+The same holds with an explicit `clock_pin`/`reset_pin` (a `Clock` or `Reset`
+carries no cycle) and for bit-slice writes. A register read before its write
+only through logic, or one written under a condition, is also accepted at the
+cycle of the state it stands for (`@[0]`), so a Mealy output may mix it with
+this cycle's inputs.
+
+The [formal contracts chapter](16-formal_contracts.md) has a declared token for registers staged by hand: `lhd formal verify` proves how
+the token moves and what each stage carries. Replacing the opt-out itself, with a
+claim on one declaration or a named waiver, is TBD.
 
 #### validcheck: invalid-read opt-out
 
@@ -939,6 +965,11 @@ compound assignment is checked like its expansion (`cnt += 1` is
 `cnt = cnt + 1`). An untyped destination takes the range of its value, so it
 never overflows. The rule makes the choice visible at every line that may
 overflow.
+
+Today the right-hand side range comes from range analysis alone. The
+[formal contracts chapter](16-formal_contracts.md) keeps the rule and lets the
+check also use path conditions and proven facts, so fewer assignments would
+need `wrap` (not implemented).
 
 A call's result is judged the same way. A typed output bounds what it
 returns. An untyped output of a fully typed `mod`/`pipe` has one module, so it
@@ -1089,3 +1120,7 @@ const tmp::[debug] = x._priv // OK, debug bypasses privacy (read-only)
 
 assert(x._priv == 3) // OK, assert is a debug statement
 ```
+
+`debug` state runs in simulation. The [formal contracts chapter](16-formal_contracts.md)
+lets an output be `debug`, so a contract can mention the model a unit keeps.
+The `proof` attribute is reserved for state that is never executed.

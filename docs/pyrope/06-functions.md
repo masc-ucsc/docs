@@ -160,10 +160,9 @@ argument, which allows operating on tuples.
 
     mod accum(in1:U16, in2:U16) -> (out:U32@[3]) {
       reg total:U32 = 0                  // mod can use reg (state, home stage 3)
-                                         // body-reg landing rule not settled, see Implementation status
       stage[3] tmp = mul(a=in1, b=in2)
       wrap total = total + tmp@[3]       // state q + stage-3 value: coherent
-      out = total                        // q read; out lands at cycle 3
+      out = total                        // read after the write: includes tmp, lands at cycle 3
     }
     ```
 
@@ -212,7 +211,8 @@ checks on both sides of the boundary:
   the cycle (`-> (reg q:T@[N] = 0)`) is its reset value; without it the
   register has no reset. A
   conditional or feedback write makes it a state register that lands at its
-  home stage (`counter` above: `@[0]`). An unconditional write of a fresh
+  home stage (`counter` above: `@[0]`; `@[1]`, one cycle after the inputs it
+  holds, is accepted too). An unconditional write of a fresh
   value makes it a stage register whose q lands one cycle after its input
   (`add_reg` above: `@[1]`).
 * **A caller sees each child output at that output's own declared cycle.**
@@ -223,13 +223,14 @@ checks on both sides of the boundary:
 * **`@[]` opts out.** The output keeps its timing slot, but it is
   unconstrained (min and/or max `nil`).
 
-A register declared in the *body* (a plain `reg`, not in the output list)
-written every cycle from its inputs and read directly by an output lands one
-cycle after them (`reg r = 0; r = d; q = r` needs `q@[1]`), whatever its clock
-or reset pin and whether it is written or read whole or through bit slices.
-The other body-register cases are not settled yet (see
-[Implementation status](15-tbd.md)); when the cycle of a registered output
-matters, declare the register in the output list or use `stage[N]`.
+A register declared in the *body* (a plain `reg`, not in the output list) lands
+by where the output reads it, because reads follow
+[program order](06c-pipelining.md#registers-and-state). Read before its write it
+is the flop output, one cycle after its inputs (`reg r = 0; q = r; r = d` needs
+`q@[1]`). Read after its write it is the written value, in the same cycle
+(`r = d; q = r` needs `q@[0]`). Its clock or reset pin, an enable, feedback and
+bit slices do not change that. See
+[timecheck](04b-attributes.md#timecheck-timing-check-escape-hatch) for examples.
 
 `::[timecheck=false]` (old spelling `hdl`) on a lambda
 (`mod legacy::[timecheck=false](…)`) turns off **all** the timing checks
@@ -281,6 +282,9 @@ The lambda definition has the following fields:
 ```txt
 [GENERIC] [INPUT] [-> OUTPUT] |
 ```
+
+The [formal contracts chapter](16-formal_contracts.md) adds optional
+`token`/`requires`/`ensures`/`serves`/`uses` clauses between the output list and the body.
 
 + `GENERIC` is an optional comma separated list of names between `<` and `>`.
   Each name binds to any **compile-time entity** — a type (`U8`, a `type`

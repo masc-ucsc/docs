@@ -491,7 +491,9 @@ body reads a `wire` or writes a memory / `reg` array is always unrolled.
 Cycle-based access to values is expressed through a small set of
 constructs:
 
-* The first bare `variable` reads before update hold the register's 'q' value:
+* A read returns the last value written before it in program order, for a
+  `reg` as for a `mut`. A `reg` read before its first write of the cycle is the
+  flop output ('q'); after a write it is the written value:
 
   ```pyrope
   reg counter:U32 = 0
@@ -500,14 +502,16 @@ constructs:
   if whatever {
     wrap counter = counter + 1
   }
+  const counter_n = counter         // what the flop captures at the end of the cycle
   ```
 
-* `past[N](variable)` pipelines the value over `N` cycles. `N` must be a
+* `delay[N](variable)` pipelines the value over `N` cycles. `N` must be a
   literal positive decimal; the compiler inserts `N` flops, so the hardware
   cost is explicit in the call, and the expression's landing cycle shifts by
-  `N`. There is no bare `past(x)` in a design body. Do not confuse it with the
-  verification `past(x, n)` history sample, which does *not* shift the cycle —
-  see [Temporal library](09-verification.md#temporal-library).
+  `N`. (LiveHD still spells it `past[N](variable)`, see
+  [Implementation status](15-tbd.md).) The verification `past(x, n)` is a
+  history sample, which does *not* shift the cycle and does not exist in a
+  design body — see [Temporal library](09-verification.md#temporal-library).
 
 * To escape *program order* within a cycle — read a value that is only
   produced by a later statement, e.g. to close a ring — declare it as a
@@ -515,7 +519,7 @@ constructs:
   appears. See [Wire](04-variables.md#wire-single-driver-combinational-nets).
 
 * For pipeline timing, use `stage[N]` (declaration modifier that pipelines
-  the whole RHS over `N` cycles; valid in `mod` and `fluid`, with
+  the whole RHS over `N` cycles; valid in `pipe`, `mod` and `fluid`, with
   `fluid stage[N]` inserting retry-aware fluid registers — see
   [Fluid blocks](06d-fluid.md#storage-is-explicit)) and `foo@[N]` (pure timing
   type check, legal in both `mod` and `pipe` bodies — it asserts the inferred
@@ -530,7 +534,7 @@ constructs:
 `foo@[N]` is a pure cycle-alignment type check, never a flop insertion, and
 is legal inside both `mod` and `pipe` bodies. `foo@[3]` checks that `foo` is
 3 pipeline stages ahead of the lambda inputs. To actually delay a value, use
-`stage[N] lhs = rhs` (in `mod` or `fluid`) or `past[N](x)`. There is no
+`stage[N] lhs = rhs` (in `pipe`, `mod` or `fluid`) or `delay[N](x)`. There is no
 future-cycle read in synthesizable code.
 
 To feed a register's next-state into both the register and a same-cycle
@@ -794,10 +798,10 @@ test can do this: hardware never derives a clock from a Bool.
 mod half(clk:Clock, d:U8) -> (qp:U8@[], qn:U8@[]) {
   reg rp:U8:[clock_pin=clk] = 0                  // posedge
   reg rn:U8:[clock_pin=clk, posclk=false] = 0    // negedge
-  rp = d
-  rn = d
   qp = rp
   qn = rn
+  rp = d
+  rn = d
 }
 
 test half.high_phase {

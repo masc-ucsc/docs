@@ -142,9 +142,9 @@ Details: [Lambdas](06-functions.md), [Pipelining](06c-pipelining.md),
 
 ```pyrope
 reg counter:U8 = 0            // '= 0' is the reset value ('= nil' ⇒ empty reg; reset_pin=false ⇒ no reset)
-const q   = counter           // a bare name reads the current q value
+const q   = counter           // no write yet: the current q value (after a write, the written value)
+const old = delay[2](counter) // pipelined 2 cycles (inserts 2 flops)
 wrap counter += 1             // write with =/+= (wrap: U8 narrows); lands at the cycle boundary
-const old = past[2](counter)  // pipelined 2 cycles (inserts 2 flops)
 ```
 
 Clock, reset, and clear bind by **type**, not by name. A `mod`'s implicit clock

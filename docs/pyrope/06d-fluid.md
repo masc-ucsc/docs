@@ -503,7 +503,8 @@ fluid s = slowinc(a)
 lambda may not instantiate `mod`:
 
 * `comb` may only instantiate `comb` (a fluid call is `fluid-call-from-comb`).
-* `pipe` may only instantiate `comb` (a fluid call is `fluid-call-from-pipe`).
+* `pipe` may instantiate `comb` and `pipe` (via `stage[N]`; a fluid call is
+  `fluid-call-from-pipe`).
 * `fluid` may instantiate `comb`, `pipe` (via `stage[N]`, see
   [`pipe` inside a fluid path](#pipe-inside-a-fluid-path)), and `fluid` — not
   `mod`, unless it is a [raw fluid block](#raw-fluid-blocks)
@@ -973,6 +974,11 @@ block may use from beginning to end, so a tool may repipeline it within that
 range; `ordered` says the tokens must keep their order through such a
 transformation. (TBD: LiveHD has no fluid repipeline pass yet, so it accepts
 the bracket, ignores it and warns, `fluid-config-tbd`.)
+
+The [formal contracts chapter](16-formal_contracts.md#declared-tokens) makes
+`ordered` one of the travel rules of a declared token. For ports grouped as
+valid/ready wires `lhd formal verify` proves the order and a stable payload; for
+fluid ports this is TBD.
 
 ## Lowering
 

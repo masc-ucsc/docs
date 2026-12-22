@@ -652,26 +652,32 @@ implicit hold a scalar `reg` has).
 
 Field reads and writes then obey the same two rules a scalar `reg` obeys:
 
-* A read of a register field is the field's **current state**, no matter where
-  the read sits relative to the writes of the same cycle. Program order decides
-  what is written, never what is read.
+* A read returns the **last value written before it in program order**, like a
+  read of a `mut`. A read that no write of the cycle precedes returns the flop
+  output, the value the register held at the start of the cycle.
 * The **last write in program order wins**, so an unconditional write is the
   default for the cycle and a later conditional write overrides it.
 
 ```pyrope
 reg flags:(active:Bool, delayed:Bool) = (active=false, delayed=false)
 
+flags.delayed = flags.active  // no write yet: the PREVIOUS cycle's flags.active
 flags.active  = false         // the default for this cycle
-flags.delayed = flags.active  // the PREVIOUS cycle's flags.active
 if request {
   flags.active = true         // overrides the default
 }
 ```
 
-`flags.delayed` samples last cycle's `flags.active` even though the statement
-just above assigns `flags.active`: a write only picks what the flop captures at
-the next clock edge. To read a next-state value in the same cycle, name it as a
-[`wire`](#wire-single-driver-combinational-nets) and read the wire.
+`flags.delayed` samples last cycle's `flags.active` because its read comes
+before the writes. Moved below them, the same statement would read this cycle's
+value. The hardware differs: the read before the write is the flop output, and
+the read after it is the logic that feeds the flop.
+
+The `ordering="old"` attribute makes every read of a register the flop output,
+wherever the read sits. It is the non-blocking (`<=`) assignment of Verilog,
+and what the Verilog importer emits for a register read after its write.
+[Memories](08-memories.md#same-cycle-ordering) have the same attribute and the
+same default, `ordering="program"`.
 
 A `reg` of array type is different: it is a memory, not a bank of per-entry
 flops. See [Memories](08-memories.md).
