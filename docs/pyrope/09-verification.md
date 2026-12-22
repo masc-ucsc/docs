@@ -71,6 +71,17 @@ The main difference is that Pyrope keeps the verification code inside the same
 language as the DUT. There is no separate Python object model for the design.
 
 
+## Integer ranges in tests
+
+Declare an integer type for each runtime test parameter, such as
+`test fifo.basic(cycles:U32=20)`. The type also bounds values supplied
+with `+cycles=VALUE`. A string or Boolean default can infer its parameter type.
+
+The compiler derives ranges for test locals, including the cycle index
+inside `tick` from the range of the loop count. An accumulator whose range
+can grow across iterations needs a declared type. Use `wrap` when its
+updates should use modular arithmetic.
+
 ## Concurrent stimulus without threads
 
 cocotb spins up a coroutine per driver and monitor. Pyrope does not: a test is a
@@ -86,8 +97,8 @@ ordering.
 ```pyrope
 test fifo.producer_consumer {
   mut dut  = Fifo
-  mut sent = 0                 // next value to push
-  mut got  = 0                 // next value to expect
+  mut sent:U32 = 0             // next value to push
+  mut got:U32  = 0             // next value to expect
 
   tick 1000 {
     // producer task: push while there is room and data left to send
@@ -100,8 +111,8 @@ test fifo.producer_consumer {
 
     step                       // the one shared yield: both tasks advance
 
-    if dut.push { sent = sent + 1 }
-    if dut.pop  { got  = got  + 1 }
+    if dut.push { wrap sent += 1 }
+    if dut.pop  { wrap got  += 1 }
     if sent == 10 and got == 10 { break }
   }
   assert(sent == 10 and got == 10, "producer/consumer did not finish in 1000 cycles")
