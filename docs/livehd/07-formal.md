@@ -166,8 +166,33 @@ without a check:
 
 A contradictory free-constraint set voids every proof (the vacuity check
 reports `REFUTED-vacuous`), so an over-constrained environment cannot pass
-silently. Lambda `requires`/`ensures` contracts are not lowered yet; using
-them warns loudly that they generate no obligation.
+silently.
+
+### Contracts: goals, closed units and sign-off
+
+The clauses and tokens of the [formal contracts
+chapter](../pyrope/16-formal_contracts.md) become assertions and assumptions of
+`lhd formal verify`, named `kind.name` (`ensures.result`, `token.op.order`). A
+unit with a contract is *closed*: a caller sees free outputs that its `ensures`
+constrain, and the unit is proven in the same run on free inputs that its
+`requires` constrain. The report shows the second one as the instance
+`__ct_unit`, and marks a fact as `wall.<goal>`. A fact is in force after the reset
+prologue, in the cycles where the `requires` of its unit hold.
+
+| Setting | Meaning |
+|---------|---------|
+| `formal.goal=GLOB` | prove only the goals whose `Unit.kind.name` matches |
+| `formal.closed=false` | look inside every unit |
+| `formal.signoff=true` | start from an empty store, fail unless every goal is proven or waived, and write `signoff/signoff.json` with everything the result rests on |
+| `formal.waivers=FILE` | goals accepted without a proof, one `goal digest reason` per line |
+| `formal.proofs=FILE.lean` | proofs of the exported goals, replayed with `leanchecker` and checked with `lean` |
+| `compile.formal.contracts=true` | prove the contracts of the top's file and what it imports in `lhd compile` too: refuted is an error, undecided a warning |
+
+`--emit-dir lean:DIR` writes the model of the top and one Lean statement per goal.
+
+An assertion inside an instance whose outputs nobody reads is not part of the
+proof, because the instance itself is removed. A sign-off lists its contract as
+not checked.
 
 ### Driving `lhd formal verify` from an agent
 

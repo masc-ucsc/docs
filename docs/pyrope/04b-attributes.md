@@ -824,8 +824,9 @@ cycle of the state it stands for (`@[0]`), so a Mealy output may mix it with
 this cycle's inputs.
 
 The [formal contracts chapter](16-formal_contracts.md) has a declared token for registers staged by hand: `lhd formal verify` proves how
-the token moves and what each stage carries. Replacing the opt-out itself, with a
-claim on one declaration or a named waiver, is TBD.
+the token moves and what each stage carries, and a claim on one declaration
+proves a bypass. `lhd formal verify --set formal.signoff=true` lists every lambda
+that still has the opt-out.
 
 #### validcheck: invalid-read opt-out
 

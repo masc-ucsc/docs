@@ -917,8 +917,8 @@ compatibility:
   output): a token held one cycle and still presented the next must carry
   the same payload, an invalid-read error otherwise (`validcheck=false`
   opts out). Withdrawing a retried token is the ignored-retry rule above.
-  (TBD: a payload taken from an input is not checked; the check is
-  simulation-only and adds nothing to the hardware.)
+  The check in simulation covers no payload taken from an input. A [declared
+  token](16-formal_contracts.md#declared-tokens) proves it in every case.
 * A `pipe` token must not be droppable (previous section).
 
 ## Relation to Optional Valid
@@ -977,8 +977,8 @@ the bracket, ignores it and warns, `fluid-config-tbd`.)
 
 The [formal contracts chapter](16-formal_contracts.md#declared-tokens) makes
 `ordered` one of the travel rules of a declared token. For ports grouped as
-valid/ready wires `lhd formal verify` proves the order and a stable payload; for
-fluid ports this is TBD.
+valid/ready wires, and for fluid ports, `lhd formal verify` proves the order and
+a stable payload.
 
 ## Lowering
 
