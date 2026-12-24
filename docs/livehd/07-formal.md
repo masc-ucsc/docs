@@ -618,6 +618,10 @@ both profiles, assumes are proven before they may be used as hypotheses (no
 circular self-support), and refuted or undecided properties are never
 exploited by optimization.
 
+Every tier, and `lhd formal verify`, ranges an input of the top module over the
+values its type declares (`i:Unsigned(max=4)` is never 5), a promise of the
+environment. A submodule checked alone sees every pattern of its port bits.
+
 !!! NOTE "TBD"
     A planned extension hands formally established impossibilities — proven
     asserts and assumes, plus explicit user-owned synthesis-only don't-care

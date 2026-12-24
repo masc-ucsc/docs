@@ -237,7 +237,9 @@ mod sparse(start:Bool, a:U16, b:U16) -> (reg total:U48@[3] = 0) {
   (see [Reading an invalid value](04-variables.md#reading-an-invalid-value)).
 * **A `pipe` is never stalled by its consumer.** Its output cannot be
   retried, and a result nobody reads is simply dropped. To stall a pipe on
-  purpose, bind its `Clock` to an explicit gated clock. Inside `fluid` code a
+  purpose, bind its `Clock` to an explicit gated clock. A stage of a `mod` can
+  be held (see [Holding and killing a stage](#holding-and-killing-a-stage)).
+  Inside `fluid` code a
   token that could be dropped is an error (see
   [`pipe` inside a fluid path](06d-fluid.md#pipe-inside-a-fluid-path)).
 * **A clear empties it.** A `Clear` bound at the call drops the tokens in
@@ -273,6 +275,146 @@ else: its tokens are valid from the first cycle.
     clear). See
     [Conditional stateful calls](06b-instantiation.md#conditional-stateful-calls-and-clockreset-domains)
     and [Implementation status](15-tbd.md).
+
+### Holding and killing a stage
+
+A plain `stage[N]` moves its token every cycle. A stage in a `mod` also takes
+the control attributes of a register, so it can hold its tokens and drop them:
+
+```pyrope
+type Meta = (id:U4, way:U3)
+
+mod read_pipe<L=1>(req:Bool, addr:U4, meta:Meta, hold:Bool, kill:Bool, we:Bool, waddr:U4, wdata:U16)
+  -> (rsp:Bool@[L], q:U16@[L], id:U4@[L]) {
+  reg bank:[16]U16:[ports="1r1w", lat=L] = nil
+  mut m:Meta = nil
+  mut d:U16  = nil
+  if req {                 // the request is the token
+    m = meta
+    d = bank[addr]
+  }
+  stage[L] tag:Meta:[enable=not hold, clear_pin=kill] = m
+  stage[L] data:U16:[enable=not hold, clear_pin=kill] = d
+  if we { bank[waddr] = wdata }
+
+  assert(data.[valid] == tag.[valid])
+  rsp = tag.[valid]
+  q   = if tag.[valid] { data } else { 0 }
+  id  = if tag.[valid] { tag.id } else { 0 }
+}
+```
+
+The controls act on all `N` registers of the declaration at the clock edge:
+
+| Priority | Control | Every register of the stage |
+|---|---|---|
+| 1 | reset, or the clear (`clear_pin`) | is empty: no token is held, in flight or accepted in this cycle |
+| 2 | `enable` is false | keeps its payload and its valid |
+| 3 | otherwise | takes the value before it |
+
+* **The valid follows the token.** `tag.[valid]` is true while the last register
+  holds a token. A token enters in each cycle where the staged value is valid,
+  so give the value its condition (`mut m:Meta = nil`, `if req { m = meta }`).
+  A value without a condition is a token in every cycle. A tuple is one token
+  with one valid.
+* **A kill empties the stage and leaves the payload.** Read the payload under
+  `.[valid]`. A stage with a `clear_pin` whose valid is never read has the
+  warning `clear-pin-unread-valid`. In the cycle of the kill the last token is
+  still visible, as in a register.
+* **`N` stays the latency.** It is a positive literal, a constant or a generic,
+  as in any stage. `stage[0]` is an error (`invalid-stage-count`): a wire has no
+  register to hold or to empty. With an `enable`, `@[N]` counts the cycles that
+  advance. The compiler does not compare the controls of two stages: an `assert`
+  on their `.[valid]` does.
+* **The valid is a status of the current cycle.** A held token has no fixed
+  age, so `.[valid]` can be combined with values of any cycle. For example,
+  `go = ready or not tag.[valid]` can enable the same stage. An output computed
+  from it lands at the cycle of the stage, or of a value combined with it, or is
+  declared `@[0]` or `@[]`.
+* **A condition does not wait with a held token.** Where a condition of an
+  earlier cycle selects a staged value, another condition on the same path must
+  read `.[valid]` (`if go { if tag.[valid] { … } }`), and both are read now.
+  Otherwise it is the error `stage-control-condition`: read `.[valid]`, or send
+  the condition through a stage with the same controls. A value computed under
+  its valid before (`x = if tag.[valid] { tag } else { 0 }`) does not count: use
+  the condition beside the `.[valid]`, or stage it.
+* **A condition still moves with a plain stage.** With `stage[1] p = a` beside
+  the held stage, `if go { if tag.[valid] { total = p } }` writes `p` under the
+  `go` of its own token, one cycle earlier, and the `tag.[valid]` of now. One
+  condition that selects a held value and a value of a plain stage is the same
+  error.
+* **One token takes one arm.** An arm that writes a constant, `nil` or the
+  register's own value has no token of its own, so its conditions follow the
+  values of plain stages written to the same register:
+  `if go { r = p } elif set { r = 9 }` reads the `go` and the `set` of the token
+  in `p`, also when another write of `r` takes a held value. A register that
+  takes only held values, constants and its own value reads every condition now,
+  and so do a memory write of a constant and an `assert` on values of the
+  current cycle.
+* **The valid of a merge lands with its value.** For a `= nil` register or
+  variable, each write sets the valid in the cycle it sets the value, also when
+  one arm writes a held value and another the value of a plain stage.
+* **Metadata beside a memory.** Put the read and its metadata in two stages
+  with the same count and controls. They hold one valid chain, so the `assert`
+  above is proven for every depth, and it fails if one stage has other controls.
+  The first register of `data` is directly on the read data, which is the
+  latency that `lat=L` checks (see [Port spec](08-memories.md#port-spec)).
+  `read_pipe<L=2>` has one more memory cycle; nothing else changes.
+
+A stage takes `enable`, `clear_pin`, `reset_pin`, `clock_pin`, `posclk`,
+`negreset` and `async`, with the meaning they have on a
+[register](04b-attributes.md#registers-and-pipestage-attribute-list). Without
+`clear_pin` it follows the implicit clear of the module, and `clear_pin=false`
+opts out. `reset_pin=false` removes the reset and the implicit clear: the stage
+starts empty at power-on, and a `clear_pin` named beside it still empties it. The
+payload has no reset. `initial`, `latch` and the memory attributes are the error
+`stage-attr`. Another name has the warning `reg-attr-not-lowered`, as on a
+register.
+
+A stage with controls has one count and one place:
+
+| Code | Not legal |
+|---|---|
+| `stage-control-range` | a range or `stage[]` |
+| `stage-control-conditional` | a stage under an `if`, or in a `mod` that is called under an `if` |
+| `stage-control-call` | the result of a `pipe` or `mod` call. Stage the call first, then its result |
+| `fluid-plain-stage`, `stage-control-fluid` | a stage in a `fluid`: the handshake holds its tokens (`fluid stage[N]`) |
+| `stage-not-in-mod` | a stage in a `pipe`, which has a fixed latency |
+
+An `enable` that is an input or a register gives the stage a global hold: bubbles
+between tokens stay. A stage that fills its bubbles enables each register when
+the next one is free. Write it as a chain of `stage[1]`:
+
+```pyrope
+mod slot(v:Bool, d:U8, ready:Bool) -> (iready:Bool@[], ov:Bool@[], o:U8@[]) {
+  mut x:U8 = nil
+  if v { x = d }
+  wire go:Bool
+  stage[1] s:U8:[enable=go] = x
+  go     = ready or not s.[valid]      // an empty stage always loads
+  iready = go
+  ov     = s.[valid]
+  o      = if s.[valid] { s } else { 0 }
+}
+```
+
+A clear drops every token of the stage. A kill that depends on the token (a
+request tag, a branch mask) is ordinary code on a `= nil` register:
+
+```pyrope
+mod squash(v:Bool, id:U4, hold:Bool, bad:Bool, bad_id:U4) -> (ov:Bool@[], o:U4@[]) {
+  reg slot:U4 = nil
+  const drop = slot.[valid] and bad and slot == bad_id   // only this token
+  ov = slot.[valid] and not drop
+  o  = if slot.[valid] { slot } else { 0 }
+  if not hold {
+    slot = nil
+    if v { slot = id }
+  } elif drop {
+    slot = nil
+  }
+}
+```
 
 ### A `pipe` that calls a `pipe`
 

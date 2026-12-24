@@ -775,6 +775,12 @@ holds it while the clear is high. A register or memory opts out with
 `clear_pin=false`. A lambda that declares a `Clear` input can test it in its
 body (`if clr { ... }`), like a reset.
 
+A `mod` that drives its own hold and kill does not need a fluid stage: a plain
+stage takes them as attributes (`stage[N] t:T:[enable=go, clear_pin=kill] = v`,
+see [Holding and killing a stage](06c-pipelining.md#holding-and-killing-a-stage)).
+It has `N` registers and no shadow entry, and its hold stops all of them in the
+same cycle.
+
 A kill that depends on the token (a branch mask, a request tag) is not a
 clear. Write it as code: a stage that reads the token and does not forward
 it has dropped it.

@@ -1,14 +1,15 @@
 # Pyrope Standard Library
 
 Pyrope has two layers of library code: the built-in `std` namespace, which is
-part of the language, and the `import("prp")` library, which is still a
-wish-list.
+part of the language, and the `prp` library, which is Pyrope source shipped
+inside `lhd`. The library has one module today, [`prp/cursor`](#prpcursor); the
+rest of it is still a wish-list.
 
 ## Built-in `std` namespace
 
 `std` is a built-in namespace. Every file sees it without an `import`, and it
-is not a file on the import path: `import("prp")` below is a different, much
-larger library.
+is not a file on the import path. The `prp` library below is imported, one
+module at a time.
 
 `std` is the only built-in namespace today. The
 [formal contracts chapter](16-formal_contracts.md) reserves a second one, `proof`,
@@ -90,12 +91,136 @@ filenames retain runtime working-directory semantics. Explicit address bounds,
 conditional/timed calls, and mixed initial assignments are rejected. The Yosys
 reader has not been updated to this external-initialization contract.
 
-## The `import("prp")` library
+## The `prp` library
+
+`import("prp/<module>")` reads a module of the library. The source is inside the
+`lhd` binary, so the import works from any directory, needs no file next to the
+design, and never appears in a list of input files. A diagnostic that points
+into a module names it `lhd:/prp/<module>.prp`.
+
+The name `prp` is reserved. When the design has its own `prp/<module>.prp` next
+to the importer, the library still wins and the compiler warns
+(`import-prp-shadow`); rename the directory, or reach the local file as
+`import("./prp/<module>")`. A name that the library does not have is an error
+(`import-prp-unknown`) that lists the modules.
+
+### `prp/cursor`
+
+A cursor is a position in a circular queue: the index of an entry and a phase
+bit that flips each time the index wraps. It indexes the storage of the queue
+directly, also when the depth is not a power of 2, and two cursors tell which of
+two entries is older and whether the queue is empty or full.
+
+A queue is a comptime record with a `depth` and an `id`. Each queue takes its own
+`id`: it makes the cursors of two queues two types.
+
+```pyrope
+const queue = import("prp/cursor")
+
+comptime const rob = (const depth=160, const id=1)
+
+const last = queue.at<rob>(index=159, phase=0)
+const next = queue.advance<rob>(p=last, n=3)
+cassert(next.index == 2 and next.phase == 1)
+cassert(queue.older<rob>(a=last, b=next))
+cassert(queue.distance<rob>(head=last, p=next) == 3)
+
+// Equal indices: the phase tells an empty queue from a full one.
+cassert(queue.empty<rob>(head=last, tail=last))
+cassert(queue.full<rob>(head=last, tail=queue.advance<rob>(p=last, n=160)))
+```
+
+| Type | Values |
+|------|--------|
+| `Index<Q>` | `0` to `Q.depth - 1` |
+| `Count<Q>` | `0` to `Q.depth` |
+| `Cursor<Q>` | `(id, index:Index<Q>, phase:U1)` |
+
+| Function | Result |
+|----------|--------|
+| `at<Q>(index, phase)` | the cursor at that position |
+| `advance<Q>(p, n)` | `n` entries after `p`, `n:Count<Q>` |
+| `retreat<Q>(p, n)` | `n` entries before `p`, `n:Count<Q>` |
+| `distance<Q>(head, p)` | entries from `head` up to `p`, `0` to `Q.depth` |
+| `empty<Q>(head, tail)`, `full<Q>(head, tail)` | the state of the queue; `tail` is the next free entry |
+| `older<Q>(a, b)` | `a` was allocated before `b` |
+| `expand<Q, O>(p, slot)` | the cursor in the queue `O` of slot `slot` of entry `p` |
+| `entry<Q, O>(p)` | the cursor in the queue `Q` of the entry that holds `p` |
+| `slot<Q, O>(p)` | the slot of `p` in its entry |
+
+`advance`, `retreat` and `distance` cost an addition, a comparison and a
+subtraction, and `advance` one more comparison and subtraction when the bits of
+`n` hold more than one revolution. There is no divider.
+
+`expand`, `entry` and `slot` relate a queue `O` that holds a whole number of
+slots for each entry of `Q`, as a reorder buffer whose entries group several
+operations. `O.depth` must be a multiple of `Q.depth`. Name both generics, as a
+call with two of them needs.
+
+```pyrope
+const queue = import("prp/cursor")
+
+comptime const rob = (const depth=160, const id=1)    // reorder buffer entries
+comptime const ops = (const depth=1280, const id=2)   // 8 operations per entry
+
+pub mod rob_track(clock:Clock, reset:Reset, alloc:queue.Count<rob>, retire:Bool, done:queue.Cursor<ops>) -> (used:queue.Count<rob>@[], oldest_done:Bool@[], next:queue.Cursor<rob>@[]) {
+  reg finished:[rob.depth]U8 = 0
+  reg head:queue.Cursor<rob> = queue.at<rob>(index=0, phase=0)
+  reg tail:queue.Cursor<rob> = queue.at<rob>(index=0, phase=0)
+
+  used        = queue.distance<rob>(head=head, p=tail)
+  oldest_done = finished[head.index] == 255
+  next        = tail
+
+  // The entry of a finished operation, and its bit in that entry.
+  const e = queue.entry<Q=rob, O=ops>(p=done)
+  finished[e.index]#[queue.slot<Q=rob, O=ops>(p=done)] = 1
+
+  if used + alloc <= rob.depth {
+    tail = queue.advance<rob>(p=tail, n=alloc)
+  }
+  if retire and !queue.empty<rob>(head=head, tail=tail) {
+    head = queue.advance<rob>(p=head, n=1)
+  }
+}
+```
+
+The cursor `done` counts operations. `queue.older<rob>(a=head, b=done)` does not
+compile, because the `id` of `done` is 2 and the one of a `rob` cursor is 1:
+
+```
+argument `b.id` (value 2) in call to `older` does not fit its declared range [1, 1]
+```
+
+`==` and `!=` between cursors of two queues are errors too
+(`tuple-compare-disjoint`).
+
+Rules of use:
+
+* `older` compares two live entries. Live entries are less than one revolution
+  apart, so the tail of a full queue is not one of them. To order positions that
+  include it, compare the distances from the head:
+  `queue.distance<rob>(head=head, p=a) < queue.distance<rob>(head=head, p=b)`.
+* Nothing checks that a cursor is live, or that `advance` moves the tail past the
+  head. Test `distance` or `full` first, as above.
+* Give a `mut` cursor its type (`mut p:queue.Cursor<rob> = …`). The type is what
+  proves that `p.index` is inside the memory; a `const` and a `reg` with a type
+  need nothing else.
+* An array port of indices (`a:[4]queue.Index<rob>`) keeps the bits of its
+  elements, not their maximum: write `mem[a[k]%rob.depth]`, or pass cursors
+  (`a:[4]queue.Cursor<rob>`, then `mem[a[k].index]`).
+* `wrap p.index += 1` leaves the queue: the index then counts through all the
+  values of its bits. Use `advance`.
+* `id` never changes, but it is a field: a cursor port has its bits, and a cursor
+  register has them until synthesis removes the constant flop.
+* Only two queues with different `id`s are told apart. Two queues with the same
+  record are one type.
+
+## The rest of the library
 
 !!! WARNING "TBD"
-    The `import("prp")` standard library is not implemented yet; the rest of
-    this chapter is the wish-list for it. See
-    [Implementation status](15-tbd.md).
+    The rest of this chapter is a wish-list: no other module of the library is
+    implemented yet. See [Implementation status](15-tbd.md).
 
 This is a list of functionality that `import("prp")` should produce.
 

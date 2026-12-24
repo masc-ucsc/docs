@@ -861,6 +861,16 @@ whole-array read bus (width `size*bits`) uses the reserved driver pin
   wrapper's `INIT_EN`/`INIT` parameters; only multiclock memories are
   rejected.
 
+A `Memory` node of a `reg` array carries two attributes
+(`graph/memory_view.hpp`): `memory_port_src`, the source positions of the
+accesses behind every port block, and `memory_spec`, the declared
+[port spec](../pyrope/08-memories.md#port-spec). `pass/memport` runs in every
+compile: it merges the writes at one address into one masked port, checks the
+spec, and rebuilds the cell with the declared ports. A read-write port is a read
+block and a write block with the same `addr` driver and enables that are never
+active together. A pass that renumbers the port blocks keeps both attributes in
+step.
+
 The memory usually has power of two sizes. If the size is not a power of 2,
 the address is rounded up. Writes to the invalid addresses will generated
 random memory updates. Reads should read random data.

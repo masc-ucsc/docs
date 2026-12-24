@@ -173,10 +173,13 @@ column above). Two rules hold in every ordering:
   user read. Spelling the same update by hand
   (`mut t = mem[a]; t#[..] = v; mem[a] = t`) *is* a user read and follows
   `ordering`. A `reg` array takes a partial write as a write-MASKED port: it enables
-  only the lanes it writes (the memory's `wensize`, sized to the widest lane
-  every constant range is made of; a runtime position such as `mem[a]#[k]`
-  needs single-bit lanes), so it needs no read port of its own, and the
-  lanes of one cycle's writes merge in program order.
+  only the lanes it writes, so it needs no read port of its own, and the
+  lanes of one cycle's writes merge in program order. All lanes of a memory
+  have one size: the declared one (`wensize`, see [Port spec](#port-spec)), or
+  else the widest one that every partial write is made of. A position
+  that is a multiple of a constant keeps the lane: `mem[a]#[way*8..+8]` needs
+  8-bit lanes also when `way` is a runtime value, while `mem[a]#[k]` needs
+  single-bit lanes.
 * A **whole-array store** (`mem = 0`, `mem = other_bus`) is a write of every
   entry at its place in program order, so against a per-entry write of the
   same cycle it resolves like two per-entry writes (under `"program"` and
@@ -200,6 +203,104 @@ layout — bit `read*n_writes + write` — on the generated `cgen_memory_*`
 wrapper: `fwd` (the read sees the new data) and `undef` (the read sees `x`).
 They are mutually exclusive per (read, write), and both bits clear means the
 read sees the committed data, which is how `"old"` differs from `"none"`.
+
+### Port spec
+
+A `reg` array has as many ports as its accesses need. The attributes `ports`,
+`wensize` and `lat` declare the ports the memory must fit in. The compiler
+checks the declaration on the finished design. It is a promise: it never
+changes the values the memory returns.
+
+```pyrope
+pub mod tag_ram(set:U8, way:U2, tag:U22, we:Bool) -> (row:U88@[0]) {
+  reg tags:[256]U88:[ports="1rw", wensize=4] = nil
+  row = 0
+  if we {
+    tags[set]#[way*22..+22] = tag   // lane `way` of the row
+  } else {
+    row = tags[set]                 // never in the cycle of a write
+  }
+}
+```
+
+* **`ports="<n>r<n>w<n>rw"`**: the read, write and read-write ports of the
+  memory, for example `"1r1w"`, `"2r1w"`, `"1rw"` or `"1r1rw"`. A kind that is
+  left out has no port. Two reads, or two writes, share a port when they are
+  never active at two different addresses. A read and a write share an `rw` port
+  when they are never active in the same cycle.
+* **`wensize=N`**: an entry has `N` write lanes of the same size. Every partial
+  write covers whole lanes.
+* **`lat=N`**: the data of a read is used at least `N` clock cycles after its
+  address. The compiler counts the registers directly before the address plus the
+  registers directly after the data, with only bit selects in between. Only a
+  register on the clock edge of the memory counts. A `stage[N]` counts `N`.
+  `lat=0` always holds.
+
+A read is active when its statement runs, so the reads of different `if` or
+`match` arms share a port. Two writes at the same address are one masked write,
+with or without a spec. They stay two ports when an access between them depends
+on their order: a read that must see only the first write, or a write at another
+address that can hit the same entry. Without a spec, two writes at the same
+constant address, like the flush and the fill of a register file entry, are
+merged only when they write different lanes or when one of them always happens.
+
+This read-write memory has one cycle of latency, because the read goes directly
+into a register:
+
+```pyrope
+pub mod sram(set:U8, way:U2, tag:U22, req:Bool, we:Bool) -> (row:U88@[1]) {
+  reg tags:[256]U88:[ports="1rw", wensize=4, lat=1] = nil
+  reg data:U88 = nil
+  row = data
+  if req {
+    if we { tags[set]#[way*22..+22] = tag }
+    else  { data = tags[set] }
+  }
+}
+```
+
+A design that does not fit is a compile error. The report shows the accesses
+that are in the way:
+
+| Code | Reported |
+|---|---|
+| `memory-port-attr` | the attribute value is not legal |
+| `memory-port-limit` | the accesses do not fit in `ports` |
+| `memory-port-mask` | a partial write covers part of a lane |
+| `memory-port-lat` | the data of a read is used at another latency |
+
+`--set compile.memory_ports=warn` reports the last three as warnings and keeps
+the ports that the accesses need.
+
+The check looks at one cycle, with every input and every register at any value.
+Two conditions that exclude each other for another reason need an `assume`:
+
+```pyrope
+mod exclusive(rd:Bool, wr:Bool, a:U8, b:U8, d:U32) -> (q:U32@[0]) {
+  reg m:[256]U32:[ports="1rw"] = nil
+  assume(!(rd and wr))        // checked against the callers
+  q = 0
+  if rd { q = m[a] }
+  if wr { m[b] = d }
+}
+
+pub mod user(op:U2, a:U8, b:U8, d:U32) -> (q:U32@[0]) {
+  q = exclusive(rd=op==1, wr=op==2, a=a, b=b, d=d)
+}
+```
+
+When only the environment gives the guarantee, for example for the inputs of the
+top module, use [`assume_nocheck`](05-assert.md). A condition that the compiler
+cannot decide is an error too, and the message says that there is no proof.
+
+Some accesses do not fit in every spec:
+
+* A read that returns the stored entry in the cycle of a write to it needs a read
+  port next to the write port (`"1r1w"`), also at the same address.
+* A whole-array read (`x = mem`) or store (`mem = x`) uses every entry at once
+  and fits in no port. The reset to the declared initial value is not an access.
+
+### Slices, dimensions and initial contents
 
 Pyrope allows slicing of tuples and hence arrays.
 
@@ -367,6 +468,19 @@ is a typical decode stage from an in-order CPU:
     a = (data1=rf[insn#[8..=11]], data2=rf[insn#[0..=4]])
     ```
 
+A `stage[N]` is the shortest form of a flopped output. The metadata of the
+request goes in a second stage with the same count and controls, so both arrive
+in the same cycle, also when the stages are held or killed:
+
+```pyrope
+stage[L] tag:Meta:[enable=not hold, clear_pin=kill] = m   // `m` and `d` are
+stage[L] data:U16:[enable=not hold, clear_pin=kill] = d   // written under `if req`
+assert(data.[valid] == tag.[valid])
+```
+
+The complete example is in
+[Holding and killing a stage](06c-pipelining.md#holding-and-killing-a-stage).
+
 ### RTL instantiation
 
 There are several constraints and additional options to synchronous memories
@@ -385,7 +499,7 @@ mut res = __memory(
   bits      = 4,
   size      = 16,
   din       = (0, 0, din0),
-  enable    = (1, 1, we0),
+  enable    = (1, 1, we0), // with wensize=1, any set bit enables the port
   fwd       = false,
   `type`      = 1,         // 0: async, 1: sync, 2: array
   wensize   = 1,         // we bit (no write mask)
@@ -566,6 +680,25 @@ mut x4:[100..<132]U3 = nil
 cassert(x4[100] == 0)
 assert(x4[3]) // error: out of bounds index
 ```
+
+A runtime index must be inside the array for every value it may take, or it is a
+compile error. Its declared range counts, also when the maximum is not one under
+a power of 2:
+
+```pyrope
+pub mod line(clock:Clock, i:Unsigned(max=159), n:U8) -> (a:U8@[], b:U8@[]) {
+  reg buf:[160]U8 = nil
+  a = buf[i]           // the type of `i` ends at 159
+  b = buf[n%160]       // `buf[n]` is an error: `n` may be 255
+}
+```
+
+The callers of `line` are held to the type of `i`. On the top module it is a
+promise of the environment, and `lhd lec` and `lhd formal verify` range over the
+declared values only. A variable that `wrap` writes, or a register whose reset
+value has unknown bits (`0b?`), is bounded by its bits instead: `mem[h]` is an
+error there, `mem[h%160]` is not. For the index of a circular queue, use the cursors of
+the [standard library](13-stdlib.md#prpcursor).
 
 ### Reset and initialization
 

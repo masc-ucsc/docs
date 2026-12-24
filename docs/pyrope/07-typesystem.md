@@ -911,7 +911,7 @@ function that returns a randomly mutated tuple.
 
 !!! NOTE "Not implemented"
     The next example does not compile today. It uses three constructs that are
-    TBD: the standard library (`import("prp/rnd")`, see
+    TBD: a random module in the standard library (`import("prp/rnd")`, see
     [Standard Library](13-stdlib.md)); a `ref self` method used in a
     right-hand-side expression (`const y = x.randomize()` — the statement form
     and UFCS both work); and the random generation it calls. See
@@ -1079,6 +1079,10 @@ Directories named `code`, `src`, and `lib` are skipped. No need to add them in
 the path. `import` stops the search on the first hit. If no match happens, a
 compile error is generated.
 
+`import("prp/<module>")` is the [standard library](13-stdlib.md#the-prp-library),
+which is inside the compiler. The name `prp` is reserved: a `prp` directory of the
+design does not replace it, and is only reached as `import("./prp/<module>")`.
+
 
 `import` allows specialized libraries per subproject.  For example, xx/yy/zz can
 use a different library version than xx/bb/cc if the library is provided by yy,
@@ -1097,7 +1101,7 @@ that, but it is possible to use a mixin to add the imported functionality to a
 tuple.
 
 ```pyrope
-const b = import("prp/Number")
+const b = import("base/Number")
 mut a = import("fancy/Number_mixin")
 
 const Number = (...b, ...a) // patch the default Number class

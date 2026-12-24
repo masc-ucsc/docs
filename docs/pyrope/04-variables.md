@@ -1489,7 +1489,10 @@ if push { slot = d }           // a valid write fills it
   (and the source's own valid), at the cycle the value lands. After
   `if start { x = mul(a, b) }` with a 2-cycle `mul`, `x.[valid]` is `start`
   two cycles ago. A staged tuple (`stage[1] s = (x=a, y=b)`) is one token:
-  `s.[valid]` is the same token valid, shared by its fields.
+  `s.[valid]` is the same token valid, shared by its fields. A stage with
+  [controls](06c-pipelining.md#holding-and-killing-a-stage) keeps the valid
+  while it is held and loses it on a clear. The valid of such a stage is not written
+  (`valid-write-target`): the token sets it.
 * The valid crosses a call port. Inside a called `comb` or `mod` (inlined or
   an instance), `x.[valid]` of an input is the argument's valid, and each
   output (each field of a multi-output call result) carries its own valid to
@@ -1497,7 +1500,9 @@ if push { slot = d }           // a valid write fills it
   left invalid does not invalidate its siblings across the port. On an
   instance the compiler adds a hidden one-bit port `<entry>__valid` per port
   entry (`x__valid`, `t.a__valid`) only where it is needed: where some caller
-  (or the callee) uses the valid and a `nil` can reach it. Every other port
+  (or the callee) uses the valid and a `nil` can reach it. The fields of a
+  record that always have the same valid (a copy of one `= nil` register, say)
+  share the port of the first of them. Every other port
   list is the one the source declares, and a port the source names
   `<entry>__valid` is an error where the hidden one is needed
   (`valid-port-collision`). With a named top (`lhd compile --top`) only the
@@ -1512,6 +1517,9 @@ if push { slot = d }           // a valid write fills it
   an empty register nothing in its lambda reads the valid of counts as valid,
   also across a port: a callee that reads `x.[valid]` adds no valid flop to its
   caller.
+* A `stage` is a delay, not state, so its valid does cross: where a caller reads
+  the valid of an output that a `stage` drives, or a callee the one of an
+  argument, the stage carries the valid of its token to the port.
 
 The pattern replaces a payload register paired with a hand-written valid
 register (`reg data` beside `reg data_valid = false`): the compiler owns the

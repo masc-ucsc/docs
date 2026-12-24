@@ -205,7 +205,11 @@ checks on both sides of the boundary:
 * **Each output lands at its declared cycle.** The value assigned to an
   output must land at the `N` its `@[N]` declares; a mismatch is a compile
   error. A value computed combinationally from the inputs lands at cycle 0;
-  `stage[N]` and `pipe` calls move a value to a later cycle.
+  `stage[N]` and `pipe` calls move a value to a later cycle. The cycle is a
+  literal, a compile-time constant or a generic of the mod. With
+  `mod dly<L=2>(a:U8) -> (o:U8@[L])` and `stage[L] t = a` in the body, one
+  parameter sets the depth and the interface. A generic cycle is 0 or more.
+  A check in the body (`t@[L]`) follows the generic too.
 * **`reg` in the output list** (`-> (reg q:T@[N])`) declares a persistent
   register whose q is the output (no flop is appended after it). `= v` after
   the cycle (`-> (reg q:T@[N] = 0)`) is its reset value; without it the

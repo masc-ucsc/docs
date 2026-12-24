@@ -150,7 +150,10 @@ Attributes control fields like the default reset, clear, and clock signal. This 
 to change the control inside procedures. A `*_pin` attribute (`clock_pin`,
 `reset_pin`, `clear_pin`, ...) is always a connection: it connects the pin to the named
 wire, not to the wire's current value, so it takes the signal directly and is
-written without `ref` (`clock_pin=ref clk` is a compile error). A pin NAMES
+written without `ref` (`clock_pin=ref clk` is a compile error). An input or a
+`wire` is its one driver, wherever that is written. A `mut`, or a `const` of a
+loop body, is the value the variable has at the declaration: a later write, or
+the next iteration, does not reach the pin (the same holds for `enable`). A pin NAMES
 its signal: a `Clock`/`Reset`/`Clear`, a `U1`/`Bool` net (or a field of one), or a
 constant; an expression (`reset_pin=rst != 0`) is a compile error, so a
 computed reset or clear is given a name first. `Reset` and `Clear` are Bool-like, so
@@ -409,6 +412,13 @@ Registers have the following attributes:
   `enable=false` (a register that can never update). A latch may name a
   `Clock` as its explicit enable; this reads the physical clock level, with
   `enable_high=false` selecting the low phase
+* On a `stage[N]` declaration, `enable`, `clear_pin`, `reset_pin`, `clock_pin`,
+  `posclk`, `negreset` and `async` control its `N` registers
+  (`stage[2] t:T:[enable=go, clear_pin=kill] = v`, or `t::[...]` without a
+  type). A stage has no reset value and is not a latch or a memory, so
+  `initial`, `latch`, `enable_high` and the memory attributes are the error
+  `stage-attr`. See
+  [Holding and killing a stage](06c-pipelining.md#holding-and-killing-a-stage)
 * `retime`: allow to retime across the register (TBD: not yet implemented —
   the name is accepted but no pass consumes it, so a register carrying it
   warns `reg-attr-not-lowered` and is retimed no differently)
@@ -472,8 +482,8 @@ distinct types (`Clock does Bool` is false). A register without
   }
   ```
 
-  A `stage[N]` has no `clock_pin` spelling: where a module has several `Clock`
-  variables, write the delay as a `reg` that names its clock.
+  A stage names its clock like a register:
+  `stage[2] x:U8:[clock_pin=gclk] = d`.
 
   To keep a register implicit, put the gated logic in a child with a single
   `Clock` input and bind the gate at the call (`child(clk=gclk, ...)`): inside
@@ -658,7 +668,8 @@ pipeline flush, a killed request and the soft restart of one unit are clears.
   `async=true` register).
 
 A clear drops everything at once. A kill that depends on the token (a branch
-mask, a request tag) is ordinary code: read the token and do not forward it.
+mask, a request tag) is ordinary code: read the token and do not forward it (see
+[Holding and killing a stage](06c-pipelining.md#holding-and-killing-a-stage)).
 
 ```pyrope
 mod cnt(clr:Clear, en:Bool) -> (c:U8@[0], n:U8@[0]) {
@@ -685,18 +696,24 @@ mod top(en:Bool, flush:Bool) -> (c:U8@[0], n:U8@[0]) {
 ### Memories attribute list
 
 Memories are arrays with persistence like registers. As such, some of the attributes
-are similar to registers, but unlike registers they can have multiple clocks.
+are similar to registers, but a `__memory` cell can have a clock for each port.
 
-* `addr`: Tuple of address ports for the memory.
-* `bits`: The number of bits for each memory entry
-* `size`: The number of entries. Total size in bits is $size x bits$.
+A `reg` array declaration takes these attributes. Any other name is reported.
+
+* `ports`: The declared ports, `ports="<n>r<n>w<n>rw"` with `r` for read, `w` for
+  write and `rw` for read-write ports, for example `"1r1w"` or `"1rw"`. The
+  compiler checks that the accesses fit; see
+  [Port spec](08-memories.md#port-spec).
+* `wensize`: The number of write lanes of an entry. All lanes have the same size,
+  and every partial write must cover whole lanes. The compiler selects the lanes
+  when the attribute is missing.
+* `lat`: The number of clock cycles that a design promises between the address of
+  a read and the use of its data.
 * `clock_pin`: Optional clock pin (`clock_pin=clk2`), the module's
   [implicit clock](#implicit-clock-and-reset) by default. Like a register's,
   it names a `Clock` (never a `Reset` or data; a constant idles the port, with
-  a warning). A tuple is possible
-  to specify the clock for each address port.
-* `din`: Tuple for memory data in port. The read ports must be hardwired to `0`.
-* `enable`: Tuple for each memory port. Write or read enable (read ports can have enable too).
+  a warning). A `reg` array has one clock. A `__memory` cell also takes a tuple
+  with the clock of each port.
 * `ordering`: Same-cycle read/write ordering. `"program"` (default): accesses
   resolve in program order — a read before a write sees the old value, a read
   after it the new value, the last write to an address wins. `"fwd"`:
@@ -712,12 +729,6 @@ are similar to registers, but unlike registers they can have multiple clocks.
   `fwd` per-(read-port, write-port) bit matrix (bit `r*n_wr + w` forwards
   write port `w` to read port `r`), which the RTL `__memory` vocabulary still
   exposes verbatim as the low-level escape hatch.
-* `` `type` ``: Memory type: `0` async (combinational read of the current address), `1` sync (one-cycle read), `2` array (unclocked)
-* `wensize`: Write enable size allows to have a write mask. The default value
-  is 1, a wensize of 2 means that there are 2 bits in the `enable` for each
-  port. a wensize 2 with 2 ports has a total of 2+2+2 enable bits. Bit 0 of the
-  enable controls the lower bits of the memory entry selected.
-* `rdport`: Indicates which of the ports are read and which are written ports.
 * `posclk`: Positive edge clock memory for all the memory clocks. The default is `true` but it can be set to `false`.
 * `initial`: comptime initial contents (a tuple literal or a packed constant,
   entry 0 in the low `bits`). A `reg` array's initializer (`= 0`, `= (1,2,3)`)
@@ -730,6 +741,22 @@ are similar to registers, but unlike registers they can have multiple clocks.
 * `clear_pin`: as on a register — synchronous flush (`clear_pin=flush`, or
   `clear_pin=false` to keep the memory's contents across a flush; see
   [Implicit clear](#implicit-clear))
+
+The [`__memory`](08-memories.md#rtl-instantiation) cell call describes each port
+by hand, so it has more fields. These names are fields of that call and not
+attributes of a declaration (`wensize`, `clock_pin`, `posclk` and `initial` are
+both):
+
+* `addr`: Tuple of address ports for the memory.
+* `bits`: The number of bits for each memory entry
+* `size`: The number of entries. Total size in bits is $size x bits$.
+* `din`: Tuple for memory data in port. The read ports must be hardwired to `0`.
+* `enable`: Tuple for each memory port. Write or read enable (read ports can have enable too).
+  With `wensize=N` the enable of a write port has `N` bits, and bit 0 controls
+  the lower bits of the entry.
+* `rdport`: Indicates which of the ports are read and which are written ports.
+* `` `type` ``: Memory type: `0` async (combinational read of the current address), `1` sync (one-cycle read), `2` array (unclocked)
+* `fwd`, `undef`: The same-cycle ordering matrices (see `ordering` above)
 
 ### Lambda attribute list
 
@@ -1013,6 +1040,23 @@ comb add8(a:U8, b:U8) -> (s:U8) {
 comb add8w(a:U8, b:U8) -> (s:U8) { wrap s = a + b } // OK, modulo 256
 comb add9(a:U8, b:U8) -> (s:U9) { s = a + b }       // OK, 510 fits U9
 ```
+
+`wrap` keeps the low bits of the destination's type. When the maximum of the type
+is not one under a power of 2, a wrapped variable can hold a value above it, and
+from then on the type bounds none of its reads: a memory index is judged by the
+bits, and so are an output that `wrap` drives and a copy of the variable. Use a
+remainder for such a counter:
+
+```pyrope
+reg h:Unsigned(max=4) = 0   // 3 bits
+wrap h += 1                 // 4 is followed by 5, 6, 7 and 0
+h = (h + 1)%5               // 4 is followed by 0, and `h` indexes 5 entries
+```
+
+A bit write is checked by the range of the value it leaves. At a position known
+only at run time, or at the index of a loop, that is every pattern of the bits, so
+it is an error for such a type: `h#[k] = x` may leave 5. Declare the variable by
+its bits (`U3`).
 
 The prefix is part of the assignment statement; it controls the narrowing
 of the final RHS into the LHS. To narrow individual sub-expressions

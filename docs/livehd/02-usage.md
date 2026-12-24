@@ -17,7 +17,9 @@ Two invariants are properties of the binary, not flags:
   reported `run_id` is a content hash of (tool version + command + resolved
   config + input bytes), never wall-clock/random. The input bytes include
   every file a Pyrope source's `import(...)` resolves to, transitively, so
-  editing an imported file moves the `run_id`. If a timestamp must be
+  editing an imported file moves the `run_id`. A library module
+  (`import("prp/cursor")`) is part of the binary: its text moves the `run_id`
+  too, and no list of inputs or depfile names it. If a timestamp must be
   embedded it comes from the `SOURCE_DATE_EPOCH` convention.
 * **Hermetic**: a source file the frontend cannot find within its declared
   inputs is a `missing_file` error, never a silent reach into the filesystem.
@@ -49,6 +51,10 @@ is inferred from the file extension (`.prp` vs `.v`/`.sv`).
 | `lhd sim SRCS...` | compile and run the design's `test` blocks (simulation driver) |
 | `lhd pass <sub> ...` | run one pass over IR (`abc`, `color`, `partition`, `semdiff`, `formal`, ...) |
 | `lhd tool cat\|grep\|diff\|tree ...` | unified `ln:`/`lg:` inspector |
+| `lhd tool sta lg:DIR` | critical paths annotated in a mapped netlist |
+| `lhd tool memory SRCS\|lg:DIR` | [inventory of the memories](#memory-inventory) and their ports |
+| `lhd tool register SRCS\|lg:DIR` | [inventory of the registers](#register-inventory-and-state-comparison), with their clocks and resets |
+| `lhd tool diff A B --memory --register` | [compare the state](#register-inventory-and-state-comparison) of two designs |
 | `lhd scan FILES.prp...` | report each Pyrope file's `import` strings (dependency discovery) |
 | `lhd pyrope fmt\|lsp` | Pyrope formatter / language server over stdio (JSON-RPC) |
 | `lhd list steps\|emit-kinds\|error-classes\|options\|log-channels [REGEX]` | discovery (JSON when piped; `options` prints human text on a terminal) |
@@ -381,6 +387,15 @@ side can be a `verilog:`/`pyrope:` file or an `ln:`/`lg:` directory (a bare
 $ lhd lec --impl foo.gen.v --ref foo.v --top foo
 ```
 
+An input of a Pyrope design ranges over the values of its declared type: for
+`i:Unsigned(max=4)` the values 5 to 7 are not compared, also when the other side
+is Verilog. The detail of the verdict names each port (`input(s) hold their
+declared range: i in [0,4]`). This holds for the ports of the top module only: a
+submodule, a register and a memory are compared over every pattern of their bits.
+Declare the port by its bits (`i:U3`) to compare every pattern. `lgcheck`
+(`formal.solver=lgyosys`) does not know the range, so it cannot confirm two
+designs that differ for the other values.
+
 The default backend is the in-process cvc5 engine. The default LEC effort is
 `test`, which checks sampled input vectors; use `--set formal.effort=proof`
 when a proof is required. Hierarchical proof checking works leaves-first and
@@ -478,6 +493,156 @@ The dump is the post-upass form; `--dump parse` prints the LNAST right after
 the front-end parse instead (`lhd describe dump` lists the observables). The
 `ln:`/`lg:` directories themselves are the binary interchange
 forms (`hhds::Forest::save` / `hhds::GraphLibrary::save`).
+
+### Memory inventory
+
+`lhd tool memory` lists every memory instance of a design with its shape, its
+ports and the source of each access. It takes an `lg:` directory or the sources
+themselves. Two banks written by halves, with a probe that reads any row:
+
+```pyrope
+mod bank(clock:Clock, row:U8, probe:U8, half:U2, d:U88) -> (q:U88@[1], seen:U88@[0]) {
+  reg rows:[256]U88 = nil
+  reg out:U88 = nil
+  q = out
+  out = rows[row]
+  seen = rows[probe]
+  if half#[0] == 1 {
+    rows[row]#[0..=43] = d#[0..=43]
+  }
+  if half#[1] == 1 {
+    rows[row]#[44..=87] = d#[44..=87]
+  }
+}
+
+pub mod cache(clock:Clock, row:U8, probe:U8, half:U4, d:U88) -> (q:U176@[1], seen:U176@[0]) {
+  for i in 0..<2 {
+    const one = bank(clock=clock, row=row, probe=probe, half=half#[i*2..+2], d=d)
+    q#[i*88..+88] = one.q
+    seen#[i*88..+88] = one.seen
+  }
+}
+```
+
+```sh
+$ lhd tool memory cache.prp --top cache.cache
+memory                     realization   depth  width   bits  lanes  r  w  addrs  src
+cache.cache.one__li0.rows  inferred-ram    256     88  22528      2  2  1      2  cache.prp:2:7
+    2 banks of cache.cache.one.rows, clock cache.cache.clock posedge
+    w0  addr a0 cache.cache.row  lanes 0-1  src cache.prp:8:5 cache.prp:11:5
+    r0  addr a0 cache.cache.row  latency 0 + data register  ordering old  rw-capable  src cache.prp:5:3
+    r1  addr a1 cache.cache.probe  latency 0  ordering old  src cache.prp:6:3
+    a0: w0  one masked port for 2 accesses
+cache.cache.one__li1.rows  inferred-ram    256     88  22528      2  2  1      2  cache.prp:2:7
+    2 banks of cache.cache.one.rows, clock cache.cache.clock posedge
+    w0  addr a0 cache.cache.row  lanes 0-1  src cache.prp:8:5 cache.prp:11:5
+    r0  addr a0 cache.cache.row  latency 0 + data register  ordering old  rw-capable  src cache.prp:5:3
+    r1  addr a1 cache.cache.probe  latency 0  ordering old  src cache.prp:6:3
+    a0: w0  one masked port for 2 accesses
+2 memories
+```
+
+Both writes became `w0`, one port with a write enable per half of the row. The
+`rows[probe]` on line 6 is the only access that needs a second address (`a1`).
+Ports with the same `aN` read the same net, also across instances. `rw-capable`
+marks a read at the address of a write.
+
+`--diag-fmt json` prints one object per memory, with `null` for what the design
+does not establish. Some of the fields:
+
+```json
+{"t": "memory", "schema_version": 1, "path": "cache.cache.one__li0.rows", "realization": "inferred-ram", "depth": 256, "width": 88, "reads": 2, "writes": 1, "addresses": 2, "replica_group": null, "write_groups": [{"address": 0, "ports": [0], "lanes": [0, 1], "disjoint_lanes": null, "accesses": 2, "one_masked_port": true}]}
+```
+
+The filters are those of `lhd tool cat`, over the record fields:
+
+```sh
+$ lhd tool memory cache.prp --top cache.cache 'reads>1' depth=256 --max 1
+```
+
+On a mapped netlist the arrays that became flops are listed as `registers`, and
+`--set synth.liberty=cells.lib` identifies the memory macros. See the
+[field reference](https://github.com/masc-ucsc/livehd/blob/master/lhd/README.md#memory-inventory).
+
+### Register inventory and state comparison
+
+`lhd tool register` lists the flops and latches in the same way. The examples
+use this FIFO:
+
+```verilog
+module store(input clk, we, input [3:0] wa, ra, input [31:0] d, output [31:0] q);
+  reg [31:0] mem [0:15];
+  assign q = mem[ra];
+  always @(posedge clk) if (we) mem[wa] <= d;
+endmodule
+
+module fifo(input clk, rst, push, pop, input [31:0] d, output [31:0] q);
+  reg [3:0] wptr, rptr;
+  store data(clk, push, wptr, rptr, d, q);
+  always @(posedge clk)
+    if (rst) begin
+      wptr <= 0;
+      rptr <= 0;
+    end else begin
+      if (push) wptr <= wptr + 1;
+      if (pop) rptr <= rptr + 1;
+    end
+endmodule
+```
+
+```sh
+$ lhd tool register fifo.v --top fifo
+register   kind  width  cells  clock     edge     gate  reset          initial  enable  src
+fifo.rptr  flop      4      1  fifo.clk  posedge  -     sync fifo.rst  0        yes     fifo.v:8:19
+fifo.wptr  flop      4      1  fifo.clk  posedge  -     sync fifo.rst  0        yes     fifo.v:8:13
+2 registers
+```
+
+`lhd tool diff A B` with `--memory`, `--register` or both compares the state of
+two designs, for example a design and its translation, or a design and its
+netlist (add `--lib lg:models` for the cells). This translation renames two
+elements, starts one pointer at 1 and adds a read:
+
+```pyrope
+mod store(clock:Clock, we:Bool, wa:U4, ra:U4, d:U32) -> (q:U32@[0], first:U32@[0]) {
+  reg rows:[16]U32 = nil
+  q = rows[ra]
+  first = rows[0]
+  if we { rows[wa] = d }
+}
+
+pub mod fifo(clock:Clock, reset:Reset, push:Bool, pop:Bool, d:U32) -> (q:U32@[], first:U32@[]) {
+  reg head:U4 = 0
+  reg rptr:U4 = 1
+  const data = store(clock=clock, we=push, wa=head, ra=rptr, d=d)
+  q = data.q
+  first = data.first
+  if push { wrap head = head + 1 }
+  if pop { wrap rptr = rptr + 1 }
+}
+```
+
+```sh
+$ lhd tool diff fifo.v fifo.prp --memory --register --ref-top fifo --impl-top fifo.fifo
+candidate fifo.data.mem -> fifo.fifo.data.rows  (the same shape)
+    reads 1 -> 2
+    extra port in b r1 addr 0 src fifo.prp:4:3
+    reason: no counterpart
+memories: 1 in a (fifo), 1 in b (fifo.fifo): 0 paired by name, 0 by structure; 1 candidate pair(s); 0 only in a, 0 only in b; 1 with different fields
+fifo.rptr -> fifo.fifo.rptr  (paired by name)
+    initial 0 -> 1
+candidate fifo.wptr -> fifo.fifo.head  (the same shape)
+    reason: no counterpart
+registers: 2 in a (fifo), 2 in b (fifo.fifo): 1 paired by name, 0 by structure; 1 candidate pair(s); 0 only in a, 0 only in b; 1 with different fields
+```
+
+`lhd pass semdiff` decides the pairs, by name first and then by structure. A
+`candidate` is a guess for what it left unpaired, and `reason` tells why.
+State that agrees is only counted, so two equal designs print `identical`.
+
+When `lhd pass semdiff` or `lhd lec` cannot pair all the registers or memories
+of the two sides, it prints the `lhd tool diff` command that explains them. See
+the [field reference](https://github.com/masc-ucsc/livehd/blob/master/lhd/README.md#state-comparison).
 
 ## Results, exit codes, and error classes
 
