@@ -684,10 +684,11 @@ testing blocks:
     committed (the edge), and the cone is evaluated once more against the state
     just committed so every output holds a fresh value. The first settle is why
     an input driven immediately before a `step` affects *that* edge; the second
-    is why a read placed immediately after it sees post-edge values. By then
-    the writes of the cycle are stored, and a `reg` array read returns the stored
-    entry: the second settle does not forward those writes again, whatever the
-    array's `ordering`.
+    is why a read placed immediately after it sees post-edge values. Both
+    settles follow the array's `ordering`: the inputs still hold the values the
+    test drove, so a `"program"` read placed after an enabled write returns the
+    data of that write in the second settle too, and an `"old"` read returns the
+    stored entry.
 
 * `regref(x)` binds a writable reference to a register or memory word.
   `x` is a dotted path such as `regref(acc.core0.count)` or a string path

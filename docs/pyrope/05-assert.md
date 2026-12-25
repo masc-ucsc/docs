@@ -372,8 +372,18 @@ test counter.cycles {
 }
 ```
 
-During `test` simulation, all the assertions are checked but the test does not
-stop with a failure until the end.
+#### Failures in a test
+
+A failure does not stop a `test` at once: the test runs a few more cycles, so the
+report and the waveform show what follows, and then it stops and fails. This is
+the same for every failure: an `assert`, an
+[invalid read](04-variables.md#reading-an-invalid-value) and a
+[memory collision](08-memories.md#checking-orderingnone). The failures of those
+last cycles are reported too.
+
+`--set sim.stop_after_fail=N` sets the number of cycles (default 4). `0` stops at
+the next `step`, and `none` runs the test to its end. Each test of a file runs
+and stops on its own.
 
 !!! NOTE "Not implemented"
     `assert.[failed]` — reading or clearing an accumulated failure flag so a

@@ -152,10 +152,11 @@ d4 = mem[a4]     // read AFTER the writes
   of an address written this cycle returns the committed (pre-write)
   contents, whatever its textual position. This is what the Verilog reader
   emits, because a nonblocking write is invisible to a same-timestep read.
-* **`"none"`**: no ordering hardware at all — the cheapest option. Any read
-  of an address written this cycle is undefined.
-* **undefined** means: in simulation, a random value (simulation does not
-  model `?`), so latent collisions fail loudly; in formal, a `?` — either
+* **`"none"`**: no ordering hardware at all — the cheapest option. The design
+  promises that no read meets a write at one address in the same cycle, and
+  `lhd sim` [checks the promise](#checking-orderingnone).
+* **undefined** means: in simulation, a read that meets a write of a `"none"`
+  memory fails the test like an `assert`; in formal, a `?` — either
   value is acceptable, so equivalence can still be PROVEN when the collision
   value genuinely does not matter (which is precisely the situation where
   program-order bypass hardware was never needed). *The undefined window is
@@ -163,6 +164,34 @@ d4 = mem[a4]     // read AFTER the writes
   the generated wrapper), so any bit-blasting consumer (`pass.abc`,
   `cgen_sim`) may refine it to a concrete value. A memory whose reads must
   see committed state is `ordering="old"`, not `"none"`.*
+
+#### Checking `ordering="none"`
+
+`lhd sim` compares each read of a `"none"` memory with the enabled writes at the
+memory's clock edge. A match is a failure like any other
+(`lhd sim: error: memory collision (…) at file:line (cycle N)`, once per read):
+the test fails and stops
+[a few cycles later](05-assert.md#failures-in-a-test). The check is not hardware;
+synthesis does not see it.
+
+The check is on addresses. A read counts even when its value is not used, so a
+read that may meet a write goes under the condition that needs it:
+
+```pyrope
+reg mem:[16]U8:[ordering="none"] = nil
+
+if we { mem[waddr] = din }
+
+q = 0
+if re { q = mem[raddr] }  // checked only in the cycles where `re` is true
+```
+
+Not checked: two writes to one address, a read of the whole array, a memory with
+a whole-array write, an array that is a field of a tuple register, and cycles where a reset input holds the registers in reset.
+`--set sim.warn_undefined=false` turns the check off, together with the
+invalid-read check.
+
+#### Rules of every ordering
 
 `ordering` governs what a same-cycle *user* read observes (and the write-write
 column above). Two rules hold in every ordering:
@@ -609,10 +638,9 @@ The semantics follow from "an attached `regref` behaves like a local
   owner-local write guarded by a test mode, with the obligation (assert)
   that test and functional accesses are disjoint.
 * **`ordering="none"` is value-level, not timing-level.** A read of an
-  address with a write in flight returns undefined data — simulation
-  randomizes the value so latent collisions fail loudly (formal treats it as
-  `?`). Where collision freedom matters, assert it
-  (`assert(!we or raddr != waddr)`).
+  address with a write in flight breaks the promise of the declaration: a
+  simulation fails (see [Checking `ordering="none"`](#checking-orderingnone))
+  and formal treats the data as `?`.
 
 In the generated netlist, every attach lowers to punched ports threaded
 through the hierarchy: downstream tools (LEC, PD, DFT) see ordinary module

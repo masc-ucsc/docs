@@ -721,8 +721,9 @@ A `reg` array declaration takes these attributes. Any other name is reported.
   returns the new data; multi-writer collisions are undefined. `"old"`: every
   same-cycle read of an address written this cycle returns the OLD value,
   whatever the program order. `"none"`: no
-  guarantee — a same-cycle read of a written address is undefined (random in
-  simulation, `?` in formal). See
+  ordering hardware — the design promises that no read meets a write at one
+  address in the same cycle (`lhd sim` fails the test when one does, `?` in
+  formal). See
   [Same-cycle ordering](08-memories.md#same-cycle-ordering). A scalar or tuple
   register takes `"program"` (default) and `"old"`. Replaces the
   deprecated `fwd=true|false` attribute. At the cell level it lowers to the
