@@ -1276,8 +1276,8 @@ cassert
 `__fkind__assume` identifies the assumption; plain `assert` has no such
 marker here. Sharing an IR node does not give them identical semantics.
 All conditions in this input are known and disappear after verification.
-See [Assertions](05-assert.md) for formal obligations and the TBD runtime
-fallback for design-body assertions in `lhd sim`.
+See [Assertions](05-assert.md) for formal obligations and the checks of
+`lhd sim`.
 
 ## Validation scope
 

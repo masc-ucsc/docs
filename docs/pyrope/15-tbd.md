@@ -48,10 +48,10 @@ Notes:
   They parse today only to emit a "no obligation generated" warning; write an
   `assume` for a precondition and an `assert` for a postcondition. As [clauses of a
   signature](16-formal_contracts.md#contract-clauses) the two words work.
-* A design-body `assert` is checked by `pass.formal` and emitted into the
-  Verilog netlist, but is **not executed by `lhd sim`** — the simulation
-  runtime fallback is **TBD**. Only assertions written inside a `test` block
-  are checked at simulation time.
+* `lhd sim` checks the `assert`s of a `pipe` called from a `fluid` body in every
+  cycle, also in those without a token — gating them with the token is **TBD**.
+* `lhd sim` does not check the `assert`s of a recursive `comb` whose result
+  nothing reads — **TBD**.
 * A refutable `assume` over free inputs is a hard build error at the **top**
   module and a deferred runtime check in an **instantiated** one.
 * Runtime `wrap`/`sat` lowering and enum-typed register resets are

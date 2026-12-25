@@ -23,9 +23,9 @@ discharges the obligation**:
   parameters, widths, table contents).
 
 * `assert(expr [, "msg"])` — a **design** obligation. `pass.formal` tries to
-  prove it at compile time, and checks are emitted into the Verilog netlist.
-  **TBD:** the runtime fallback for design-body assertions in `lhd sim` is not
-  implemented; `lhd sim` currently checks only assertions inside `test` blocks.
+  prove it at compile time, checks are emitted into the Verilog netlist, and
+  `lhd sim` checks it in every cycle (see [Assertions in
+  simulation](#assertions-in-simulation)).
 
 * `assume(expr [, "msg"])` — a constraint the tool may rely on, and therefore
   one it must first justify. Every plain `assume` is **always checked** (an
@@ -390,13 +390,52 @@ and stops on its own.
     test can assert that an assertion *did* fail — is TBD. There is no
     `assert` object to read today.
 
-!!! WARNING
-    An `assert` written in a **design body** is not executed by `lhd sim`
-    at all: the simulation code generator skips every property node, so a
-    violated design assert reports `PASS`. Only assertions written inside the
-    `test` block itself are checked at simulation time. Design-body asserts are
-    checked by `pass.formal` at compile time and emitted into the Verilog
-    netlist, but the simulation runtime fallback is **TBD**.
+### Assertions in simulation
+
+`lhd sim` checks the `assert`, `assert_always` and `assume` statements of a
+design body as it checks those of the `test`: a false one is reported once with
+its line and cycle, and fails the test.
+
+```pyrope
+mod counter(en:Bool) -> (q:U8@[0]) {
+  reg c:U8 = 0
+  assert(c != 5, "c reached five")
+  q = c
+  if en { wrap c += 1 }
+}
+
+test counter.runs {
+  mut dut = counter
+  dut.en = true
+  tick 20 { step }     // assert failed at counter.prp:3 (cycle 5): c reached five
+}
+```
+
+* The condition is read on the settled values of the cycle, before the clock
+  edge. The conditions of the enclosing `if`, `match` and loops apply.
+* `assert` and `assume` are not checked in a cycle that asserts a reset input of
+  the tested design; `assert_always` is. A test that never leaves the reset
+  prints a warning, because it checked no `assert`. A reset input is one that
+  resets a register or a memory. When some of those inputs are named as a reset
+  (`reset`, `rst_n`, `aresetn`), only those count: a `flush` that also resets a
+  register does not turn the checks off.
+  In a Verilog `if (rst | flush) q <= 0`, `rst` counts and `flush` does not. The
+  level that resets most registers is the active one.
+* In a `fluid` body the statement holds in the cycles its stage commits, so an
+  absent or stalled token is not checked. The same is true for the assertions of
+  a `comb` that the stage calls. Those of a `pipe` are checked in every cycle
+  (**TBD**).
+* `assume_nocheck` is a constraint for the proofs. `lhd sim` ignores it.
+* An instance that nothing reads is still simulated when it, or something below
+  it, asserts. A synthesis drops it. A library that a simulation loads (`lg:`,
+  `ln:`) keeps it when it is compiled with `--set compile.keep_checks=true`. The
+  assertions of a library `comb` also need that option to follow the `if` or the
+  `fluid` stage that calls it. Without it they are checked in every cycle.
+* An assertion of a Verilog design is checked in the same way. One in a clocked
+  process is checked at the edges of its own clock.
+* A `comb` called in the right operand of `and` or `or` is evaluated in every
+  cycle, and so are its assertions. Call it inside an `if` to check them only
+  under the left operand.
 
 ## Formal blocks
 
