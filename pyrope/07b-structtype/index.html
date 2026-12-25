@@ -1,0 +1,2884 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../07-typesystem/">
+      
+      
+        <link rel="next" href="../08-memories/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.74">
+    
+    
+      
+        <title>Structural Typing - LiveHD and Pyrope</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CFira+Code:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/reference.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/pyrope-highlight.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="LiveHD and Pyrope" class="md-header__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LiveHD and Pyrope
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Structural Typing
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="LiveHD and Pyrope" class="md-nav__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    LiveHD and Pyrope
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LiveHD and Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../lhd/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lhd
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Lhd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/01-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semantic normalization before optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/02-regions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis decomposition and private preparation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/03-synthesis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Logic synthesis, technology mapping and timing context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/04-physical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The conditional physical implementation flow
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/05-incremental/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Incremental computation and reuse validity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/06-execution-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Simulation, verification and evidence boundaries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/80-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  References and algorithmic context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/90-maintenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintenance, provenance and documentation migration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Livehd
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Livehd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/00-intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/01-install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/02-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Usage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/03-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memory and concurrency
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/04-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  C++ API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/05-lgraph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LGraph
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/06-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/07-formal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/08-synth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis and timing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/10-bazel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bazel build
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/10b-3rdparty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3rd Party
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/11-pass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Pass
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/12-github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GitHub Guide
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/13-style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Coding Style
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Pyrope
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-hwdesign/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hardware Design
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01b-quick_intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Intro to Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Basic syntax
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tuples
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variables and types
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04b-attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Attributes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-assert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05b-statements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Statements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lambdas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06b-instantiation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instantiation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06c-pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06d-fluid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fluid Blocks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-typesystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Type system
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Structural Typing
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Structural Typing
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#type-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type check
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Type check">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#typed-self-in-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Typed <code>self</code> in methods
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#basic-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Basic types
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lambda" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lambda
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lambda-overloading" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lambda overloading
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lambda overloading">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#parametric-polymorphism" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parametric polymorphism
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#summary-polymorphism" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Summary polymorphism
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tuple-mixin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tuple mixin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#row-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Row type
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-memories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope std lib
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extended Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09b-simquery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Querying a simulation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Internals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10b-vslang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  vs Other Languages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope Standard Library
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-tbd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Implementation status (TBD)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-formal_contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21-deprecated/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated or Future
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../22-deprecated_pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#type-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type check
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Type check">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#typed-self-in-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Typed <code>self</code> in methods
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#basic-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Basic types
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lambda" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lambda
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lambda-overloading" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lambda overloading
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lambda overloading">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#parametric-polymorphism" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parametric polymorphism
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#summary-polymorphism" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Summary polymorphism
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tuple-mixin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tuple mixin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#row-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Row type
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="structural-typing">Structural Typing<a class="headerlink" href="#structural-typing" title="Permanent link">&para;</a></h1>
+<p>Pyrope uses structural typing somewhat simular to other languages like
+Typescript, but there are some difference simplifications like not references,
+everything is passed by value, no union types.</p>
+<h2 id="type-check">Type check<a class="headerlink" href="#type-check" title="Permanent link">&para;</a></h2>
+<p>The <code>x does y</code> checks that <code>x</code> provides all the structure required by <code>y</code>, and
+maybe more. In type system syntax, <code>x</code> is a subtype of <code>y</code>, or <code>y</code> is a
+supertype of <code>x</code>. For tuples, this means every required field in <code>y</code> must be
+available in <code>x</code>; extra fields in <code>x</code> are allowed.</p>
+<p>Using the typical <code>Animal</code>, <code>Dog</code>, <code>Greyhound</code> set of tuples, <code>Dog does Animal</code>
+and <code>Greyhound does Dog</code>, but <code>not (Animal does Dog)</code>.</p>
+<p>Dealing with tuple assignments <code>y = x</code>, a compile error is generated unless the
+type system satisfies <code>y does x</code> or an explicit type conversion is provided.
+The basic behavior of <code>does</code> is explained in <a href="../07-typesystem/#type-equivalence">Type
+equivalence</a>.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Animal = (
+  mut legs:Signed = nil,
+  mut name = &quot;unnamed&quot;,
+  comb say_name(self) -&gt; () { puts(self.name) }
+)
+
+const Dog = (...Animal,
+  comb init(ref self) { self.legs = 4 },
+  comb bark(self) -&gt; () { puts(&quot;bark bark&quot;) }
+)
+
+comb bird_init_default(ref self)           { self.legs = 2 }
+comb bird_init_animal(ref self, a:Animal)  { self.legs = 2; self.name = &quot;bird animal&quot; }
+
+const Bird = (...Animal,
+  mut seeds_eaten:Signed = nil,
+  const init = [bird_init_default, bird_init_animal],
+  comb eat_seeds(ref self, n) { self.seeds_eaten += n }
+)
+
+const Greyhound = (...Dog, // also extends Dog
+  comb race(self) -&gt; () { puts(&quot;running fast&quot;) }
+)</code></pre></div>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut a:Animal = nil
+mut b:Bird = nil
+mut d:Dog = nil
+
+d = a       // error: &#x27;a does d&#x27; is false
+b = Bird(a) // OK, explicit conversion calls the Bird init for Animal
+
+mut b2:Bird = a // OK, same conversion init at construction
+
+a = d // OK, &#x27;d does a&#x27; is true
+a = b // OK, &#x27;Bird does Animal&#x27; is true</code></pre></div>
+<p>When the <code>x</code> in <code>x = y</code> is an integer basic type, there is an additional
+check to guarantee that no precision is lost. There is a single integer type
+(<code>Signed</code>, of unlimited precision); widths such as <code>U16</code> and <code>U32</code> are just
+range constraints on that one type. The <code>does</code> operator uses
+the range-superset rule (<code>a does b</code> ⇔ <code>a.max &gt;= b.max and a.min &lt;= b.min</code>), so
+<code>U32 does U16</code> is true but <code>U16 does U32</code> is false. The <code>x = y</code> assignment is a
+separate check: it may still fail if the right-hand side can not be proven to
+fit in the left-hand side. Otherwise, an explicit <code>wrap</code> or <code>sat</code>
+statement-level prefix must be used.</p>
+<h3 id="typed-self-in-methods">Typed <code>self</code> in methods<a class="headerlink" href="#typed-self-in-methods" title="Permanent link">&para;</a></h3>
+<p>A method with a typed receiver (<code>self:T</code> / <code>ref self:T</code>) checks
+<strong><code>receiver does T</code></strong> at every call site — a structural check, never
+strict equivalence:</p>
+<ul>
+<li>every field of <code>T</code> must exist on the receiver with the same name
+  (recursively for tuple fields), and the scalar kinds
+  (integer/<code>Bool</code>/<code>String</code>/tuple) must match;</li>
+<li>an integer field's declared range on the receiver must be a SUBSET of
+  the range declared in <code>T</code> (<code>U8</code> receiver field satisfies a <code>U32</code>
+  declared field, not the other way around — no precision can be lost
+  through the method's view of the receiver);</li>
+<li>extra receiver fields are fine (a superset receiver passes).</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>type T1 = (mut a:U32=nil, mut b:String=&quot;&quot;)
+type T2 = (mut b:String=&quot;&quot;)
+type T3 = (mut a:U32=nil, mut b:String=&quot;&quot;, mut c:Bool=false)
+
+comb set(ref self:T1) { self.b = &quot;set&quot; }
+
+mut x2:T2 = nil
+mut x3:T3 = nil
+
+x3.set()  // OK:    T3 does T1 (extra field c is fine)
+x2.set()  // error: T2 lacks field `a` → `x2 does T1` is false</code></pre></div>
+<p>The error names the first failing field (e.g. <code>missing field `a`</code> or
+<code>field `a` range exceeds declared</code>). The <code>does</code>-check applies to <code>self</code>
+only; the remaining arguments follow the normal
+<a href="../06-functions/">argument rules</a>. Note that the <code>self</code> dispatch check uses the
+subset direction — receiver range ⊆ declared range (a receiver field may be
+narrower than the declared field) — which is the opposite of the <code>does</code>
+operator's superset rule (<code>a does b</code> ⇔ a's range ⊇ b's).</p>
+<p>The same rules of assignments exists for arrays. In Pyrope, arrays can be
+mutable, but they can never be passed by reference. This means that the typical
+issue of mutable containers can not exists.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut a_vec:[5]Animal = nil
+mut b_vec:[5]Bird = nil
+mut d_vec:[5]Dog = nil
+
+a_vec[0] = d    // OK, d is a Dog
+a_vec[1] = b    // OK, b is a Bird
+
+d_vec[0] = d    // OK  &#x27;d does d&#x27;
+d_vec[0] = g    // OK  &#x27;g does d&#x27; (g is a Greyhound)
+d_vec[0] = b    // error: a Bird does not &#x27;does&#x27; a Dog
+d_vec[0] = a    // error: an Animal does not &#x27;does&#x27; a Dog
+
+b_vec[0] = Bird(d)  // OK, explicit conversion at construction
+b_vec[0] = Bird(g)  // OK, explicit conversion at construction
+b_vec[0] = b        // OK, &#x27;b does b&#x27;
+b_vec[0] = Bird(a)  // OK, explicit conversion at construction
+
+comb do_animal_vec(a_vec:[]Animal) -&gt; (r:[]Animal) {
+  r = a_vec
+  r[0] = d  // OK `d does r[0]`
+}
+
+mut x = do_animal_vec(b_vec) // OK, b_vec is a :[]Bird
+// not legal cassert(x does :[]Animal) // not :[]Bird</code></pre></div>
+<h3 id="basic-types">Basic types<a class="headerlink" href="#basic-types" title="Permanent link">&para;</a></h3>
+<p>One of the complains about structural type system is that two types with
+exactly the same tuple fields have the same type. In Pyrope, the field name
+should match. Since every element is a type of one, read/writing a named tuple
+of one does not need the field, and hence it allows to create different types:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Age = (
+  mut age:Signed = nil
+)
+const Weight = (
+  mut weight:Signed = nil
+)
+
+cassert(not (Age does Weight))
+
+mut a:Age = 3
+cassert(a == a.age == 3)
+const a0 = a[0]  // error: a named tuple has no positions
+
+mut w:Weight = 100
+
+const err = a == w // error: not (a equals w)</code></pre></div>
+<h3 id="lambda">Lambda<a class="headerlink" href="#lambda" title="Permanent link">&para;</a></h3>
+<p>A way to classify a language is to look at the generics and lambda calls.
+Languages can have type constraints or type classes. Type classes (Hakell,
+Rust, Swift) specify the "consent" of argumetns or return types allowed for
+lambda or generic. Type constrains (C++, typescript, Pyrope) constraints the
+arguments or return types allowed. Pyrope follows a type constraint approach.</p>
+<p>The following <code>f</code> method has no constraints on the input arguments. It can pass
+anything, but constraints the return value to be an integer.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb f(a,b) -&gt; (r:Signed) { r = xx(a) + xx(b) }</code></pre></div>
+<p>The type can be inferred for arguments and return values. If the lambda
+definition has no type constraints. A "different" implementation lambda exist
+for each combination of inferred types. It behaves like if the the lambda were
+inlined in the caller.</p>
+<p>The constraints can be different per type, or share one generic type. There is
+no constraint clause in the generic list, so the <code>f1</code> example binds <code>a</code> and <code>b</code>
+to one generic <code>T</code> and asserts in the body that <code>T does Some_type_class</code>
+(TBD: that body check does not fold yet, see
+<a href="../15-tbd/">Implementation status</a>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb f1&lt;T&gt;(a:T,b:T) -&gt; (r:Signed) {
+  cassert(T does Some_type_class)
+  r = xx(a) + xx(b)
+}</code></pre></div>
+<p>While performing assignments checks that the left-hand-side tuple fields are
+fully populated (<code>x=y</code>) by checking that <code>y does x</code>. The same check happens for
+the lambda calls, but the check is performed when a lambda is passed as
+an argument.</p>
+<p>For each lambda call (<code>ret_val = f(ad1=a1, ad2=a2)</code>), the type system checks
+against the defined lambda (<code>f = comb(ad1:ad1_t, ad2)-&gt;(rd1:rd1_t, rd2)</code>). In
+this case, each argument must satisfy its parameter type (<code>a1 does ad1_t</code>).
+Notice that some of the inputs (<code>ad2</code>) have no defined type, so those
+unspecified arguments always satisfy the type check.</p>
+<p>The output tuple is also used in the type system (<code>ret_val.rd1 does rd1_t</code>),
+the check is the same as in an assignment (<code>lhs does rhs</code>). In
+overloading cases explained later, the return type could also be part of the
+overloading check.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb fa_t(a:Animal) -&gt; () { }
+comb fd_t(d:Dog) -&gt; () { }
+
+comb call_animal(a:Animal) -&gt; () {
+   puts(a.name) // OK
+}
+comb call_dog(d:Dog) -&gt; () {    // OK
+   d.bark()    // OK
+}
+
+comb f_a(fa:fa_t) -&gt; () {
+  mut a:Animal = nil
+  mut d:Dog = nil
+  fa(a)  // OK
+  fa(d)  // OK, `d does Animal` is true
+}
+f_a(call_animal) // OK
+f_a(call_dog)    // error: `fa_t does call_dog` is false
+
+comb f_d(fd:fd_t) -&gt; () {
+  mut a:Animal = nil
+  mut d:Dog = nil
+  fd(a)  // error: `a does Dog` is false
+  fd(d)  // OK
+}
+f_d(call_animal) // OK, `fd_t does call_animal` is true
+f_d(call_dog)    // OK</code></pre></div>
+<p>In tuple comparisons, <code>does</code> and <code>==</code>, a tuple is either all named or all
+unnamed (see <a href="../03-bundle/">Tuples</a>). Named tuples compare by name and the
+field position is not used, so <code>(const a=1, const b=2) does (const b=2, const
+a=1)</code> is true. Unnamed tuples compare by position.</p>
+<p>Lambda calls follow the same idea: the arguments form a named tuple, so they
+bind by name and their relative position does not matter. An argument may
+omit its name only under the <a href="../06-functions/#argument-naming">argument naming</a>
+exceptions.</p>
+<p>A trailing <code>...x</code> captures the arguments left over after binding the fixed
+parameters. For named calls, it holds a named tuple: access each captured
+field by its call-site name. The fixed parameters remain required and keep
+their declared type constraints.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb m(a:Signed, y:Signed, ...x) -&gt; (r) {
+  r = a + y + x.extra
+}
+
+cassert(m(a=1, y=3, extra=2) == 6)
+// m(a=1, extra=2)              // error: required y is missing
+// m(a=&quot;1&quot;, y=3, extra=2)      // error: a must be Signed</code></pre></div>
+<p>For all the checks that are not function references, the <code>x does y</code>
+check could be summarized as <code>x</code> is a superset of <code>y</code>. <code>x</code> has all the
+functionality of <code>y</code> and maybe more. In a more formal compiler nomenclature <code>x does
+y</code> applied to tuples is called a covariant relationship. It is covariant
+because adding the same extra fields to both <code>x</code> and <code>y</code> keeps the semantics
+(<code>((const foo=3,...x) does (const foo=3,...y)) == x does y</code>). This allows to extend the
+tuple semantics and the relationship is preserved.</p>
+<p>When <code>x</code> and <code>y</code> are in a lambda passed as reference to another lambda (lambda
+reference), the relationship is not covariant but contravariant. <code>Dog does
+Animal</code> is true, but <code>comb(x:Dog)-&gt;()</code> type <code>does</code> type <code>:comb(x:Animal)-&gt;()</code> is false. The
+reason is shown in the previous example. The <code>comb(fd:fd_t)</code> can be called
+with <code>call_animal</code> because the fields accessed by <code>call_animal</code> are only a
+subset of <code>Dog</code> and hence if called inside <code>f_d</code> it can handle the <code>Dog</code> type.
+The opposite is not the case.</p>
+<p>Given a lambda passed as argument (<code>comb(x:comb(c:c_t)-&gt;(d:d_t))-&gt;(y)</code>), the
+check when passing the lambda as argument to <code>x</code> a function like
+<code>comb(w:w_t)-&gt;(z:z_t)</code>. In this case, the <code>comb(w:w_t)-&gt;(z:z_t) does
+comb(w:c_t)-&gt;(d:d_t)</code> is a contravariant test for inputs and covariant for
+outputs. This makes it equivalent to <code>(c_t does w_t) and (z_t does d_t)</code>.</p>
+<p>If the same type is used as input and output is an equivalence check (<code>((a does
+b) and (b does a)) == (a equals b)</code>). In programming languages this is called
+an invariance or bivariance.</p>
+<p>Pyrope uses the typical check in modern languages where the function arguments
+are contravariant and the return type is covariant. In Pyrope, the return type
+is checked in the covariant and contravariant checks.</p>
+<p>The contravariant rule is about LAMBDA REFERENCES passed as arguments; it
+does NOT apply to <code>self</code>. A typed <code>self:T</code> is checked directly at each
+call site as <code>receiver does T</code> (covariant, like any other <code>does</code> check —
+see "Typed <code>self</code> in methods" above): a superset receiver passes, a
+receiver missing a field of <code>T</code> fails.</p>
+<h2 id="lambda-overloading">Lambda overloading<a class="headerlink" href="#lambda-overloading" title="Permanent link">&para;</a></h2>
+<p>Pyrope does not have global scope for defined lambdas. Instead, all the lambda
+must reside in a local variable or must be "imported". Nevertheless, a local
+variable can have multiple lambdas. It is similar to Odin's "explicit lambda
+overloading". This section explains how the overloading selection works.</p>
+<p>By overloading, this section refers to typical ad-hoc polymorphism where the same
+lambda name can have different functionality for different types.</p>
+<p>For Pyrope overloading, lambdas are typically spliced at the end (<code>(...set, new_fun)</code>) of the tuple.
+This means that it is NOT overwriting an existing functionality, but providing
+a new call capability.</p>
+<p>There is a priority of overloading in the tuple order. If the intention is to
+intercept, the lambda must be added at the head of the tuple entry.</p>
+<p>A named splice never redefines a field: <code>(...base, const fun1 = f)</code> is an
+overlap error when <code>base</code> already has <code>fun1</code> (see
+<a href="../03-bundle/#tuple-mutability">splice</a>). An extension therefore lists each field it
+changes and builds that field's lambda set from the base entry.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb base_fun1() -&gt; (r) { r = 1 }             // catch all
+comb base_fun2() -&gt; (r) { r = 2 }             // catch all
+comb base_fun3() -&gt; (r) { r = 3 }             // catch all
+const base = (
+  const fun1 = base_fun1,
+  const fun2 = base_fun2,
+  const fun3 = base_fun3
+)
+
+comb ext_fun1(a, b)    -&gt; (r) { r = 4 }
+comb ext_fun2_ab(a, b) -&gt; (r) { r = 5 }
+comb ext_fun2_noarg()  -&gt; (r) { r = 6 }
+comb ext_fun3_ab(a, b) -&gt; (r) { r = 7 }
+comb ext_fun3_noarg()  -&gt; (r) { r = 8 }
+
+const Ext = (
+  const fun1 = ext_fun1,                                        // replace
+  const fun2 = [base.fun2, ext_fun2_ab, ext_fun2_noarg],        // append
+  const fun3 = [ext_fun3_ab, ext_fun3_noarg, base.fun3]         // prepend
+)
+const Bad = (...base, const fun1 = ext_fun1)  // error: &#x27;fun1&#x27; already exists
+
+mut t:Ext = nil
+
+// t.fun1 only has Ext.fun1
+assert(t.fun1(a=1,b=2) == 4)
+t.fun1()                 // error: no option without arguments
+
+// t.fun2 has base.fun2 and then Ext.fun2
+assert(t.fun2(a=1,b=2) == 5) // EXACT match of arguments has higher priority
+assert(t.fun2() == 2)    // base.fun2 catches all ahead of Ext.fun2
+
+// t.fun3 has Ext.fun3 and then base.fun3
+assert(t.fun3(a=1,b=2) == 7) // EXACT match of arguments has higher priority
+assert(t.fun3() == 8)    // Ext.fun3 catches all ahead of base.fun3</code></pre></div>
+<p>A more traditional "overload" calling the is possible by calling the lambda directly:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb x_fun1() -&gt; (r) { r = base.fun1() + 100 }
+const x = (
+  const fun1 = x_fun1,     // replaces base.fun1
+  const fun2 = base.fun2,
+  const fun3 = base.fun3
+)</code></pre></div>
+<p>To allow overloading the base <code>lambda</code> as <code>mut</code>. By concatenating lambdas to a
+variable, we effectively create an unnamed tuple with multiple entries. Since
+all the variables are tuples of size one too, the following rules apply to any
+lambda call:</p>
+<ul>
+<li>
+<p>Given a lambda call <code>f(a:a_t)-&gt;(r:r_t)</code> with defined call and return types.
+  Iterate and pick all the lambda definitions <code>f(x)-&gt;(y)</code> that satisfy <code>x does
+  a_t and y does r_t</code> using the previously explained lambda checks.</p>
+</li>
+<li>
+<p>If the <code>r_t</code> is unknown at call time, use only the call arguments <code>x does
+  a_t</code>. Check that all the matching lambdas have the same defined return type.
+  Otherwise a compile error is generated indicating that the type can not be
+  infered.</p>
+</li>
+<li>
+<p>If the list is empty, generate a compile error (no possible lambda to call).</p>
+</li>
+<li>
+<p>If the list has more than one entry, and any of them is a <code>pipe</code>/<code>mod</code>/<code>fluid</code>,
+  generate a compile error. Static dispatch resolves to exactly one
+  <code>comb</code>/<code>pipe</code>/<code>mod</code>/<code>fluid</code> based on arg and return types.</p>
+</li>
+</ul>
+<p>Pyrope does not have a <code>where</code> clause on lambda declarations — dispatch is
+purely static (by argument and return types). Any runtime dispatch is
+expressed explicitly with an <code>if</code>/<code>elif</code> chain at the call site, picking
+which named lambda to invoke. This keeps control flow visible locally; the
+compiler does not hide the branch behind a declaration-time predicate.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb fun_list_ab(a, b)         -&gt; (r) { r = a + b }
+comb fun_list_abc(a, b, c)     -&gt; (r) { r = a + b + c }
+comb fun_list_abcd(a, b, c, d) -&gt; (r) { r = a + b + c + d }
+
+const fun_list = [fun_list_ab, fun_list_abc, fun_list_abcd]
+
+assert(fun_list.[size] == 3) // 3 lambda entries in fun_list
+
+assert(fun_list(a=1,b=2) == 3)
+assert(fun_list(a=1,b=2,c=4) == 7)
+assert(fun_list(a=1,b=2,c=4,d=5) == 12)
+assert(fun_list(a=1,b=2,c=4,d=5,e=6) == 18) // error: no function with 5 args
+
+
+comb fun_list_ab100(a, b) -&gt; (r) { r = 100 }
+const fun_list2 = [fun_list_ab, fun_list_abc, fun_list_abcd, fun_list_ab100]
+assert(fun_list2(a=1, b=2) == 3) // first match wins
+
+comb fun_list_ab200(a, b) -&gt; (r) { r = 200 }
+const fun_list3 = [fun_list_ab200, fun_list_ab, fun_list_abc, fun_list_abcd]
+cassert(fun_list3(a=1, b=2) == 200)</code></pre></div>
+<p>For untyped named argument calls:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb f1_ab(a, b) -&gt; (r) { r = a + b + 100 }
+comb f1_xy(x, y) -&gt; (r) { r = x + y + 200 }
+const f1 = [f1_ab, f1_xy]
+
+cassert(f1(a=1, b=2) == 103)
+cassert(f1(x=1, y=2) == 203)
+const bad = f1(1, 2) // error: untyped positional arguments are ambiguous</code></pre></div>
+<p>For typed calls:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb fo_is(a:Signed, b:String) -&gt; (result:Bool)   { result = true }
+comb fo_ii_b(a:Signed, b:Signed)  -&gt; (result:Bool)   { result = false }
+comb fo_ii_s(a:Signed, b:Signed)  -&gt; (result:String) { result = &quot;hello&quot; }
+const fo = [fo_is, fo_ii_b, fo_ii_s]
+
+const a = fo(3, &quot;hello&quot;)        // type of each argument is unambiguous
+cassert(a == true)
+
+const b:Bool = fo(a=3, b=300) // return context selects the `Bool` overload
+cassert(b == false)
+
+const c:Signed = fo(a=3, b=300) // error: no lambda fulfills constrains
+const c:String = fo(a=3, b=300)
+cassert(c == &quot;hello&quot;)</code></pre></div>
+<p>For runtime-conditional dispatch, write the condition chain directly at the
+call site:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb f1_a40(a, b)     -&gt; (r) { r = b + 100 }
+comb f1_x300(a, b)    -&gt; (x) { x = b + 200 } // output x
+comb f1_a20(a, b)     -&gt; (a) { a = b + 300 } // input a
+comb f1_x10(a, b)     -&gt; (x) { x = b + 400 } // output x
+comb f1_default(a, b) -&gt; (r) { r = a + b + 1000 } // default
+
+comb f1(a, b) -&gt; (r) {
+  if a &gt; 40 {
+    r = f1_a40(a, b)
+  } elif (b + 200) &gt; 300 {
+    r = f1_x300(a, b)
+  } elif a &gt; 20 {
+    r = f1_a20(a, b)
+  } elif (b + 400) &gt; 10 {
+    r = f1_x10(a, b)
+  } else {
+    r = f1_default(a, b)
+  }
+}
+
+test f1.check {
+  for a in -100..=100 {
+    for b in -100..=100 {
+      assert(f1(a, b) != nil)
+    }
+  }
+}</code></pre></div>
+<h3 id="parametric-polymorphism">Parametric polymorphism<a class="headerlink" href="#parametric-polymorphism" title="Permanent link">&para;</a></h3>
+<p>Ad-hoc polymorphism overloads a function. Parametric polymorphism uses
+explicit generic parameters to bind types at compile time.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb make&lt;T&gt;(value:T) -&gt; (r) { r = (mut xx:T = value) }
+
+const text = make&lt;String&gt;(value=&quot;hello&quot;)
+const number = make&lt;Signed&gt;(value=130)
+cassert(text.xx == &quot;hello&quot;)
+cassert(number.xx == 130)</code></pre></div>
+<h3 id="summary-polymorphism">Summary polymorphism<a class="headerlink" href="#summary-polymorphism" title="Permanent link">&para;</a></h3>
+<p>Subtype polymorphism: A subtype provides functionality/api for another super type.
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Animal = (
+  comb speak(self) { }
+)
+const Cat = (...Animal,
+  comb speak(self) { puts(&quot;meaow&quot;) }
+)
+const Bird = (...Animal,
+  comb speak(self) { puts(&quot;pio pio&quot;) }
+)</code></pre></div></p>
+<p>Parametric polymorphism: Same function works for many types
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb smallest(...a) -&gt; (r) {
+  r = a[0]
+  for i in a[1..] {
+    if i &lt; r {
+      r = i
+    }
+  }
+}</code></pre></div></p>
+<p>Ad-hoc polymorphism: capacity to overload the same lambda name with different types.
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb speak_bird(a:Bird) -&gt; () { puts(&quot;pio pio&quot;) }
+comb speak_cat(a:Cat)   -&gt; () { puts(&quot;meaow&quot;) }
+const speak = [speak_bird, speak_cat]</code></pre></div></p>
+<p>Coercion polymorphism: Capacity to cast a type to another
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Type1 = (
+  comb init(ref self, a:Signed) { }
+)
+const a:Type1 = 33</code></pre></div></p>
+<h2 id="tuple-mixin">Tuple mixin<a class="headerlink" href="#tuple-mixin" title="Permanent link">&para;</a></h2>
+<p>There is no object inheritance in Pyrope, but tuples allow to build mixin and
+composition.</p>
+<p>A mixin is when an object or class can add methods and the parent object can
+access them. In several languages, there are different constructs to build them
+(E.g: an include inside a class in Ruby). Since Pyrope tuples are not
+immutable, new methods can be added like in mixin.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Say_mixin = (
+  comb say(self, txt:String) -&gt; () { puts(txt) }
+)
+
+const Say_hi_mixin = (
+  comb say_hi(self) -&gt; () { self.say(&quot;hi {self.name}&quot;) },
+  comb say_bye(self) -&gt; () { self.say(&quot;bye {self.name}&quot;) }
+)
+
+const User = (
+  mut name:String = &quot;&quot;,
+  comb init(ref self, n:String) { self.name = n }
+)
+
+const Mixing_all = (...Say_mixin, ...Say_hi_mixin, ...User)
+
+mut a:Mixing_all = &quot;Julius Caesar&quot;
+a.say_hi()</code></pre></div>
+<p>Mixin is very expressive by allowing related method sets to be composed. If two
+tuples have the same field and both values are tuples, the splice operator
+(<code>...</code>) recursively merges their subfields. If the same final field is defined
+on both sides, the merge is allowed only when one side is <code>nil</code> or constant
+propagation proves both sides have the same value; otherwise it is a compile
+error.</p>
+<p>In a way, the splice just adds methods from two tuples to create a new
+tuple. In programming languages with object-oriented programming (OOP), there
+are many keywords (<code>virtual</code>, <code>final</code>, <code>override</code>, <code>static</code>...) to constrain
+how methods can be updated/changed. In Pyrope, the <code>const</code> and <code>mut</code> keywords can
+be added to any tuple field. The <code>const</code> makes the entry immutable when applied
+to a method, it behaves like a <code>final</code> keyword in most languages.</p>
+<p>Tuples are concatenated with the <code>...</code> splice, <code>(...t1, ...t2)</code>: it inserts
+each tuple's fields into the new literal. Matching tuple-valued fields are
+merged recursively, and a compile error is generated when both sides define the
+same final field with different non-<code>nil</code> values. Private fields (leading
+underscore) are privatized and hence do not trigger an overload failure.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Int1 = (
+  mut _counter:Signed = 0,
+  comb add(ref self, v) { self._counter += v },
+  comb get(self) -&gt; (result:Signed) { result = self._counter },
+  comb api_pending(ref self, x:Signed) -&gt; (o:String) { }
+)
+
+const Int2 = (
+  mut _counter:Signed = 0,
+  comb accumulate(ref self, v) { self._counter += v; self._counter },
+  comb api_pending(ref self, x:String) -&gt; (o:String) { }
+)
+
+const Combined = (...Int1, ...Int2,
+  comb api_pending(ref self, x:Signed) -&gt; (o:String) {
+    self.add(x)
+    o = String(self.accumulate(self.get()))
+  }
+)</code></pre></div>
+<p>It is also important to notice that when one of the tuples has an entry, it can
+have an undefined value (<code>nil</code> or <code>0sb?</code>). Undefined entries are useful for
+declaring interfaces because the default value for a function is <code>nil</code>.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Interface = (
+  comb add(ref self, x),          // undefined method
+  comb sub(ref self, x) { self.add(-x) }
+)
+
+Interface.add(3)                // error: undefined method
+
+const My_obj = (
+  mut val1:U8 = 0,
+  comb add(ref self, x) { self.val1 += x },
+  ...Interface                  // splice can come last
+)
+
+const My_obj2 = (
+  ...Interface,                 // ... or first
+  mut val1:U8 = 0,
+  comb add(ref self, x) { self.val1 += x }
+)
+cassert(My_obj equals My_obj2)  // same behavior, no defined overlap fields
+
+mut xx:My_obj = nil             // default initialization
+
+cassert(xx.val1 == 0)
+xx.add(3)
+cassert(xx.val1 == 3)
+xx.sub(2)
+cassert(xx.val1 == 1)</code></pre></div>
+<p>Pyrope does not directly check that all the undefined methods are implemented,
+but this will trigger a compile error whenever the undefined method is used.
+This is different from most static type languages, but a bit closer to
+dynamically typed languages. The difference is that the check is at compile
+time, but an error happens ONLY if the method is used anywhere in the
+instantiated project.</p>
+<p>To build tuples that implement the functionality of other tuples, use the <code>...</code>
+splice operator. It checks that there is no defined overlap between both tuples.</p>
+<p>An issue with the splice operator is when more than one tuple has the <code>init</code>
+method. Concatenating those tuples with <code>...</code> triggers an overlap error, which
+is not the expected solution for a mixin.</p>
+<p>The solution is to remove fields from the splice and to explicitly create the
+new methods with some support method.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb exclude(o, ...names) -&gt; (new_tup) {
+  new_tup = ()
+  for (idx, e, key) in o {  // (index, value, key) — key is the field name
+    // single-field tuple, merged by name into new_tup
+    mut sing_tup = ()
+    sing_tup[key] = e
+    if not (key in names) {
+      new_tup = (...new_tup, ...sing_tup)
+    }
+  }
+}
+
+const Shape = (
+  mut name:String = &quot;&quot;,
+  comb area(self) -&gt; (result:S32) { },           // undefined
+  comb increase_size(ref self, x:S12) { },       // undefined
+
+  comb init(ref self, name) { self.name = name }, // implemented
+  comb say_name(self) { puts(&quot;name:{self.name}&quot;) }
+)
+
+const Circle = (
+  ...exclude(o=Shape, names=&#x27;init&#x27;),
+
+  comb init(ref self) { Shape.init(ref self, &quot;circle&quot;) },
+  comb increase_size(ref self, x:S12) { wrap self.rad *= x },
+  mut rad:S32 = 0,
+  comb area(self) -&gt; (result:S32) {
+     const pi = import(&quot;math&quot;).pi
+     wrap result = pi * self.rad * self.rad
+  }
+)
+cassert(Circle does Shape) // extra check that the exclude did not remove too many fields</code></pre></div>
+<h2 id="row-type">Row type<a class="headerlink" href="#row-type" title="Permanent link">&para;</a></h2>
+<p>Pyrope has structural typing and allows inferring types. Preconditions that
+used to be carried on a <code>where</code> clause are now plain <code>cassert</code> / <code>assert</code>
+statements at the top of the body (compile-time where possible, runtime
+otherwise). The caller is responsible for meeting them. The
+<a href="../16-formal_contracts/">formal contracts chapter</a> lets a runtime
+precondition be written as a <code>requires</code> clause on the signature, which
+<code>lhd formal verify</code> proves at each caller.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb rotate(a) -&gt; (r) {
+  cassert(a has &#x27;x&#x27; and a has &#x27;y&#x27;)
+  assert(a.y != 30)
+  r = a
+  r.x = a.y
+  r.y = a.x
+}</code></pre></div>
+<p>Callers decide which <code>rotate</code>-like lambda to call based on the tuple shape
+using an <code>if</code>/<code>elif</code> chain or a match on tuple fields.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["search.suggest","navigation.sections","navigation.instant","navigation.indexes","navigation.top","toc.follow","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+  
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.min.js"></script>
+  
+      <script src="../../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      
+        <script src="../../javascripts/config.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js"></script>
+      
+    
+
+  </body>
+</html>

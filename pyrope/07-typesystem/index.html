@@ -1,0 +1,4037 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../06d-fluid/">
+      
+      
+        <link rel="next" href="../07b-structtype/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.74">
+    
+    
+      
+        <title>Type system - LiveHD and Pyrope</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CFira+Code:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/reference.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/pyrope-highlight.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="LiveHD and Pyrope" class="md-header__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LiveHD and Pyrope
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Type system
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="LiveHD and Pyrope" class="md-nav__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    LiveHD and Pyrope
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LiveHD and Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../lhd/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lhd
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Lhd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/01-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semantic normalization before optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/02-regions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis decomposition and private preparation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/03-synthesis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Logic synthesis, technology mapping and timing context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/04-physical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The conditional physical implementation flow
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/05-incremental/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Incremental computation and reuse validity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/06-execution-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Simulation, verification and evidence boundaries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/80-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  References and algorithmic context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/90-maintenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintenance, provenance and documentation migration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Livehd
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Livehd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/00-intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/01-install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/02-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Usage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/03-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memory and concurrency
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/04-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  C++ API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/05-lgraph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LGraph
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/06-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/07-formal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/08-synth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis and timing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/10-bazel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bazel build
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/10b-3rdparty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3rd Party
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/11-pass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Pass
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/12-github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GitHub Guide
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/13-style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Coding Style
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Pyrope
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-hwdesign/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hardware Design
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01b-quick_intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Intro to Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Basic syntax
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tuples
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variables and types
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04b-attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Attributes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-assert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05b-statements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Statements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lambdas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06b-instantiation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instantiation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06c-pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06d-fluid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fluid Blocks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Type system
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Type system
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#built-in-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Built-in types
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Built-in types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#clock-and-reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clock and Reset
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clear" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clear
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#types-vs-cassert" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Types vs <code>cassert</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Building types
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Building types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#type-aliases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type aliases
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Type aliases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#parameterized-type-aliases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parameterized type aliases
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#type-equivalence" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type equivalence
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#type-check-with-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type check with values
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enums-with-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Enums with types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bitwidth" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bitwidth
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tagged-unions-enum-enum" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tagged unions (enum <code>enum</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#typecasting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Typecasting
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#introspection" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Introspection
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#global-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Global scope
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Global scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#import" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        import
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#register-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Register reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mocking-library" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mocking library
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#operator-overloading" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Operator overloading
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#init-method-constructor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Init method (constructor)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Init method (constructor)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#attribute-access-in-init" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Attribute access in init
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#default-init-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Default init value
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#arraytuple-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Array/Tuple access
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comparisons" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Comparisons
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#external-c-calls-via-cpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        External (C++) calls via <code>cpp</code>
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="External (C++) calls via cpp">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-typed-interface-is-the-source-of-truth" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The typed interface is the source of truth
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#generated-c-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Generated C++ contract
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simulation-only-debug" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Simulation only (debug)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07b-structtype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Structural Typing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-memories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope std lib
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extended Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09b-simquery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Querying a simulation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Internals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10b-vslang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  vs Other Languages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope Standard Library
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-tbd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Implementation status (TBD)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-formal_contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21-deprecated/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated or Future
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../22-deprecated_pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#built-in-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Built-in types
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Built-in types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#clock-and-reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clock and Reset
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clear" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clear
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#types-vs-cassert" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Types vs <code>cassert</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Building types
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Building types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#type-aliases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type aliases
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Type aliases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#parameterized-type-aliases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parameterized type aliases
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#type-equivalence" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type equivalence
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#type-check-with-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type check with values
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enums-with-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Enums with types
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bitwidth" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bitwidth
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tagged-unions-enum-enum" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tagged unions (enum <code>enum</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#typecasting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Typecasting
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#introspection" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Introspection
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#global-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Global scope
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Global scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#import" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        import
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#register-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Register reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mocking-library" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mocking library
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#operator-overloading" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Operator overloading
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#init-method-constructor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Init method (constructor)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Init method (constructor)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#attribute-access-in-init" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Attribute access in init
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#default-init-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Default init value
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#arraytuple-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Array/Tuple access
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comparisons" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Comparisons
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#external-c-calls-via-cpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        External (C++) calls via <code>cpp</code>
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="External (C++) calls via cpp">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-typed-interface-is-the-source-of-truth" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The typed interface is the source of truth
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#generated-c-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Generated C++ contract
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simulation-only-debug" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Simulation only (debug)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="type-system">Type system<a class="headerlink" href="#type-system" title="Permanent link">&para;</a></h1>
+<p>Type system assign types for each variable (type synthesis) and check that each
+variable use/expression respects the allowed types (type check). Additionally, a
+language can also use the type synthesis results to implement polymorphism.</p>
+<p>Most HDLs do not have modern type systems, but they could benefit like in other
+software domains. Unlike software, in the hardware, we do not need to have many integer
+sizes because hardware can implement any size. This simplifies the type system
+allowing unlimited precision integers but it needs a bitwidth inference mechanism.</p>
+<p>Additionally, in hardware, it makes sense to have different implementations that
+adjust for performance/constraints like size, area, FPGA/ASIC. Type systems
+could help in these areas.</p>
+<h2 id="built-in-types">Built-in types<a class="headerlink" href="#built-in-types" title="Permanent link">&para;</a></h2>
+<p>The built-in type names are capitalized:</p>
+<ul>
+<li><code>U&lt;N&gt;</code>: unsigned integer of <code>N</code> bits, for any literal width (<code>U1</code>, <code>U8</code>, <code>U32</code>, <code>U1333</code>)</li>
+<li><code>S&lt;N&gt;</code>: signed integer of <code>N</code> bits (<code>S4</code>, <code>S20</code>)</li>
+<li><code>Unsigned</code> / <code>Signed</code>: unsigned/signed integer, optionally constrained
+  (<code>Unsigned(bits=N)</code>, <code>Unsigned(max=.., min=..)</code>, <code>Signed(bits=N)</code>), see
+  <a href="#bitwidth">Bitwidth</a></li>
+<li><code>Bool</code>: <code>true</code> or <code>false</code>, or an unknown comparison result (<code>0sb?</code>); see
+  <a href="../04-variables/#boolean">Boolean</a></li>
+<li><code>String</code>: text (see <a href="../02-basics/#strings">Strings</a>)</li>
+<li><code>Clock</code> / <code>Reset</code>: the clock and reset wires of registers, see
+  <a href="#clock-and-reset">Clock and Reset</a></li>
+<li><code>Clear</code>: the flush wire of registers and memories, see <a href="#clear">Clear</a></li>
+</ul>
+<p>The type name is also the cast: <code>U1(flag)</code>, <code>U8(x)</code>, <code>S8(x)</code>, <code>Unsigned(x)</code>,
+<code>Signed(x)</code>, <code>Bool(x)</code>, <code>String(x)</code> (see <a href="#bitwidth">Bitwidth</a> for the
+reinterpretation rules).</p>
+<p>There are no aliases. The lowercase spellings and the <code>I&lt;N&gt;</code> integers (use
+<code>S&lt;N&gt;</code>) are gone as types. The old spellings (<code>u</code>, <code>s</code>, or <code>i</code> followed by
+digits such as <code>u8</code>, <code>s20</code>, <code>i32</code>, plus <code>bool</code>, <code>boolean</code>, <code>unsigned</code>,
+<code>signed</code>, and <code>string</code>) are ordinary identifiers again: they may name a
+variable, lambda, parameter, or field with no backticks, so <code>s1</code>, <code>i0</code>, and
+<code>u4</code> are legal names. Using one as a type or a cast (<code>x:u8</code>, <code>u8(x)</code>) when it
+is not a name you declared is a compile error whose diagnostic names the new
+spelling (<code>`u8` was renamed `U8`</code>). A backticked <code>`u4`</code> is the same
+name as <code>u4</code>.</p>
+<p><code>U&lt;N&gt;</code>, <code>S&lt;N&gt;</code>, <code>Unsigned</code>, <code>Signed</code>, <code>Bool</code>, <code>String</code>, <code>Clock</code>, <code>Reset</code>, and
+<code>Clear</code> are reserved type words, where <code>U&lt;N&gt;</code>/<code>S&lt;N&gt;</code> is <code>U</code> or <code>S</code> followed by any
+digit string (<code>U0</code>, <code>U1333</code>, <code>S99999999</code>). They can not be declared or used
+as a variable, port, parameter, lambda, or field name, not even after a <code>.</code>
+(<code>foo.U33</code> is an error). A name with that spelling must be backticked
+(<code>`U4`</code>, <code>foo.`U33`</code>), and a backticked reserved word is an ordinary
+name, never the type, in every position (see
+<a href="../02-basics/#identifiers">Identifiers</a>).</p>
+<p>A type word may head a suffix chain: <code>U8.[max]</code> reads an attribute of the type,
+and <code>U8(x)#[0]</code> bit-selects the cast result. A type has no fields, so <code>U8.x</code> is
+a compile error.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>cassert(U8.[max] == 255 and S4.[min] == -8)
+
+mut x:U8 = 0x0F
+cassert(U8(x)#[0] == 1)
+
+mut cnt4 = 3
+const `U4` = cnt4 + 1       // backticked: a name, not the type
+mut y:U4 = `U4`
+const `u4` = 2              // an ordinary name (backticks not needed)
+mut u5 = 3                  // OK: lowercase old spellings are ordinary names
+
+mut z:u8 = 0                // error: `u8` was renamed `U8` (u8 not declared)
+const U4 = 3                // error: &#x27;U4&#x27; is a reserved type word
+const f = U8.x              // error: a type has no fields</code></pre></div>
+<h3 id="clock-and-reset">Clock and Reset<a class="headerlink" href="#clock-and-reset" title="Permanent link">&para;</a></h3>
+<p><code>Clock</code> and <code>Reset</code> bind by type, not by name. A <code>mod</code>/<code>pipe</code> input typed
+<code>Clock</code> (<code>c:Clock</code>) is a clock and an input typed <code>Reset</code> (<code>r:Reset</code>) is a
+reset, whatever the port is called. The name carries no meaning: an input
+called <code>clk</code> or <code>rst</code> that is not typed <code>Clock</code>/<code>Reset</code> is plain data, and a
+<code>_n</code> suffix does not make a reset active-low (only <code>negreset=true</code> does).
+Registers bind to the module's single <code>Clock</code> variable and single <code>Reset</code>
+input, a module with registers and none gets <code>clock:Clock</code>/<code>reset:Reset</code>
+minted, two or more <code>Clock</code> variables (or <code>Reset</code> inputs) need
+<code>clock_pin=x</code>/<code>reset_pin=x</code> (no <code>ref</code>), instances auto-wire their unbound
+<code>Clock</code>/<code>Reset</code> inputs, and a <code>comb</code> has no <code>Clock</code>/<code>Reset</code> inputs: the
+binding rules are in
+<a href="../04b-attributes/#implicit-clock-and-reset">Implicit clock and reset</a>.</p>
+<p><code>Clock</code> and <code>Reset</code> are distinct basic types (<code>Clock does Bool</code> is false).</p>
+<p>A <code>Clock</code> is not data. In synthesis and LEC it is a 1-bit signal; in
+simulation it counts cycles (its rising edges, one counter per <code>Clock</code>
+input). That numeric view is legal only in debug contexts (<code>test</code> blocks,
+<code>puts</code>, <code>assert</code>/<code>cassert</code>). In synthesizable logic a <code>Clock</code> may only drive
+a clock pin, a <code>Clock_cell</code> (clock gating with an <code>en</code> enable), another
+<code>Clock</code> port, or the explicit <code>enable</code> attribute of a <code>latch=true</code> register.
+A latch enable reads the physical level, with <code>enable_high=false</code> selecting
+the low phase. Other uses as data remain illegal: arithmetic on it or a conversion such as <code>U1(clk)</code> is a compile
+error. A <code>Clock</code> is never modified except through a <code>Clock_cell</code>; there are
+no derived clocks or clock muxes (use enables). A <code>Clock</code> bound to a constant
+never ticks, which disables the block it clocks: LiveHD warns and simplifies
+away the registers on it (see
+<a href="../04b-attributes/#implicit-clock-and-reset">Implicit clock and reset</a>). A <code>Clock_cell</code> is written as a <code>Clock</code> construction with named
+arguments, <code>Clock(clock_pin=clk, enable=en)</code>: an ICG whose result is a gated
+<code>Clock</code> (the one-argument <code>Clock(x)</code> is not a cast). <code>invert=true</code> (a literal)
+makes it an active-low gate: it idles high, samples <code>en</code> while <code>clk</code> is high and
+gates the falling edge (clock the register with <code>posclk=false</code>). A test passes a real
+<code>Clock</code> to its design (a constant such as <code>clk=1</code> warns and holds the clock still, so the instance never ticks): each <code>tick</code> block has a
+minted <code>clock:Clock</code> that counts the tick's cycles from 0 (see
+<a href="../05b-statements/#running-cycles-tick">Running cycles</a>). A test may also drive a
+DUT's <code>Clock</code> input with a Bool waveform (<code>acc.clk = (clock &amp; 1) == 0</code>), one
+clock event per <code>step</code>, to change inputs between a rising and a falling edge (an
+integer such as <code>clock &amp; 1</code> is not a Bool and is an error).</p>
+<p>A <code>Reset</code> is Bool-like: it can be computed (<code>rst or soft_rst</code>, a
+synchronizer), the constant <code>false</code> means no reset, and a <code>Bool</code> expression
+is assigned or bound to a <code>Reset</code> without a cast (<code>acc.reset = clock &lt; 2</code> in a
+test). An integer is not a <code>Bool</code>: binding a <code>U1</code> or the constant <code>0</code> to a
+<code>Reset</code> (or <code>Clear</code>) input still works but warns (<code>reset-bind-int</code>,
+<code>clear-bind-int</code>) and will be an error; write <code>false</code>, <code>Bool(x)</code> or
+<code>x != 0</code>, or declare the signal <code>:Reset</code>. A register's <code>reset_pin</code> names its reset, so a computed one is named
+first (<code>const any_rst = rst or soft_rst</code>, then <code>reset_pin=any_rst</code>);
+<code>reset_pin=rst != 0</code> is a compile error.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod cnt8(c:Clock, r:Reset, en:Bool) -&gt; (q:U8@[0]) {
+  reg cnt:U8 = 0                         // clocked by &#x27;c&#x27;, reset by &#x27;r&#x27;
+  if en { wrap cnt = cnt + 1 }
+  q = cnt
+  puts(&quot;cycle {c}: cnt={cnt}&quot;)           // OK: debug-only cycle count of &#x27;c&#x27;
+}
+
+mod two_clk(clk_a:Clock, clk_b:Clock, rst:Reset, a:U8, b:U8) -&gt; (qa:U8@[0], qb:U8@[0]) {
+  reg ra:U8:[clock_pin=clk_a] = 0        // two Clock inputs: name the clock
+  reg rb:U8:[clock_pin=clk_b] = 0        // one Reset input: &#x27;rst&#x27; is implicit
+  reg rc:U8 = 0                          // error: two Clock inputs, &#x27;rc&#x27; needs clock_pin
+  if a != 0 { ra = a }
+  if b != 0 { rb = b }
+  qa = ra
+  qb = rb + clk_a                        // error: a Clock is not a number
+  const bit = U1(clk_b)                  // error: a Clock is not data
+}
+
+comb gated(c:Clock, a:U8) -&gt; (y:U8) { y = a } // error: a comb has no Clock input
+
+mod gate_en(clk:Clock, en:Bool, d:U8) -&gt; (q:U8@[1]) {
+  const gclk = Clock(clock_pin=clk, enable=en) // a Clock_cell: clk gated by en
+  reg r::[clock_pin=gclk] = 0                  // loads only on cycles where en is high
+  q = r
+  r = d
+}</code></pre></div>
+<h3 id="clear">Clear<a class="headerlink" href="#clear" title="Permanent link">&para;</a></h3>
+<p><code>Clear</code> is the type of a flush signal. Like <code>Clock</code> and <code>Reset</code> it binds by
+type, not by name: an input typed <code>Clear</code> (<code>flush:Clear</code>) is the clear of the
+registers and memories of that lambda, whatever the port is called, and an
+input named <code>clear</code> that is not typed <code>Clear</code> is plain data. A lambda with
+clearable state and no <code>Clear</code> input gets <code>clear:Clear</code> minted where a clear
+reaches it, instances auto-wire their unbound <code>Clear</code> input, and a <code>comb</code> has
+none: the binding rules are in <a href="../04b-attributes/#implicit-clear">Implicit clear</a>.</p>
+<p>A <code>Clear</code> is Bool-like, as a <code>Reset</code> is: it can be computed
+(<code>mispredict or exception</code>), the constant <code>false</code> means "never cleared", a
+<code>Bool</code> expression binds to it without a cast (an integer warns,
+<code>clear-bind-int</code>, as for a <code>Reset</code>), and a declared one can be
+tested (<code>if flush { ... }</code>). A clear acts on a register exactly like its
+reset, except on a register that opts out with <code>clear_pin=false</code>.</p>
+<p><code>Clear</code>, <code>Reset</code> and <code>Clock</code> are distinct types. A design with no clear pays
+nothing: an unbound clear is <code>false</code> and folds away.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod unit(flush:Clear, en:Bool, d:U8) -&gt; (q:U8@[0]) {
+  reg r:U8 = 0                 // restored by the reset and by &#x27;flush&#x27;
+  if en { r = d }
+  q = r
+}
+
+mod top(en:Bool, d:U8, mispredict:Bool, exception:Bool) -&gt; (q:U8@[0]) {
+  q = unit(flush=mispredict or exception, en=en, d=d)
+}</code></pre></div>
+<h2 id="types-vs-cassert">Types vs <code>cassert</code><a class="headerlink" href="#types-vs-cassert" title="Permanent link">&para;</a></h2>
+<p>To understand the type check, it is useful to see an equivalent <code>casser</code>
+translation. The type system has two components: type synthesis and type check.
+The type check can be understood as a <code>cassert</code>.</p>
+<p>After type synthesis, each variable has an associated type. Pyrope checks that
+for each each assignment, the left-hand side (LHS) has a compatible type with
+the right-hand side (RHS) of the expression. Additional type checks happen when
+variables have a type check explicitly set (<code>variable:type</code>) in the rhs expression.</p>
+<p>Although the type system is not implemented with asserts, it is an equivalent
+way to understand the type system "check" behavior.  Although it is possible to
+declare just the <code>cassert</code> for type checks, the recommendation is to
+use the explicit Pyrope type syntax because it is more readable and easier to
+optimize.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Snippet with declaration-site types</label><label for="__tabbed_1_2">Snippet with comptime assert</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut b = &quot;hello&quot;
+
+mut a:U32 = 0
+
+a += 1
+
+a = b                       // incorrect (b is String)
+
+
+mut dest:U32 = 0
+mut foo:U16 = 0
+mut v:U8   = 0
+
+dest = foo + v              // types come from the declarations</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut b = &quot;hello&quot;
+
+mut a:U32 = 0
+
+a += 1
+cassert(a does U32)
+a = b                       // incorrect
+cassert(b does U32) // fails
+
+mut dest:U32 = 0
+mut foo:U16 = 0
+mut v:U8   = 0
+cassert((dest does U32) and (foo does U16) and (v does U8))
+dest = foo + v</code></pre></div>
+</div>
+</div>
+</div>
+<p>A type carries a range and a structure, nothing else. The
+<a href="../16-formal_contracts/">formal contracts chapter</a> leaves refinement types,
+which would add a predicate over the value, for later.</p>
+<h2 id="building-types">Building types<a class="headerlink" href="#building-types" title="Permanent link">&para;</a></h2>
+<p>Each variable can be a basic type. In addition, each variable can have a set of
+constraints from the type system. Pyrope type system constructs to handle types:</p>
+<ul>
+<li>
+<p><code>mut</code>, <code>wire</code>, <code>reg</code>, and <code>const</code> allow declaring types.</p>
+</li>
+<li>
+<p><code>a does b</code>: Checks 'a' is a superset or equal to 'b'. In the future, the
+  Unicode character "\u{2287}" could be used as an alternative to <code>does</code> (<code>a</code>
+&#8839; <code>b</code>).</p>
+</li>
+<li>
+<p><code>a:b</code> binds variable <code>a</code> to type <code>b</code>. It is <strong>only</strong> allowed at
+  declaration sites (<code>mut</code>/<code>wire</code>/<code>reg</code>/<code>const</code>/<code>comb</code>/<code>pipe</code>/<code>mod</code>/<code>fluid</code>,
+  lambda parameters and return types, and tuple field declarations). To check
+  that an existing value has type <code>b</code>, use <code>a does b</code>. To
+  convert a value to type <code>b</code>, call the type as a constructor: <code>b(a)</code>.</p>
+</li>
+<li>
+<p><code>a equals b</code>: Checks that <code>a does b</code> and <code>b does a</code>. Effectively checking
+  that they have the same type. Notice that this is not like checking for
+  logical equivalence, just type equivalence.</p>
+</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const t1 = (const a:Signed=1, const b:String = &quot;&quot;)
+const t2 = (const a:Signed=100, const b:String = &quot;&quot;)
+mut v1 = (const a=33, const b=&quot;hello&quot;)
+
+comb f1() -&gt; (a:Signed, b:String) {
+  a = 33
+  b = &quot;hello&quot;
+}
+
+cassert(t1 equals t2)
+cassert(t1 equals v1)
+cassert(f1() equals t1)
+cassert(not (f1 equals t1))
+cassert(t1 equals t2)</code></pre></div>
+<p><code>equals</code> and <code>does</code> check for types. Sometimes, the type can have a function
+call and you do not want to call it. The solution in this case is to use the
+<code>:type</code> to avoid the function call.</p>
+<p>Since the <code>puts</code> command understands types, it can be used on any variable, and
+it is able to print/dump the results.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const At:Signed(min=33) = nil    // number bigger than 32
+const Bt = (
+  mut c:String = nil,
+  mut d = 100,
+  comb init(ref self, ...args) { self.c = args }
+)
+
+mut a:At = 40
+mut a2 = At(40)
+cassert(a == a2)
+
+mut b:Bt = &quot;hello&quot;
+mut b2 = Bt(&quot;hello&quot;)
+cassert(b == b2)
+
+puts(&quot;a:{a} or {a2}&quot;)     // a:40 or 40
+puts(&quot;b:{b}&quot;)             // b:(c=&quot;hello&quot;,d=100)</code></pre></div>
+<h3 id="type-aliases">Type aliases<a class="headerlink" href="#type-aliases" title="Permanent link">&para;</a></h3>
+<p><code>type Name = T</code> names a type. The alias is structural, it creates no new type
+(<code>type Byte = U8</code> and <code>U8</code> are the same type), and it can be used wherever the
+type can be written: ports, locals, <code>reg</code>, tuple fields, array elements, generic
+arguments and other aliases. <code>pub type</code> at file scope exports the alias, an
+importer names it <code>pkg.Name</code> (see <a href="#import">import</a>), and may alias that name
+in turn (<code>type Resp = pkg.Resp</code>) or pass it as a generic argument
+(<code>f&lt;T=pkg.Resp&gt;(…)</code>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>type Byte = U8
+type Resp = (data:Byte, ok:Bool)
+type Ack  = Resp        // the same tuple type</code></pre></div>
+<h4 id="parameterized-type-aliases">Parameterized type aliases<a class="headerlink" href="#parameterized-type-aliases" title="Permanent link">&para;</a></h4>
+<p>An alias can take generics, with the same binding rules as the generics of a
+<code>comb</code>/<code>mod</code> (<a href="../06-functions/#declaration">Declaration</a>, generics): positional or named
+(<code>Req&lt;W=32&gt;</code>), a declared default, and any compile-time entity as the value: a
+type, a <code>comptime const</code>, a config record, an operator expression written
+parenthesized (<code>Req&lt;(W*2)&gt;</code>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>pub type Req&lt;W=32&gt;     = (addr:Unsigned(bits=W), valid:Bool)
+pub type DmemResp&lt;C&gt;   = (data:Unsigned(bits=C.dLen), tag:U7, replay:Bool, has_data:Bool)
+pub type Row&lt;W&gt;        = Unsigned(bits=W)
+pub type Wide&lt;W&gt;       = (lo:Row&lt;W&gt;, hi:Row&lt;(W*2)&gt;)     // an alias may use other aliases</code></pre></div>
+<p>An application <code>Req&lt;16&gt;</code> is <strong>expanded where it is written</strong>: the alias body
+with every generic replaced by its argument. So <code>Req&lt;32&gt;</code> equals the tuple type
+<code>(addr:Unsigned(bits=32), valid:Bool)</code> (<code>Req&lt;32&gt; equals (addr:U32, valid:Bool)</code>)
+and an application is legal in every position that takes a type, including the
+signature of a generic lambda, where an argument may be one of its own
+generics:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb split&lt;W=8&gt;(r:Req&lt;W&gt;) -&gt; (lo:Unsigned(bits=W)) {
+  lo = r.addr
+}
+
+mod fetch&lt;W=8, C=(const dLen=16)&gt;(r:Req&lt;W&gt;, d:DmemResp&lt;C&gt;, v:[4]Row&lt;W&gt;)
+  -&gt; (o:Req&lt;W&gt;@[1], q:Row&lt;C.dLen&gt;@[1]) {
+  reg held:Req&lt;W&gt; = nil
+  o = held
+  held = r
+  q = d.data
+}</code></pre></div>
+<ul>
+<li>A generic with a default may be omitted. When every generic has a default, the
+  alias can be written without arguments: <code>r:Req</code> is <code>r:Req&lt;32&gt;</code>. A generic with
+  no default must be bound (<code>missing-generic-argument</code>); too many arguments
+  (<code>type-alias-arity</code>) and an unknown name in a named binding
+  (<code>unknown-generic-name</code>) are errors too.</li>
+<li>The <code>&lt;</code> must touch the name: <code>Req&lt;W&gt;</code>. A blank before it is a comparison.
+  The closing <code>&gt;</code> may be followed by <code>=</code> or <code>&gt;</code> (<code>a:Req&lt;W&gt;=0</code>,
+  <code>Queue&lt;T=Req&lt;W&gt;&gt;</code>).</li>
+<li>An argument that is a runtime value is an error: the width and array bounds
+  of the expanded type must fold (<code>type-bound-not-comptime</code>).</li>
+<li>As a generic <strong>argument</strong> of a call (<code>queue&lt;T=Req&lt;16&gt;&gt;(…)</code>), an application that
+  expands to a tuple type is declared as a hidden local <code>type</code> right before the
+  statement, so the call binds a type name.</li>
+<li>The body is written in the scope of the file that declares the alias. An
+  importer writes <code>pkg.Req&lt;W&gt;</code>; the names the body uses from its own file
+  (other aliases, constants) are read through the same binding, so they must be
+  <code>pub</code> too. Aliases are expanded from the exporter's source file, so a
+  parameterized alias cannot be imported from an <code>ln:</code>/<code>lg:</code> unit.</li>
+<li>An alias must be declared before its first use, like any other type, and it
+  cannot be recursive.</li>
+</ul>
+<h3 id="type-equivalence">Type equivalence<a class="headerlink" href="#type-equivalence" title="Permanent link">&para;</a></h3>
+<p>The <code>does</code> operator is the base to compare types. It follows structural typing rules.
+These are the detailed rules for the <code>a does b</code> operator depending on the <code>a</code> and <code>b</code> fields:</p>
+<ul>
+<li>
+<p>false when <code>a</code> and <code>b</code> are different basic types (<code>Bool</code>, <code>Clock</code>, <code>Reset</code>,
+  <code>Clear</code>, <code>comb</code>, <code>pipe</code>, <code>mod</code>, <code>fluid</code>, <code>integer</code>, <code>range</code>, <code>String</code>, <code>enums</code>).</p>
+</li>
+<li>
+<p>true when <code>a</code> and <code>b</code> have the same basic type of either <code>Bool</code> or <code>String</code>.</p>
+</li>
+<li>
+<p>true when <code>a</code> and <code>b</code> are <code>enum</code> and <code>a</code> has all the possible enumerates
+  fields in <code>b</code> with the same value.</p>
+</li>
+<li>
+<p><code>a.max&gt;=b.max and a.min&lt;=b.min</code> when <code>a</code> and <code>b</code> are integers. The <code>max/min</code>
+  are previously constrained values in left-hand-side statements, or inferred
+  from right-hand-side if no lhs type is specified.</p>
+</li>
+<li>
+<p><code>(a#[..] &amp; b#[..]) == b#[..]</code> when <code>a</code> and <code>b</code> are <code>range</code>. This means that the <code>a</code>
+  range has at least all the values in <code>b</code> range.</p>
+</li>
+<li>
+<p>A tuple is either all named or all unnamed (a tuple that mixes both is an
+  error, see <a href="../03-bundle/">Tuples</a>). For two named tuples, <code>a does b</code> is true
+  if for all the root fields in <code>b</code> the <code>a.field does b.field</code>; position plays
+  no role. For two unnamed tuples, the match is by position: for each entry
+  <code>i</code> in <code>b</code>, <code>a[i] does b[i]</code>. A named and an unnamed tuple share neither
+  names nor positions, so <code>does</code> is false between them.</p>
+</li>
+<li>
+<p><code>a does b</code> is false if the explicit array size of <code>a</code> is smaller than the
+  explicit array size of <code>b</code>. If the size check is true, the array entry type
+  is checked. <code>:[]x does :[]y</code> is false when <code>:x does :y</code> is false.</p>
+</li>
+<li>
+<p>The lambdas have a more complicated set of rules explained later.</p>
+</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const a:Signed(max=33, min=0) = nil
+const b:Signed(max=20, min=5) = nil
+cassert(a does b)
+cassert(not (b does a))
+
+cassert(    (const a:String=nil, const b:Signed=nil) does (const a=&quot;hello&quot;, const b=33))
+cassert(not (const b:String=nil, const a:Signed=nil) does (const a=&quot;hello&quot;, const b=33))
+
+type T_complex = comb(x, xxx2) -&gt; (y, z)
+type T_simple  = comb(x)       -&gt; (y, z)
+cassert(T_complex does T_simple)
+cassert(not (T_simple does T_complex))</code></pre></div>
+<p>For named tuples, this code shows some of the corner cases. A typed tuple
+construction binds its values with the same rules as a call binds its
+arguments (see <a href="../06-functions/#argument-naming">Argument naming</a>): a value
+may drop its field name only when a naming exception applies, such as a value
+whose type is unique among all the fields.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const T1 = (const a:String = &quot;&quot;, const b:Signed = nil)
+const T2 = (const b:Signed = nil, const a:String = &quot;&quot;)
+const T3 = (const a:Signed = 0, const b:Signed = 0)
+
+mut a:T1 = (&quot;hello&quot;, 3)      // OK: each type is unique, a=&quot;hello&quot;, b=3
+mut a1:T1 = (3, &quot;hello&quot;)     // OK: same binding, b=3, a=&quot;hello&quot;
+mut b:T1 = (a=&quot;hello&quot;, 3)    // OK: 3 binds to b by type
+mut c:T1 = (a=&quot;hello&quot;, b=3)  // OK
+mut c1:T1 = (b=3, a=&quot;hello&quot;) // OK: named values bind by name, in any order
+
+mut e:T3 = (1, 2)            // error: two Signed fields, name them
+mut e1:T3 = (a=1, b=2)       // OK
+
+mut d:T2 = c                 // OK, both named
+cassert(d.a == c.a and d.b == c.b)
+const d0 = d[0]              // error: a named tuple has no positions</code></pre></div>
+<p>Ignoring the value is what makes <code>equals</code> different from <code>==</code>. As a result
+different functionality functions could be <code>equals</code>.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb a() -&gt; (r) { r = 1 }
+comb b() -&gt; (r) { r = 2 }
+type Ab_type = comb() -&gt; (r)
+cassert(a equals Ab_type)
+
+cassert(a() != b()) // 1 != 2
+cassert(a() equals b()) // 1 equals 2</code></pre></div>
+<h2 id="type-check-with-values">Type check with values<a class="headerlink" href="#type-check-with-values" title="Permanent link">&para;</a></h2>
+<p>Many programming languages have a <code>match</code> with structural checking. Pyrope
+<code>does</code> allows to do so, but it is also quite common to filter/match for a given
+value in the tuple. This is not possible with <code>does</code> because it ignores all the
+field values. Pyrope has a <code>case</code> that extends the <code>does</code> comparison and also
+checks that for the matching fields, the value is the same.</p>
+<p>The previous explanation of <code>a does b</code> and <code>a case b</code> ignored types. When types
+are present, both need to match type.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>cassert(not ((const a:U32=0, const b:Bool=false) does (const a:U32=0, const c:String=&quot;hello&quot;, const b=false)))
+cassert((const a:U32=0, const c:String=&quot;hello&quot;, const b=false) case (a = 0, b:Bool=nil)) // b is nil
+
+cassert(not ((const a:U32=0, const c:String=&quot;hello&quot;, const b=false) case (a:U32 = 1, b:Bool=nil)))
+cassert(not ((const a:U32=0, const c:String=&quot;hello&quot;, const b=false) case (a:Bool=nil, b:Bool=nil)))
+cassert(not ((const a:U32=0, const c:String=&quot;hello&quot;, const b=false) case (a = 0, b = true)))</code></pre></div>
+<h2 id="enums-with-types">Enums with types<a class="headerlink" href="#enums-with-types" title="Permanent link">&para;</a></h2>
+<p>Enumerates (enums) create a number for each entry in a set of identifiers.
+Pyrope also allows associating a tuple or type for each entry. Another
+difference from a tuple is that the enumerate values must be known at compile
+time.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Rgb = (
+  mut c:U24 = nil,
+  comb init(ref self, c) { self.c = c }
+)
+
+enum Color = (
+  Yellow:Rgb = 0xffff00,
+  Red:Rgb = 0xff0000,
+  Green = Rgb(0x00ff00), // alternative
+  GBlue = Rgb(0x0000ff)
+)
+
+mut y:Color = Color.Red
+if y == Color.Red {
+  puts(&quot;c1:{y} c2:{y.c}\n&quot;)  // prints: c1:Color.Red c2:0xff0000
+}</code></pre></div>
+<h2 id="bitwidth">Bitwidth<a class="headerlink" href="#bitwidth" title="Permanent link">&para;</a></h2>
+<p>Integers can be constrained based on the maximum and minimum value (not by
+the number of bits).</p>
+<p>Pyrope automatically infers the maximum and minimum values for each numeric
+variable. If a variable width can not be inferred, the compiler generates a
+compilation error. A compilation error is generated if the destination
+variable has an assigned size smaller than the operand results.</p>
+<p>The programmer can specify the maximum number of bits, or the maximum value range.
+The programmer can not specify the exact number of bits because the compiler has
+the option to optimize the design.</p>
+<p>In fact, internally Pyrope only tracks the <code>max</code> and <code>min</code> value. When a
+width-constrained type such as <code>U14</code> or <code>S4</code> is used, it is converted to a
+<code>max/min</code> range. Pyrope code can read bitwidth attributes for each integer
+variable, but these attributes are read-only; constrain them through the
+declared type, not through an attribute write.</p>
+<p><code>U&lt;N&gt;</code>/<code>S&lt;N&gt;</code> take a literal width only (<code>U8</code>, <code>S20</code>). A width that depends on
+a generic or on another comptime value is spelled <code>Unsigned(bits=N)</code> /
+<code>Signed(bits=N)</code>, the width-parameterized form of <code>U&lt;N&gt;</code>/<code>S&lt;N&gt;</code> (<code>U&lt;W&gt;</code> with a
+generic <code>W</code> is not a type). It is valid
+wherever a type is: ports, locals, tuple field types, array elements
+(<code>[N]Unsigned(bits=W)</code>), type aliases (<code>type Row = Unsigned(bits=W)</code>), and
+generic arguments (<code>&lt;T=Unsigned(bits=W)&gt;</code>). See
+<a href="../06-functions/#generic-widths">Generic widths</a>.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod sel&lt;N=4, W=8&gt;(v:[N]Unsigned(bits=W), i:Unsigned(bits=std.clog2(N)))
+  -&gt; (y:Unsigned(bits=W)@[0]) {
+  y = v[i]
+}
+
+comptime const K = 4
+mut x:Signed(bits=K) = 0         // same range as S4
+cassert(x.[bits] == 4 and x.[min] == -8 and x.[max] == 7)</code></pre></div>
+<ul>
+<li><code>max</code>: the declared maximum value</li>
+<li><code>min</code>: the declared minimum value</li>
+<li><code>bits</code>: the number of bits needed to represent the declared <code>max</code>/<code>min</code>
+  range (sugar over <code>max</code>/<code>min</code> — see
+  <a href="../04b-attributes/#integer-bitwidth-attribute-list">Attributes</a>). A typed
+  value reports its declared type. An untyped <strong>comptime</strong> integer has no
+  declared range, so its <code>bits</code> is the minimal width of its value
+  (<code>comptime const N = 13</code> gives <code>N.[bits] == 4</code>; <code>0</code> gives 1; a negative
+  value gives its signed width). An untyped runtime value reads <code>nil</code>.
+  There are no <code>ubits</code>/<code>sbits</code> attributes: use <code>bits</code>, and check the sign
+  with <code>sign</code> (1 when <code>min &lt; 0</code>, else 0). To size an index into <code>N</code>
+  entries, use <code>std.clog2(N)</code>, not <code>N.[bits]</code> (see
+  <a href="../13-stdlib/#built-in-std-namespace">Standard library</a>).</li>
+<li><code>bw_max</code>/<code>bw_min</code>: the <em>actual</em> range computed by the bitwidth pass —
+  readable only inside debug statements (<code>cassert</code>/<code>assert</code>)</li>
+</ul>
+<p>Internally, Pyrope has 2 sets of <code>max/min</code>. The constrained and the current.
+The constrained is set during type declaration. The current is computed based
+on the possible max/min value given the current path/values. The current should
+never exceed the constrained: when the current range of a right-hand side may
+fall outside the constrained range of its typed destination (above <code>max</code> or
+below <code>min</code>), the assignment is a mandatory compile error unless it carries
+<code>wrap</code> or <code>sat</code>. The rule applies to every typed destination (a local, a
+<code>reg</code>, a tuple field, a <code>comb</code>/<code>pipe</code>/<code>mod</code>/<code>fluid</code> output, and an argument bound to a
+typed input) and to comptime and runtime values alike. A runtime value is
+checked on its computed range, not on the values it happens to take: a
+<code>reg cnt:U8</code> may be 255, so <code>cnt = cnt + 1</code> is an error and
+<code>wrap cnt = cnt + 1</code> is the counter idiom (see
+<a href="../04b-attributes/#wrap-and-sat-modifier">wrap and sat</a>). Similarly, the
+current should be bound to a given size or a compile error is generated.</p>
+<p>The constraint does not need to be specified. In this case, the hardware will
+use whatever current value is found. This allows to write code that adjust to
+the needed number of integer bits.</p>
+<p>When <code>max</code>/<code>min</code>/<code>bits</code> are read, they return the declared constraint (for an
+untyped comptime integer, <code>bits</code> comes from its value, as above). The
+current range is readable as <code>bw_max</code>/<code>bw_min</code>, but <strong>only inside debug
+statements</strong>: each elaboration may compute a different (legal) current range,
+so non-debug code must not make decisions based on it.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut val:U8 = 0   // designer constrains val to be between 0 and 255
+cassert(val.[max] == 255 and val.[min] == 0 and val.[bits] == 8)
+
+val = 3          // declared attributes unchanged: max=255, min=0
+cassert(val.[bw_max] == 3) // current range: debug-only read
+
+val = 300        // error: &#x27;300&#x27; overflows the maximum allowed value of &#x27;val&#x27;
+
+wrap val = 0x1F0 // Drop bits from 0x1F0 to fit in constrained type
+cassert(val == 240 == 0xF0)
+
+val = U8(0x1F0)  // error: 0x1F0 needs 9 bits — a sized cast can widen but
+                 // never drops bits; use `wrap`/`sat` to drop bits
+val = U8(200)    // OK: 200 fits U8, reinterprets through unchanged
+cassert(val == 200)</code></pre></div>
+<p>Binding an argument to a typed input follows the same overflow rule as an
+assignment, for every lambda kind (<code>comb</code>, <code>pipe</code>, <code>mod</code>, <code>fluid</code>), generic or
+not: an argument whose range may not fit the input's declared range (a <code>U16</code>
+into <code>a:U4</code>, or into <code>a:Unsigned(bits=N)</code> with <code>N=4</code>) is a compile error. The
+caller drops the bits explicitly (see <a href="../06-functions/#argument-types">Argument types</a>):</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb low(a:U4) -&gt; (r:U4) { r = a }
+
+mut w:U16 = 0x1234
+const r1 = low(a=w)            // error: 0x1234 overflows &#x27;a:U4&#x27;
+const r2 = low(a=w#[0..&lt;4])    // OK: explicit slice
+cassert(r2 == 4)</code></pre></div>
+<p>A sign cast <code>Signed(x)</code>/<code>Unsigned(x)</code>/<code>S&lt;N&gt;(x)</code>/<code>U&lt;N&gt;(x)</code> <em>reinterprets</em> <code>x</code>'s bits
+under the target signedness. The unsized <code>Signed(x)</code>/<code>Unsigned(x)</code> keep the bit
+width unchanged (so <code>x</code> must be fully sized and <code>Signed(Unsigned(x)) == x</code>); the
+sized <code>S&lt;N&gt;(x)</code>/<code>U&lt;N&gt;(x)</code> may widen but never drop bits — a target with fewer bits
+than <code>x</code> is a compile error (use a <code>wrap</code>/<code>sat</code> prefix to drop bits on purpose),
+e.g. <code>U30(S22(x))</code> is fine but <code>S22(U30(x))</code> is a compile error.</p>
+<p>Booleans never mix with integers implicitly. The idiomatic bool-to-bit
+conversion is <code>U1(b)</code> (<code>true</code> is <code>1</code>; <code>Unsigned(b)</code> and <code>U&lt;N&gt;(b)</code> give the same
+value). A <code>Bool</code> is realized in hardware as an unsigned <code>U1</code>, and a cast
+interprets that single bit under the target's signedness, so
+<code>Signed(true) == -1</code> / <code>S8(true) == -1</code> is a <em>reinterpretation</em> of the bit
+(1-bit signed), not the way to turn a flag into a number. The reverse,
+<code>Bool(x)</code> on an integer, is <code>x != 0</code> (so <code>Bool(33)</code> is true;
+for one bit, <code>Bool(v#[3])</code> or <code>v#[3] == 1</code>); an undefined (<code>?</code>) or <code>nil</code>
+operand is a compile error. Port boundaries follow the same rule: a <code>Bool</code>
+input binds a <code>Bool</code> value (<code>Bool(bit)</code>, not a bare <code>U1</code>), a <code>Bool</code> output
+is used as a number through <code>U1(child.flag)</code>, and a wider integer bound to a
+<code>Bool</code> input is a compile error (see
+<a href="../06-functions/#boolean-ports">Boolean ports</a>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>cassert(U1(true) == 1 and U1(false) == 0)   // Bool -&gt; bit
+cassert(Signed(true) == -1)                  // reinterpretation, not the idiom
+cassert(Bool(0x8#[3]) and 0x8#[3] == 1)      // bit -&gt; Bool</code></pre></div>
+<p>Branching on <code>bw_max</code>/<code>bw_min</code> outside a debug statement is a compile error
+because the result would not converge — the next elaboration can compute a
+different range and silently change the circuit:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>if x.[bw_max] != 30 { // compiler error &#x27;bw_max&#x27; is debug-only
+  x = 30
+} else {
+  x = 40
+}</code></pre></div>
+<p>Pyrope leverages LiveHD bitwidth pass to compute the maximum and minimum value
+of each variable. For each operation, the maximum and minimum are computed. For
+control-flow divergences, the worst possible path is considered.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut a = 3                  // a: current(max=3,min=3) constrain()
+mut c:Signed(min=0,max=10) = nil // c: current(max=0,min=0) constrain(max=10,min=0)
+if b {
+  c = a + 1                // c: current(max=4,min=4) constrain(max=10,min=0)
+} else {
+  c = a                    // c: current(max=3,min=3) constrain(max=10,min=0)
+}
+                           // c: current(max=4,min=3) constrain(max=10,min=0)
+
+mut e:S4 = nil             // e: current(max=0,min=0) constrain(max=7,min=-8)
+e = 2                      // e: current(max=2,min=2) constrain(max=7,min=-8)
+mut d = c                  // d: current(max=4,min=3) constrain()
+if d == 4 {
+  d = e + 1                // d: current(max=3,min=3) constrain()
+}
+mut g:U3 = d               // g: current(max=4,min=3) constrain(max=7,min=0)
+mut h = c#[0..=1]          // h: current(max=3,min=0) constrain()</code></pre></div>
+<p>Bitwidth uses narrowing to converge (see
+<a href="../10-internals/#type-synthesis">internals</a>). The GCD example does not specify
+the input/output size, but narrowing allows it to work without typecasts.  To
+understand, the comments show the max/min bitwidth computations.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>if cmd.[valid] {
+  x = cmd.a     // x.max=cmd.a.max; x.min = 0 (unsigned) ; ....
+  y = cmd.b
+} elif x &gt; y {
+                // narrowing: x.min = y.min + 1 = 1
+                // narrowing: y.max = x.min - 1
+  x = x - y     // x.max = x.max - x.min = x.max - 1
+                // x.min = x.min - y.max = 1
+} else {        // x &lt;= y
+                // narrowing: x.max = y.min
+                // narrowing: y.min = x.min
+  y = y - x     // y.max = y.max - x.min = y.max
+                // y.min = y.min - x.max = 0
+}
+                // merging: x.max = x.max ; x.min = 0
+                // merging: y.max = y.max ; y.min = 0
+                // converged because x and y is same or smaller at beginning</code></pre></div>
+<p>The bitwidth pass may not converge to find a valid size even with narrowing.
+In this case, the programmer must constrain the bitwidth with a <code>wrap</code> or
+<code>sat</code> assignment into a typed destination (a sized cast never drops bits, so
+it cannot do it). For example, this could work:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>reg x:cmd.a = 0   // use cmd.a type for x
+reg y:cmd.b = 0   // use cmd.b type for y
+if cmd.[valid] {
+  x = cmd.a
+  y = cmd.b
+} elif x &gt; y {
+  wrap x = x - y  // drop bits as needed
+} else {
+  sat y = y - x   // saturate (adds a compare and a mux)
+}</code></pre></div>
+<p>Pyrope uses signed integers for all the operations and transformations, but
+when the code is optimized it does not need to waste bits when the most
+significant bit is known to be always zero (positive numbers like <code>U4</code>). The
+verilog code generation or the synthesis netlist uses the bitwidth pass to
+remove the extra unnecessary bit when it is guaranteed to be zero. This
+effectively "packs" the encoding.</p>
+<h2 id="tagged-unions-enum-enum">Tagged unions (enum <code>enum</code>)<a class="headerlink" href="#tagged-unions-enum-enum" title="Permanent link">&para;</a></h2>
+<p>A tagged union — the equivalent of a <code>enum</code> type — is spelled with <code>enum</code>
+in Pyrope and carries a payload per case. The bits used are shared across
+cases (only one case is active at a time), so the storage is the size of the
+largest case plus the tag.</p>
+<p>Unlike a C-style <code>union</code>, the tag is tracked from the assignment, and an
+error is generated if the wrong case is accessed. Bit-level reinterpretation
+across cases requires explicit bitwise operations.</p>
+<p>The main advantage of a tagged enum is to save space, so the typical use is
+in combination with registers or memories, where alternative types share a
+single storage location.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>enum E_type = (str:String = &quot;hello&quot;, num=22)
+enum V_type = (str:String, num:Signed)      // No default value when used as a tagged union
+
+mut vv:V_type = (num=0x65)
+cassert(vv.num == 0x65)
+const xx = vv.str                         // error: active case is `num`</code></pre></div>
+<p>The variable allows to explicitly or implicitly access the active case.
+Cases may not be solved at compile time, and the error will be a simulation
+error. A <code>comptime</code> directive can force a compile time-only check.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>enum Vtype = (str:String, num:Signed, b:Bool)
+
+const x1a:Vtype = &quot;hello&quot;                 // implicit case
+const x1b:Vtype = (str=&quot;hello&quot;)           // explicit case
+
+comptime const x2:Vtype = &quot;hello&quot;                  // comptime
+
+cassert(x1a.str == &quot;hello&quot; and x1a == &quot;hello&quot;)
+cassert(x1b.str == &quot;hello&quot; and x1b == &quot;hello&quot;)
+
+const err1 = x1a.num                      // error: active case is `str`
+const err2 = x1b.b                        // error: active case is `str`
+const err3 = x2.num                       // error: comptime value is `str`</code></pre></div>
+<p>As a reference, <code>enums</code> allow to compare for field but not update enum entries.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut ee = E_type
+ee.str = &quot;new_string&quot;       // error: enum is immutable
+
+match ee {
+ == E_type.str { }
+ == E_type.num { }
+ else { }
+}</code></pre></div>
+<h2 id="typecasting">Typecasting<a class="headerlink" href="#typecasting" title="Permanent link">&para;</a></h2>
+<p>To convert between tuples, an explicit <code>init</code> is needed unless the tuple field
+names and types match (the order of named fields carries no meaning).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const At = (const c:String = nil, const d:U32 = nil)
+const Bt = (const c:String = nil, const d:U100 = nil)
+
+const Ct = (
+  const d:U32 = nil,
+  const c:String = nil
+)
+// different order
+const Dt = (
+  mut d:U32 = nil,
+  mut c:String = nil,
+  comb init(ref self, x:At) { self.d = x.d; self.c = x.c }
+)
+
+mut b:Bt = (c=&quot;hello&quot;, d=10000)
+mut a:At = nil
+
+a = b          // OK c is String, and 10000 fits in U32
+
+mut c:Ct = a   // OK even different order because all names match
+
+mut d:Dt = a   // OK, calls init to typecast at construction</code></pre></div>
+<ul>
+<li>To string: <code>String(value)</code> renders an integer as decimal text; string interpolation embeds values in text.</li>
+<li>To integer: <code>variable#[..]</code> is the full bit vector of the variable: for an
+  unnamed tuple or array, the packing of its entries with entry 0 in the
+  lowest bits; for a range or <code>Bool</code>, that type's own encoding.
+  The entry widths come from the declared types, never from the
+  values, so a layout is always something the source states (see the bit
+  packing rules in <a href="../10-internals/">internals</a>).</li>
+</ul>
+<h2 id="introspection">Introspection<a class="headerlink" href="#introspection" title="Permanent link">&para;</a></h2>
+<p>Introspection is possible for tuples.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const a = (const b=1, const c:U32=2)
+mut b = a
+b.c = 100
+
+cassert(a equals b)
+cassert(a[&#x27;b&#x27;] == 1)
+cassert(a[&#x27;c&#x27;] equals U32)
+
+cassert(a has &#x27;c&#x27;)
+cassert(!(a has &#x27;foo&#x27;))
+
+cassert(a.[id] == &#x27;a&#x27;)
+cassert(a[&#x27;b&#x27;].[id] == &#x27;b&#x27; and a.b.[id] == &#x27;b&#x27;)
+cassert(a[&#x27;c&#x27;].[id] == &#x27;c&#x27; and a.c.[id] == &#x27;c&#x27;)
+
+cassert(a.[size] == 0)  // a named tuple has 0 unnamed entries
+cassert(a.[fields] == (&#x27;b&#x27;,&#x27;c&#x27;))</code></pre></div>
+<p>Function definitions allocate a tuple, which allows to introspect the
+function but not to change the functionality. The <code>.[inp]</code> and <code>.[out]</code>
+attributes list the input and output names in declaration order.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb fu(a, b=2) -&gt; (c) { c = a + b }
+cassert(fu.[inp] == (&#x27;a&#x27;, &#x27;b&#x27;))
+cassert(fu.[out] == (&#x27;c&#x27;,))</code></pre></div>
+<p>These name lists describe the interface; they are not type descriptors.
+Overload selection also considers the declared input types and how the caller
+consumes the outputs, as described in <a href="../06-functions/">Functions</a>.</p>
+<p>Any runtime precondition is expressed by the caller (e.g., with an
+<code>if</code>/<code>elif</code> chain that picks which named lambda to invoke); there is no
+<code>where</code> clause on declarations.</p>
+<p>There are several uses for introspection, but for example, it is possible to build a
+function that returns a randomly mutated tuple.</p>
+<div class="admonition note">
+<p class="admonition-title">Not implemented</p>
+<p>The next example does not compile today. It uses three constructs that are
+TBD: a random module in the standard library (<code>import("prp/rnd")</code>, see
+<a href="../13-stdlib/">Standard Library</a>); a <code>ref self</code> method used in a
+right-hand-side expression (<code>const y = x.randomize()</code> — the statement form
+and UFCS both work); and the random generation it calls. See
+<a href="../15-tbd/">TBD</a>.</p>
+</div>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb randomize::[debug](ref self) {
+  const rnd = import(&quot;prp/rnd&quot;)
+  for i in ref self {
+    if i equals Signed {
+      i = rnd.between(max=i.[max], min=i.[min])
+    } elif i equals Bool {
+      i = rnd.flip()
+    }
+  }
+  self
+}
+
+const x = (const a=1, const b=true, const c=&quot;hello&quot;)
+const y = x.randomize()
+
+assert(x.a == 1 and x.b == true and x.c == &quot;hello&quot;)
+cassert(y.a != 1)
+cassert(y.b != true)
+assert(y.c == &quot;hello&quot;) // string is not supposed to mutate in randomize()</code></pre></div>
+<h2 id="global-scope">Global scope<a class="headerlink" href="#global-scope" title="Permanent link">&para;</a></h2>
+<p>There are no global variables or functions in Pyrope. Variable scope is
+restricted by code block <code>{ ... }</code> and/or the file. Each Pyrope file is a
+function, but they are only visible to the same directory/project Pyrope files.
+The one exception is the built-in <code>std</code> namespace (<code>std.clog2(x)</code>), which every
+file sees without an <code>import</code> (see
+<a href="../13-stdlib/#built-in-std-namespace">Standard library</a>).</p>
+<p>A lambda body may read only the <strong>compile-time</strong> bindings of the scopes
+around it: <code>comptime const</code> declarations, a plain <code>const</code> whose value folds
+to a constant (such as a file-scope <code>const x = 2</code>), the generics of an
+enclosing lambda, imports, types, and lambdas. Reading an enclosing
+<strong>runtime</strong> value (a <code>const</code> computed from an input, a <code>mut</code>, <code>reg</code>, <code>wire</code>,
+or an input) is a compile error; pass the value as an input (see
+<a href="../06-functions/#declaration">Declaration</a>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comptime const W = 8
+const x = 2                                // folds to a constant: readable below
+
+comb f(a:U8) -&gt; (r:U9) { r = a + W }       // OK: W is comptime
+comb g(a:U8) -&gt; (r:U9) { r = a + x }       // OK: x is a compile-time constant
+mod m(b:U8) -&gt; (o:U9@[0]) {
+  const t = b + 1                          // computed from the input `b`: runtime
+  comb h(a:U8) -&gt; (r:U10) { r = a + t }    // error: &#x27;t&#x27; is an enclosing runtime value
+  comb k(a:U8, t2:U9) -&gt; (r:U10) { r = a + t2 } // OK: pass it as an input
+  o = b
+}</code></pre></div>
+<p>There are two separate mechanisms for accessing declarations outside a Pyrope
+file. The <code>import</code> statement copies <code>pub</code> top-scope lambdas, types
+(<code>pub type</code>, including <a href="#parameterized-type-aliases">parameterized aliases</a>),
+enums (<code>pub enum</code>), and constants from other files. Registers are never imported; <code>pub reg</code> is a
+compile error. To reference an instantiated register outside the local scope,
+use <code>regref</code>, which resolves through the instantiation hierarchy instead of
+through the file import namespace. Debug statements can still observe registers
+read-only (see
+<a href="../04-variables/#visibility-private-by-default-pub-to-export">Visibility</a>).</p>
+<h3 id="import">import<a class="headerlink" href="#import" title="Permanent link">&para;</a></h3>
+<p><code>import</code> keyword allows to access functions not defined in the current file.
+Any call to a function or tuple outside requires a prior <code>import</code> statement;
+the built-in <code>std</code> namespace is the only exception.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>// file: src/my_fun.prp
+pub comb fun1(a, b) -&gt; (r) { r = a + b }
+pub comb fun2(a) -&gt; (r) {
+  comb inside() -&gt; (r) { r = 3 }
+  r = a
+}
+comb another(a) -&gt; (r) { r = a }   // no pub: private to this file
+
+pub const mytup = (
+  comb call3(self) -&gt; () { puts(&quot;call called&quot;) }
+)</code></pre></div>
+<div class="highlight pyrope-highlight pyrope"><pre><code>// file: src/user.prp
+const a = import(&quot;my_fun&quot;)    // all the pub entries of the file
+a.fun1(a=1, b=2)        // OK
+a.another(a=1)          // error: &#x27;another&#x27; is not pub, not imported
+a.fun2.inside()         // error: `inside` is not in top scope variable
+
+const fun1 = import(&quot;my_fun.fun1&quot;)  // a single pub entry
+lec(gold=fun1, `impl`=a.fun1)
+
+const x = import(&quot;my_fun.mytup&quot;)
+
+x.call3()               // prints call called</code></pre></div>
+<p>The import string is either a file (<code>import("file")</code>, which brings all the
+<code>pub</code> entries) or a single pub entry (<code>import("file.pub_name")</code>). Directory
+hierarchy uses slashes: <code>import("proj/dir/file.pub_name")</code>. There are no glob
+patterns.</p>
+<p>An <code>lg:</code> prefix imports an already-compiled <strong>lgraph</strong> instead of a source
+unit — e.g. a Verilog module compiled earlier, or a previously built Pyrope
+lambda:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const add_sub = import(&quot;lg:add_sub&quot;)  // the compiled module, not its source</code></pre></div>
+<p>The <code>import</code> points to a file <a href="../06b-instantiation/#setup-code">setup code</a>
+list of <code>pub</code> lambdas, types, enums, and constants. The setup code corresponds to the
+"top" scope in the imported file. Registers are intentionally excluded from
+imports; use <code>regref</code> for register instances. The import statement can only be
+executed during the setup phase. The import allows for cyclic dependencies between files as long as
+there is no true cyclic dependency between variables. This means that "false"
+cyclic dependencies are allowed but not true ones.</p>
+<p><code>import</code> always uses the declared <code>pub</code> name. The <code>lg</code> attribute
+(<a href="../04b-attributes/#lg-explicit-lgraph-name">explicit lgraph name</a>)
+renames only the generated lgraph, never the import key:
+<code>pub comb my_log::[lg="foo_mod"](...)</code> is still imported as
+<code>import("my_fun.my_log")</code>.</p>
+<p>There is no wildcard namespace import and no version pinning syntax; aliasing
+is plain assignment:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>import math::*       // error: wildcard import not allowed
+import std@1.2 as s  // error: version pinning not supported
+
+const math = import(&quot;some/hierarchy/math&quot;)  // alias by assignment</code></pre></div>
+<p>To select among library versions, point the import path at the desired
+version. Different parts of a project may import different versions of the
+same library this way.</p>
+<p>The import behaves like cut and pasting the imported code. It is not a
+reference to the file, but rather a cut and paste of functionality. This means
+that when importing a constant or lambda, it creates a copy. If two files import
+the same declaration, they are not referencing the same declaration, but each
+has a separate copy.</p>
+<p>The import is delayed until the imported declaration is used in the local file.
+There is no order guarantee between imported files, just that the code needed
+to compute the used imported declarations is executed before.</p>
+<p>The import statement is a filename or path without the file extension.
+Directories named <code>code</code>, <code>src</code>, and <code>lib</code> are skipped. No need to add them in
+the path. <code>import</code> stops the search on the first hit. If no match happens, a
+compile error is generated.</p>
+<p><code>import("prp/&lt;module&gt;")</code> is the <a href="../13-stdlib/#the-prp-library">standard library</a>,
+which is inside the compiler. The name <code>prp</code> is reserved: a <code>prp</code> directory of the
+design does not replace it, and is only reached as <code>import("./prp/&lt;module&gt;")</code>.</p>
+<p><code>import</code> allows specialized libraries per subproject.  For example, xx/yy/zz can
+use a different library version than xx/bb/cc if the library is provided by yy,
+or use a default one from the xx directory.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const a = import(&quot;prj1/file1&quot;)
+const b = import(&quot;file1&quot;)       // import xxx_fun from file1 in the local project
+const c = import(&quot;file2&quot;)       // import the functions from local file2
+const d = import(&quot;prj2/file3&quot;)  // import the functions from project prj2 and file3</code></pre></div>
+<p>Many languages have a "using" or "import" or "include" command that includes
+all the imported functions/constants to the current scope. Pyrope does not allow
+that, but it is possible to use a mixin to add the imported functionality to a
+tuple.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const b = import(&quot;base/Number&quot;)
+mut a = import(&quot;fancy/Number_mixin&quot;)
+
+const Number = (...b, ...a) // patch the default Number class
+
+mut x:Number = 3</code></pre></div>
+<h3 id="register-reference">Register reference<a class="headerlink" href="#register-reference" title="Permanent link">&para;</a></h3>
+<p>While import "copies" file-scope declarations, <code>regref</code> or Register reference
+allows code to reference (not copy) an existing register in the call hierarchy.</p>
+<p>The syntax of <code>regref</code> is similar to <code>import</code> but the semantics are very
+different. While <code>import</code> looks through Pyrope files, <code>regref</code> looks through
+the instantiation hierarchy for matching register names or paths. <code>regref</code>
+binds an addressable storage cell — a register, a memory word, or (in a <code>test</code>
+block) a module input or output port; it can not reference functions, constants,
+types, ordinary variables, or an internal combinational net, none of which has a
+cell to bind.</p>
+<div class="admonition note">
+<p class="admonition-title">Two constructs share this name</p>
+<p>The <strong>synthesizable, string-path</strong> <code>regref</code> described in this section
+resolves through the elaborated hierarchy, may match <strong>zero or many</strong>
+registers, and is still TBD. The <strong><code>test</code>-block</strong> <code>regref(expr)</code> — see
+<a href="../05b-statements/#test-only-statements">Test only statements</a> — names
+exactly one cell and is implemented, in both the dotted and the string form.
+The rules below are the synthesizable ones.</p>
+</div>
+<p><code>regref</code> is independent of <code>pub</code>
+(<a href="../04-variables/#visibility-private-by-default-pub-to-export">Visibility</a>):</p>
+<ul>
+<li>In <strong>debug statements</strong> (<code>assert</code>, <code>test</code>, <code>puts</code>, monitors), <code>regref</code>
+  can read any register.</li>
+<li>In <strong>synthesizable code</strong>, <code>regref</code> can attach to an instantiated register
+  outside the local scope. The attached reference behaves exactly like a
+  local <code>reg</code>: bare reads return the <code>q</code> value, assignments drive the <code>din</code>
+  input, and stage inference classifies it like any state register (see
+  <a href="../06c-pipelining/">Pipelining</a>). Because every access crosses the flop
+  boundary, a <code>regref</code> connection is sequential by construction — it can
+  never create a combinational path between distant modules.</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod do_increase() -&gt; () {
+  reg counter:U32 = 0     // no pub needed: puts below is a debug statement
+
+  wrap counter = counter + 1
+}
+
+mod do_debug() -&gt; () {
+  const cntr = regref(&quot;do_increase/counter&quot;)
+
+  puts(&quot;The counter value is {cntr}&quot;)
+}</code></pre></div>
+<p>Verilog has a more flexible semantics with the Hierarchical Reference. It also
+allows to go through the module hierarchy and read/write the contents of any
+variable. Pyrope only allows you to reference registers by unique name. Verilog
+hierarchical reference is not popular for 2 main reasons: (1) It is considered
+"not nice" to bypass the module interface and touch an internal variable; (2)
+some tools do not support it as synthesizable; (3) the evaluation order is not
+clear because the execution order of the modules is not defined.</p>
+<p>Allowing only a single lambda to update registers avoids the evaluation order
+problem. From a low level point of view, the updates go to the register <code>din</code>
+pin, and the references read the register <code>q</code> pin. The register references
+follow the model of single writer multiple reader.  This means that only a
+single lambda can update the register, but many lambdas can read the register.
+This allows to be independent on the <code>lambda</code> evaluation order.</p>
+<p>The register reference uses instantiated registers. This means that if a lambda
+having a register is called in multiple places, only one can write, and the
+others are reading the update. It is useful to have configuration registers. In
+this case, multiple instances of the same register can have different values.
+As an illustrative example, a UART can have a register and the controller can
+set a different value for each uart base register.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>// file remote.prp
+
+mod xxx(some:U32, code:U32) -&gt; () {
+  reg uart_addr:U32 = nil
+  assert(0x400 &gt; uart_addr &gt;= 0x300)
+}
+
+// file local.prp
+mod setup_xx() -&gt; () {
+  mut xx = regref(&quot;uart_addr&quot;) // match xxx.uart_addr if xxx is in hierarchy
+  mut index = 0
+  for val in ref xx {          // ref does not allow enumerate
+    val = 0x300 + index * 0x10 // sets uart_addr to 0x300, 0x310, 0x320...
+    index += 1
+  }
+}</code></pre></div>
+<p>Maybe the best way to understand the <code>regref</code> is to see the differences with
+the <code>import</code>:</p>
+<ul>
+<li>Instantiation vs File hierarchy</li>
+<li><code>regref</code> finds matches across instantiated registers.</li>
+<li><code>import</code> traverses the file/directory hierarchy to find one match.</li>
+<li>Success vs Failure</li>
+<li><code>regref</code> keeps going to find all the matches, and it is possible to have a zero matches</li>
+<li><code>import</code> stops at the first match, and a compile error is generated if there is no match or multiple matches.</li>
+</ul>
+<p>The multi-match behavior is specific to the <strong>string</strong> form. The dotted
+<code>regref(acc.core0.cnt)</code> used in a <code>test</code> block names exactly one instantiated
+cell, and a path that does not resolve is an error rather than an empty set —
+which is what lets it bind to a single reference.</p>
+<h3 id="mocking-library">Mocking library<a class="headerlink" href="#mocking-library" title="Permanent link">&para;</a></h3>
+<p>One possible use of the register reference is to create a "mocking" library. A
+mocking library instantiates a large design but forces some subblocks to
+produce some results for testing. The challenge is that it needs undriven
+registers. During testing, a <code>regref</code> is more flexible and it can overwrite an
+existing value. It uses the same reference form as <code>import</code> or the register
+reference, and it accepts the string path directly.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const bpred = ( // complex predictor
+  comb taken(self) -&gt; (r:Bool) { r = self.some_table[som_var] &gt;= 0 }
+)
+
+test mock.branches {
+  mut taken = regref(&quot;bpred_file/taken&quot;)   // bound once
+  taken = true
+
+  mut l = core.fetch.predict(0xFFF)
+}</code></pre></div>
+<h2 id="operator-overloading">Operator overloading<a class="headerlink" href="#operator-overloading" title="Permanent link">&para;</a></h2>
+<p>There is no operator overload in Pyrope. <code>+</code> always adds Numbers, <code>...</code> always
+splices/concatenates a tuple or a String, <code>and</code> is always for <code>Bool</code> values,...</p>
+<h2 id="init-method-constructor">Init method (constructor)<a class="headerlink" href="#init-method-constructor" title="Permanent link">&para;</a></h2>
+<p>Pyrope tuples can use the same syntax as a lambda call or a direct assignment.
+Both forms bind values with the same rules as lambda calls; see
+<a href="../06-functions/#argument-naming">Argument naming</a>. A value may omit its field
+name only when a naming exception applies (for example, its type is unique
+among all the fields); otherwise name it.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Typ1 = (
+  const a:String = &quot;none&quot;,
+  const b:U32 = 0
+)
+
+const w = Typ1(a=&quot;foo&quot;, b=33)       // OK
+const x:Typ1 = (a=&quot;foo&quot;, b=33)      // OK, same as before
+
+const v:Typ1 = Typ1(a=&quot;foo&quot;, b=33)  // OK, but redundant Typ1
+const y:Typ1 = (&quot;foo&quot;, 33)          // OK, each value&#x27;s type is unique
+
+mut z:Typ1 = nil                    // OK, default field values
+cassert(z.a == &quot;none&quot; and z.b == 0)
+z = (a=&quot;foo&quot;, b=33)
+
+cassert(v == w == x == y == z)</code></pre></div>
+<p>Pyrope allows an <code>init</code> method to intercept construction. The same <code>init</code>
+method is called in all the previous construction forms: a typed declaration
+(<code>mut x:T = value</code>), a <code>nil</code> declaration (<code>mut x:T = nil</code>), and an explicit
+call (<code>T(value)</code>). <code>init</code> is an implicit construction hook and must be
+declared as <code>comb</code>. If an operation needs register state, pipeline latency, or
+other cycle-level side effects, make it an explicit <code>mod</code> or <code>pipe</code> method
+instead.</p>
+<p><code>init</code> runs only at construction. Once the variable exists, assignments and
+field writes are plain structural writes — no hook is invoked, and reads
+always return the structural value.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Typ2 = (
+  mut a:String = &quot;none&quot;,
+  mut b:U32 = 0,
+  comb init(ref self, a, b) { self.a = a; self.b = b }
+)
+
+mut x:Typ2 = (a=&quot;x&quot;, b=0)       // init(ref x, a=&quot;x&quot;, b=0)
+mut y:Typ2 = (a=&quot;hello&quot;, b=44)  // init(ref y, a=&quot;hello&quot;, b=44)
+mut z = Typ2(a=&quot;hello&quot;, b=44)   // same init, explicit call form
+cassert(y == z)
+mut e:Typ2 = (&quot;hello&quot;, 44)      // error: init&#x27;s &#x27;a&#x27; and &#x27;b&#x27; are untyped, name them
+
+x.a = &quot;hello&quot;                 // plain field write, init is NOT called
+x.b = 44
+cassert(x == y)</code></pre></div>
+<p>Tuples can be multi-dimensional, and each dimension is indexed with its own
+<code>[...]</code> (e.g. <code>m[i][j]</code>, not <code>m[i,j]</code>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb matrix8x8_set_xy(ref self, x:Signed(min=0,max=7), y:Signed(min=0, max=7), v:U16) {
+  self.data[x][y] = v
+}
+comb matrix8x8_set_row(ref self, x:Signed(min=0, max=7), v:U16) {
+  for ent in ref self.data[x] {
+    ent = v
+  }
+}
+
+const Matrix8x8 = (
+  mut data:[8][8]U16 = 0,
+  comb init(ref self) {       // default construction
+    for ent in ref self.data {
+      ent = 0
+    }
+  },
+  const set_xy  = matrix8x8_set_xy,
+  const set_row = matrix8x8_set_row
+)
+
+mut m:Matrix8x8 = nil          // init runs
+cassert(m.data[0][3] == 0)
+
+m.set_xy(x=1, y=2, v=100)      // explicit method call
+cassert(m.data[1][2] == 100)
+m.set_row(x=1, v=3)
+cassert(m.data[1][2] == 3)
+m.data[4][5] = 33              // plain structural indexed write
+cassert(m.data[4][5] == 33)</code></pre></div>
+<p>There is no read hook: indexing or reading a tuple field always returns the
+structural value (<code>m.data[1]</code> is the row slice, <code>m.data[1][2]</code> the element).
+After construction, indexed writes are also structural; custom write behavior
+is an explicit method like <code>set_xy</code> above.</p>
+<p>The <code>init</code> method can be <a href="../06-functions/#declaration">overloaded</a> to select
+between construction forms.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb my_2_elem_init_xv(ref self, x:Unsigned(min=0,max=1), v:String) { self.data[x] = v }
+comb my_2_elem_init_copy(ref self, v:My_2_elem)          { self.data = v.data }
+comb my_2_elem_init_default(ref self)                    { self.data = (&quot;&quot;, &quot;&quot;) }
+
+const My_2_elem = (
+  mut data:[2]String = (&quot;&quot;, &quot;&quot;),
+  const init = [my_2_elem_init_xv, my_2_elem_init_copy, my_2_elem_init_default]
+)
+
+mut v:My_2_elem = nil          // init_default
+mut x:My_2_elem = (1, &quot;hello&quot;) // init_xv: data[1] = &quot;hello&quot;
+mut w:My_2_elem = x            // init_copy
+
+v.data[0] = &quot;world&quot;            // plain structural write
+
+cassert(v.data == (&quot;world&quot;, &quot;&quot;))
+cassert(w.data[1] == &quot;hello&quot;)
+
+const z = w                    // plain structural copy, no hook involved
+cassert(z equals w)</code></pre></div>
+<p>A nested tuple field can have its own <code>init</code>; computed views of hidden fields
+are explicit <code>comb</code> methods.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Some_obj = (
+  mut a1:String = nil,
+  mut a2 = (
+    mut _val:U32 = nil,                        // hidden field
+    comb init(ref self, x) { self._val = x + 1 },
+    comb val(self) -&gt; (r) { r = self._val + 100 }
+  ),
+  comb init(ref self, a, b) {                  // constructor
+    self.a1 = a
+    self.a2._val = b
+  }
+)
+
+mut x:Some_obj = (a=&quot;hello&quot;, b=3)
+
+assert(x.a1 == &quot;hello&quot;)
+assert(x.a2.val() == 103)  // explicit method call; reads are never intercepted</code></pre></div>
+<p>Since there is no read hook, typecast-style views are also explicit methods,
+dispatched by name at the call site:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb my_obj_to_string(self) -&gt; (r:String) { r = String(self.val) }
+comb my_obj_to_bool(self)   -&gt; (r:Bool)   { r = self.val != 0 }
+const My_obj = (
+  ,mut val:U32 = 0
+  ,const to_string = my_obj_to_string
+  ,const to_bool   = my_obj_to_bool
+)
+
+mut s:My_obj = nil
+s.val = 100
+const r1:String = s.to_string()
+const r2:Bool   = s.to_bool()</code></pre></div>
+<h3 id="attribute-access-in-init">Attribute access in init<a class="headerlink" href="#attribute-access-in-init" title="Permanent link">&para;</a></h3>
+<p>The <code>init</code> method can also access attributes:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut obj1::[attr1] = (
+  ,mut data:Signed = nil
+  ,comb init(ref self, v) {
+    if v.[attr2] {
+      self.data.[attr3] = 33
+    }
+    cassert(self.[attr1])
+  }
+)</code></pre></div>
+<h3 id="default-init-value">Default init value<a class="headerlink" href="#default-init-value" title="Permanent link">&para;</a></h3>
+<p>All variable declarations need an explicit assigned value. For complex tuple
+types, constructing with no arguments (<code>nil</code> or <code>T()</code>) triggers the no-arg
+<code>init</code> overload below.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const fint:Signed  = 0
+cassert(fint == 0)
+
+mut fbool:Bool = false
+cassert(!fbool)
+
+comb tup_init_default(ref self) { // no-argument overload
+  cassert(self.v == &quot;&quot;)
+  self.v = &quot;empty33&quot;
+}
+comb tup_init_v(ref self, v) {
+  self.v = v
+}
+const Tup = (
+  ,mut v:String = &quot;&quot;    // default to empty
+  ,const init = [tup_init_default, tup_init_v]
+)
+
+mut x:Tup = nil
+cassert(x.v == &quot;empty33&quot;)
+
+mut x2:Tup = &quot;Padua&quot;
+cassert(x2.v == &quot;Padua&quot;)
+
+mut y = Tup()
+cassert(y.v == &quot;empty33&quot;)
+
+mut y2 = Tup(&quot;ucsc&quot;)
+cassert(y2.v == &quot;ucsc&quot;)</code></pre></div>
+<h3 id="arraytuple-access">Array/Tuple access<a class="headerlink" href="#arraytuple-access" title="Permanent link">&para;</a></h3>
+<p>Array indexing reads and writes the underlying field directly. Custom indexed
+access is an explicit method; hidden fields (leading underscore) keep the
+representation private.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Point = (
+  ,mut _x:Signed = 0    // leading underscore: private to the tuple
+  ,mut _y:Signed = 0
+
+  ,comb init(ref self, x:Signed, y:Signed) {
+    self._x = x
+    self._y = y
+  }
+
+  ,comb get(self, idx:String) -&gt; (r:Signed) {
+    r = match idx {
+     == &#x27;x&#x27; { self._x }
+     == &#x27;y&#x27; { self._y }
+     else   { 0        }
+    }
+  }
+)
+
+const p:Point = (x=1, y=2)
+const q:Point = (1, 2)   // error: init&#x27;s &#x27;x&#x27; and &#x27;y&#x27; are both Signed, name them
+
+cassert(p.get(&#x27;x&#x27;) == 1 and p.get(&#x27;y&#x27;) == 2)
+cassert(p._x == 1) // error: _x is private outside the tuple</code></pre></div>
+<h2 id="comparisons">Comparisons<a class="headerlink" href="#comparisons" title="Permanent link">&para;</a></h2>
+<p><code>==</code> and <code>!=</code> compare tuple structure and field values. Named-field order
+does not affect equality. The ordered comparisons (<code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>)
+require integer operands; compare an object's integer fields explicitly.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const t1 = (const long_name:String = &quot;foo&quot;, const b = 33)
+const t2 = (const b = 33, const long_name:String = &quot;foo&quot;)
+cassert(t1 == t2)
+cassert(t1.b &lt; 40)</code></pre></div>
+<p>Methods named <code>eq</code>, <code>lt</code>, <code>to_string</code>, or <code>to_bool</code> are ordinary explicit
+methods. Operators and conversions do not dispatch to them. The <code>init</code>
+constructor and its overload lists remain supported.</p>
+<h2 id="external-c-calls-via-cpp">External (C++) calls via <code>cpp</code><a class="headerlink" href="#external-c-calls-via-cpp" title="Permanent link">&para;</a></h2>
+<p>External code is reached through <code>cpp</code>, a reserved keyword that behaves like
+<a href="../10-internals/"><code>import</code></a> (a comptime alias) but resolves to a C++ build
+target instead of a Pyrope file:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const gold = cpp(&quot;gcd_model&quot;)   // build edge: compile and link the `gcd_model` C++ unit</code></pre></div>
+<p>The string is a logical build-target name — the build config maps it to the
+actual source or library; it is not a filesystem path. Because <code>cpp</code> is a
+keyword, the toolchain extracts the exact set of C++ dependencies with a simple
+static scan, with no Pyrope evaluation.</p>
+<p><code>cpp</code> is the <em>only</em> way to reach external C++. The <code>__name</code> convention is now
+reserved for compiler intrinsics and basic gates (<code>__eq</code>, <code>__lt</code>, ...); it no
+longer doubles as a foreign-call escape hatch.</p>
+<h3 id="the-typed-interface-is-the-source-of-truth">The typed interface is the source of truth<a class="headerlink" href="#the-typed-interface-is-the-source-of-truth" title="Permanent link">&para;</a></h3>
+<p>A <code>cpp</code> unit carries no Pyrope signatures, so the interface is declared on the
+Pyrope side. That one declaration drives both the bit-accurate widths and the
+generated C++ header — the boundary is a generated contract, never matched by
+hand on both sides:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>type GcdModel = (
+  call_method1: comb(a:U8, b:U3) -&gt; (foo:U8, bar:U33),
+)
+
+const gold:GcdModel = cpp(&quot;gcd_model&quot;)</code></pre></div>
+<p>Each method is an ordinary typed lambda (<code>comb</code> is the common case — a pure
+function of its inputs). Width and signedness live in the Pyrope types; the C++
+side sees only <code>Slop&lt;N&gt;</code> — the simulation value type, fixed-width with every bit
+concrete (its width is <code>N</code>; the sign is applied by the generated glue per the
+declared type). Tuples flatten to scalar <code>Slop&lt;N&gt;</code> arguments using the same
+port-flattening as a module boundary.</p>
+<h3 id="generated-c-contract">Generated C++ contract<a class="headerlink" href="#generated-c-contract" title="Permanent link">&para;</a></h3>
+<p>From the type above, the toolchain emits the prototype to implement. Inputs are
+<code>const Slop&lt;N&gt;&amp;</code>; a single output returns a bare <code>Slop&lt;N&gt;</code> and a multi-output
+tuple returns a small struct. One object instance is created per binding, so a
+model may keep internal state across calls within a run:</p>
+<div class="highlight"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">gcd_model</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">call_method1_out</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Slop</span><span class="o">&lt;</span><span class="mi">8</span><span class="o">&gt;</span><span class="w"> </span><span class="n">foo</span><span class="p">;</span><span class="w"> </span><span class="n">Slop</span><span class="o">&lt;</span><span class="mi">33</span><span class="o">&gt;</span><span class="w"> </span><span class="n">bar</span><span class="p">;</span><span class="w"> </span><span class="p">};</span>
+<span class="w">  </span><span class="n">call_method1_out</span><span class="w"> </span><span class="nf">call_method1</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Slop</span><span class="o">&lt;</span><span class="mi">8</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Slop</span><span class="o">&lt;</span><span class="mi">3</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+<span class="p">};</span>
+</code></pre></div>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const arg1:U8 = 2
+const (foo, bar) = gold.call_method1(a=arg1, b=3)</code></pre></div>
+<h3 id="simulation-only-debug">Simulation only (debug)<a class="headerlink" href="#simulation-only-debug" title="Permanent link">&para;</a></h3>
+<p>A <code>cpp</code> call runs in simulation. It is called from a <code>test</code> block — which itself
+generates the simulation to run — and executes per cycle as a golden model,
+scoreboard, or reference checker. It is debug-only and elided from synthesis: it
+cannot drive a synthesizable signal, so the synthesized netlist carries no C++
+dependency. See <a href="../09-verification/#external-c-models">External C++ models</a>.</p>
+<p><code>cpp</code> is therefore a simulation-only build dependency — needed when building the
+simulator, never for synthesis. Typing the interface also catches argument and
+width mismatches early.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Calling C++ at compile time (elaboration-time configuration, e.g. reading a
+json file to pick parameters) is not exposed today. The natural extension is
+to attach <code>comptime</code> to the import — <code>comptime cpp("...")</code> — so its calls
+fold during elaboration and may feed synthesizable logic. Such a call would
+interface through <code>Dlop</code>, not <code>Slop&lt;N&gt;</code>: comptime values are
+arbitrary-precision and may carry unknown bits, so they lack the fixed-width,
+every-bit-concrete guarantees <code>Slop&lt;N&gt;</code> relies on (<code>Dlop</code> is the dynamic,
+three-valued equivalent). The compiler's <code>pass</code>/<code>cprop</code> already evaluates C++
+through <code>Dlop</code> internally; only the surface API is unsettled.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["search.suggest","navigation.sections","navigation.instant","navigation.indexes","navigation.top","toc.follow","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+  
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.min.js"></script>
+  
+      <script src="../../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      
+        <script src="../../javascripts/config.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js"></script>
+      
+    
+
+  </body>
+</html>

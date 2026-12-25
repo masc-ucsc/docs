@@ -1,0 +1,3578 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../06c-pipelining/">
+      
+      
+        <link rel="next" href="../07-typesystem/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.74">
+    
+    
+      
+        <title>Fluid Blocks - LiveHD and Pyrope</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CFira+Code:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/reference.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/pyrope-highlight.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="LiveHD and Pyrope" class="md-header__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LiveHD and Pyrope
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Fluid Blocks
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="LiveHD and Pyrope" class="md-nav__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    LiveHD and Pyrope
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LiveHD and Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../lhd/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lhd
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Lhd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/01-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semantic normalization before optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/02-regions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis decomposition and private preparation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/03-synthesis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Logic synthesis, technology mapping and timing context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/04-physical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The conditional physical implementation flow
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/05-incremental/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Incremental computation and reuse validity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/06-execution-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Simulation, verification and evidence boundaries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/80-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  References and algorithmic context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/90-maintenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintenance, provenance and documentation migration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Livehd
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Livehd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/00-intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/01-install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/02-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Usage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/03-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memory and concurrency
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/04-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  C++ API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/05-lgraph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LGraph
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/06-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/07-formal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/08-synth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis and timing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/10-bazel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bazel build
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/10b-3rdparty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3rd Party
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/11-pass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Pass
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/12-github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GitHub Guide
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/13-style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Coding Style
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Pyrope
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-hwdesign/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hardware Design
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01b-quick_intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Intro to Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Basic syntax
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tuples
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variables and types
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04b-attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Attributes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-assert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05b-statements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Statements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lambdas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06b-instantiation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instantiation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06c-pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fluid Blocks
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fluid Blocks
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#motivation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Motivation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tokens-valid-and-retry" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tokens: valid and retry
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fluid-lambdas-fluid" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fluid Lambdas (<code>fluid</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-fluid-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The fluid rules
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The fluid rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#checking-without-waiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Checking without waiting
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#holding-a-transaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Holding a transaction
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#try-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>try</code> blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-in-a-fluid-block" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        State in a fluid block
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calling-fluid-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Calling fluid blocks
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Calling fluid blocks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#raw-fluid-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raw fluid blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#storage-is-explicit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Storage is explicit
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Storage is explicit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-fluid-stage-in-a-mod" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A fluid stage in a <code>mod</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clear" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clear
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pipe-inside-a-fluid-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>pipe</code> inside a fluid path
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#protocol-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Protocol checks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relation-to-optional-valid" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Relation to Optional Valid
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relation-to-pipe-stagen-and-n" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Relation to <code>pipe</code>, <code>stage[N]</code>, and <code>@[N]</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lowering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lowering
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#testing-fluid-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Testing fluid code
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Testing fluid code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#randomized-harness-simfuzz" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Randomized harness (<code>sim.fuzz.*</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#random-fluid-flop-delay-simfluidjitter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Random fluid-flop delay (<code>sim.fluid.jitter</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-typesystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Type system
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07b-structtype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Structural Typing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-memories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope std lib
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extended Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09b-simquery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Querying a simulation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Internals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10b-vslang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  vs Other Languages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope Standard Library
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-tbd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Implementation status (TBD)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-formal_contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21-deprecated/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated or Future
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../22-deprecated_pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#motivation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Motivation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tokens-valid-and-retry" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tokens: valid and retry
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fluid-lambdas-fluid" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fluid Lambdas (<code>fluid</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-fluid-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The fluid rules
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The fluid rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#checking-without-waiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Checking without waiting
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#holding-a-transaction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Holding a transaction
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#try-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>try</code> blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-in-a-fluid-block" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        State in a fluid block
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calling-fluid-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Calling fluid blocks
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Calling fluid blocks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#raw-fluid-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raw fluid blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#storage-is-explicit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Storage is explicit
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Storage is explicit">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-fluid-stage-in-a-mod" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A fluid stage in a <code>mod</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clear" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clear
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pipe-inside-a-fluid-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>pipe</code> inside a fluid path
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#protocol-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Protocol checks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relation-to-optional-valid" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Relation to Optional Valid
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relation-to-pipe-stagen-and-n" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Relation to <code>pipe</code>, <code>stage[N]</code>, and <code>@[N]</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lowering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lowering
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#testing-fluid-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Testing fluid code
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Testing fluid code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#randomized-harness-simfuzz" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Randomized harness (<code>sim.fuzz.*</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#random-fluid-flop-delay-simfluidjitter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Random fluid-flop delay (<code>sim.fluid.jitter</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="fluid-blocks">Fluid Blocks<a class="headerlink" href="#fluid-blocks" title="Permanent link">&para;</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Implementation status</p>
+<p>LiveHD lowers <code>fluid</code> lambdas with a combinational handshake: the
+inferred valid/retry, <code>try</code>/<code>else</code>, the <code>x.[retry] = ...</code> and
+<code>o.[valid] = ...</code> overrides, calls from <code>mod</code> and <code>fluid</code>, generic
+fluid lambdas, raw fluid blocks (<code>fluidcheck=false</code>), fluid storage
+(<code>fluid stage[N]</code> in a <code>fluid</code> body, a <code>mod</code> or a raw fluid block, a
+tuple payload included) and a <code>pipe</code> inside a fluid path
+(<code>stage[N] r = p(…)</code>) (task <code>3f-fluid</code>, subtasks E, F, FM, G, L and M),
+and the randomized harness and fluid-flop jitter of <code>lhd sim</code>
+(<a href="#testing-fluid-code">Testing fluid code</a>, subtask I).
+Still TBD, and marked so below: fluid attributes and some protocol
+checks. See <a href="../15-tbd/">Implementation status</a>. The rules on this page were settled on
+2026-11-27 and replace the earlier draft, in which retry was always written
+by hand.</p>
+</div>
+<h2 id="motivation">Motivation<a class="headerlink" href="#motivation" title="Permanent link">&para;</a></h2>
+<p><code>comb</code>, <code>pipe</code>, and <code>mod</code> describe static dataflow and static cycle
+relationships. A <code>pipe</code> result is available at a known latency, and <code>@[N]</code>
+checks that a value is aligned to a known cycle.</p>
+<p>A <strong>fluid</strong> block is different. It describes a stream of transactions
+(<em>tokens</em>) where each input and output has a valid/retry handshake. The
+latency of a transaction may stretch because an internal unit is busy or
+because a downstream consumer applies backpressure. A fluid block is
+<em>latency-insensitive</em>: its results do not depend on how many cycles any
+stage takes, only on the order of the tokens it sees.</p>
+<p>A typical example is a floating-point unit in a CPU. The CPU presents an
+operation when it can issue one. The FPU may retry the request when a long
+operation such as square root is already running. Later, when a result is
+ready, the CPU or scoreboard may retry the response if writeback is blocked.</p>
+<p>This is not a <code>pipe@[1..]</code> case. <code>@[N]</code> is a static cycle-alignment type
+check; fluid availability is dynamic and protocol-driven.</p>
+<h2 id="tokens-valid-and-retry">Tokens: valid and retry<a class="headerlink" href="#tokens-valid-and-retry" title="Permanent link">&para;</a></h2>
+<p>Every lambda kind handles tokens; the kinds differ in what they promise
+about latency and backpressure:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Latency promise</th>
+<th>Output may be retried</th>
+<th>Storage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>comb</code></td>
+<td>0</td>
+<td>same stage as the caller</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>pipe[N]</code></td>
+<td>exactly <code>N</code></td>
+<td>never</td>
+<td>one register and a valid bit per stage (plus explicit <code>reg</code>)</td>
+</tr>
+<tr>
+<td><code>fluid</code></td>
+<td>none (latency-insensitive)</td>
+<td>yes</td>
+<td>explicit (<code>fluid stage</code>, <code>stage</code>, <code>reg</code>)</td>
+</tr>
+<tr>
+<td><code>mod</code></td>
+<td>per output, <code>@[N]</code></td>
+<td>raw wires</td>
+<td>explicit (<code>stage</code>, <code>fluid stage</code>, <code>reg</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Two independent bits describe a token on a port <code>x</code>:</p>
+<ul>
+<li><code>x.[valid]</code> goes from producer to consumer: the payload is meaningful
+  this cycle. It is the same inferred bit every Pyrope value has (see
+  <a href="../04-variables/#optional">Optional</a>); the <code>if</code> around an assignment or a
+  call sets it.</li>
+<li><code>x.[retry]</code> goes from consumer to producer: backpressure (<code>!ready</code> — the
+  consumer cannot accept a token this cycle; if <code>x.[valid]</code> holds, keep the
+  payload stable and present it again). <code>.[valid]</code> and <code>.[retry]</code> are
+  independent signals — any combination of the two is legal, so <code>x.[retry]</code>
+  may be <code>true</code> even when <code>x.[valid]</code> is <code>false</code>. A stall is retry; it is
+  never expressed by making a condition false.</li>
+<li><code>x.[fire]</code> is shorthand for <code>x.[valid] and !x.[retry]</code>.</li>
+</ul>
+<p>Valid/retry is wire-compatible with valid/ready (<code>retry</code> is <code>!ready</code>). Retry
+is preferred over a "stop" that chains combinationally through the stages:
+the fluid register registers it (see <a href="#storage-is-explicit">Storage</a>).</p>
+<h2 id="fluid-lambdas-fluid">Fluid Lambdas (<code>fluid</code>)<a class="headerlink" href="#fluid-lambdas-fluid" title="Permanent link">&para;</a></h2>
+<p>A <code>fluid</code> lambda is a block whose inputs and outputs are transactional by
+default:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>type FpuReq = (
+  const state: U10 = nil,
+  const round: U2  = nil,
+  const op:    U7  = nil,
+  const src1:  U64 = nil,
+  const src2:  U64 = nil,
+)
+
+type FpuResp = (
+  const state:  U10 = nil,
+  const result: U64 = nil,
+  const icc:    U3  = nil,
+)
+
+fluid fpu(req:FpuReq) -&gt; (resp:FpuResp) {
+  // req and resp have payload fields plus .[valid], .[retry], and .[fire]
+  resp = (state=req.state, result=req.src1 + req.src2, icc=0)
+}</code></pre></div>
+<p>The payload is still the declared type. For tuple payloads, fields are
+accessed normally (<code>req.op</code>). The handshake belongs to the whole
+transaction, not to each field.</p>
+<h2 id="the-fluid-rules">The fluid rules<a class="headerlink" href="#the-fluid-rules" title="Permanent link">&para;</a></h2>
+<p>Inside a <code>fluid</code> body the handshake is <strong>inferred</strong> from where fluid values
+are read and written. The unit is the <em>stage</em>: the logic between stage
+registers (a body with no <code>stage</code> is one stage). Four rules, from the Liam
+model<sup id="fnref:liam"><a class="footnote-ref" href="#fn:liam">1</a></sup>, describe a stage:</p>
+<ul>
+<li><strong>Atomicity.</strong> A stage evaluates top to bottom. If it completes without
+  aborting, everything it touched updates together: every fluid output it
+  wrote becomes valid, every register it wrote updates, and every fluid
+  input it read is consumed.</li>
+<li><strong>Abortion.</strong> A stage aborts when it reads a fluid input that is not
+  valid, or writes a fluid output that is being retried.</li>
+<li><strong>Consumption.</strong> A valid input that the stage does not consume is retried,
+  so its producer holds it until it is consumed.</li>
+<li><strong>Isolation.</strong> An aborted stage consumes no input, produces no valid
+  output, and changes no register or memory.</li>
+</ul>
+<p>The compiler turns the rules into the handshake logic, evaluated in parallel
+with the data path:</p>
+<div class="highlight"><pre><span></span><code>abort       = (some input read and not valid) or (some output written and retried)
+out.[valid] = written and not abort   (out's own retry does not count as an abort)
+in.[retry]  = abort or not read       (in's own missing valid does not count as an abort)
+reg write   = written and not abort
+</code></pre></div>
+<p>"Does not count" holds everywhere in the stage: an output's valid is computed
+with its own retry taken as false, also inside the abort of a <code>try</code> whose
+<code>else</code> arm the stage would run instead (see <a href="#try-blocks"><code>try</code> blocks</a>).</p>
+<p>A tuple output is one token. It is written when the whole tuple is assigned,
+or when every field the stage writes by a field path (<code>r.p = ...</code>) is
+written: a field written only on some paths leaves the token unwritten on the
+others, so it never leaves with an undefined field. Its handshake belongs to
+the whole port: <code>r.p.[valid] = c</code> or <code>a.p.[retry] = c</code> on a field of a fluid
+port is an error (<code>fluid-handshake-field</code>), in a raw fluid block too.</p>
+<p>The two handshake wires of a port never depend on each other inside the block:</p>
+<ul>
+<li>An output's valid never depends on its own retry: a retried output stays
+  presented and simply does not move (it fires when <code>valid and !retry</code>, which
+  is the same with or without that term).</li>
+<li>An input's retry never depends on its own valid: it says whether the stage
+  could take a token on that input now, and with no token present it changes
+  nothing. What the compiler leaves out is the abort the missing valid
+  would cause.</li>
+<li>Reading a handshake attribute is an observation: <code>x.[valid]</code>,
+  <code>x.[retry]</code> and <code>x.[fire]</code> never read the payload, so a statement that
+  only tests one consumes nothing, and the inferred handshake never depends
+  on such a test of the port's own other wire. A body that tests
+  <code>i.[valid]</code> itself (an optional input, <code>if a.[valid] { r = a } else {
+  r = 0 }</code>) has its retry evaluated as if <code>a</code> were valid (<code>a_retry =
+  r_retry</code> there), and a body that tests <code>o.[retry]</code> (<code>if o.[retry] { }
+  else { o = a }</code>) has its output valid evaluated as if <code>o</code> were not
+  retried (<code>o_valid = a_valid</code>). A priority merge (<code>if a.[valid] { o = a }
+  elif b.[valid] { o = b }</code>) gives <code>a_retry = o_retry</code> and <code>b_retry =
+  a_valid or o_retry</code>.</li>
+<li>The same holds at a call boundary: a fluid call result is a token the body
+  consumes, so the retry the body answers into the call is evaluated with the
+  result's own valid as 1 (<code>fluid m = finc(a); if m.[valid] { o = m } elif
+  b.[valid] { o = b }</code> gives <code>a_retry = o_retry</code>, as when <code>a</code> is tested
+  directly). The observation is structural, on the combinational logic of
+  the body itself: a test that passes through a call (a <code>comb</code> helper fed
+  <code>a.[valid]</code>, whose result picks the token) is opaque to it, so there the
+  retry keeps the valid term (correct, only more conservative while no token
+  is present). Test the attribute directly to get the plain form.</li>
+<li>An explicit <code>i.[retry] = c</code> is the author's and is set independently of
+  any valid; the common pass-through copies an output's back pressure to the
+  inputs, <code>a.[retry] = o.[retry]</code>. (Inside it too, <code>a.[valid]</code> reads as
+  true: an input's retry never depends on its own valid.)</li>
+</ul>
+<p>This keeps the boundary free of combinational loops: a producer's valid never
+waits on the retry its consumer derives from that valid, and a block that only
+passes tokens through adds no path from valid to retry. Two outputs of one
+stage still see each other's retry, so a token never leaves through one while
+the stage aborts, and the inputs of a join still see each other's valid. Two
+outputs written only in different arms of one <code>if</code>/<code>elif</code>/<code>else</code> or
+<code>match</code> (a switch) never are both written, so neither valid depends on the
+other's retry (likewise an input's retry on the terms of a write in another
+arm than its read): a switch whose outputs meet again in a merge closes no
+loop.</p>
+<p>The simplest block passes the handshake straight through, and a block that
+reads two inputs is a join: it fires only when both are present.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid finc(a:U8) -&gt; (r:U9) {
+  r = a + 1          // r.[valid] = a.[valid];  a.[retry] = r.[retry]
+}
+
+fluid fadd(a:U8, b:U8) -&gt; (s:U9) {
+  s = a + b          // waits for both; an input that arrived early is held
+}</code></pre></div>
+<p>A join of two tokens that are never present together never fires. The
+compiler warns (<code>fluid-join-exclusive</code>) when a stage reads two outputs of one
+fluid call directly (not under an <code>if</code> that tests that output's own
+<code>.[valid]</code>) and the callee writes them in different arms; read such outputs
+in a merge (<code>if a.[valid] { … } elif b.[valid] { … }</code>). A token that goes
+through a fluid stage or another fluid unit first may be held there and meet a
+later token of the other output, so that join can fire and is not warned.</p>
+<p>Control flow decides which inputs are read, so the same rules give a switch.
+Only the selected input is consumed; the other one is held:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid switch(s:Bool, a:U32, b:U32) -&gt; (o:U32) {
+  if s {
+    o = a            // consumes s and a; b is not read, so it is held
+  } else {
+    o = b            // consumes s and b
+  }
+}</code></pre></div>
+<p>What counts as a read is decided where the statement runs:</p>
+<ul>
+<li>A statement reads every fluid input its expressions name. An <code>if</code>/<code>elif</code>
+  chain reads each condition only where the earlier conditions are false, and
+  its arms run under their conditions. An <code>if</code> or <code>match</code> used as an
+  <em>expression</em> (<code>x = if c { a } else { b }</code>) reads the inputs of all its
+  arms; write an <code>if</code> statement to consume selectively.</li>
+<li>An attribute read (<code>a.[valid]</code>, <code>a.[bits]</code>) never reads the payload.</li>
+<li>A fluid input cannot be assigned (<code>fluid-input-write</code>); copy it into a
+  <code>mut</code> first.</li>
+<li>A fluid call result the stage never reads is not consumed: its retry is
+  held, so the token handed to the callee stays where it is.</li>
+</ul>
+<p>A designer reasons about a stage in sequential terms ("it gets to this line
+and waits"), while the generated logic is parallel. The rules also remove a
+class of bugs of hand-written handshakes: invalid data taken as valid, and a
+retried token overwritten.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The wait applies only inside <code>fluid</code> bodies. In <code>comb</code>, <code>pipe</code> and
+<code>mod</code> code, reading an invalid value is an error, never a wait (see
+<a href="../04-variables/#reading-an-invalid-value">Reading an invalid value</a>).
+A <code>mod</code> that binds fluid values handles the raw handshake itself: it
+tests <code>.[valid]</code> or <code>.[fire]</code> and drives <code>.[retry]</code>
+(see <a href="#calling-fluid-blocks">Calling fluid blocks</a>).</p>
+</div>
+<h3 id="checking-without-waiting">Checking without waiting<a class="headerlink" href="#checking-without-waiting" title="Permanent link">&para;</a></h3>
+<p>Reading the handshake attributes never aborts (the other half of each
+handshake, an input's <code>.[retry]</code>, an output's <code>.[valid]</code> and <code>.[fire]</code> of
+either, is what the stage itself computes, so the stage cannot read it:
+<code>fluid-handshake-self</code>):</p>
+<ul>
+<li><code>x.[valid]</code> tells whether a token is present on an input.</li>
+<li><code>x.[retry]</code> tells whether an output is being pushed back.</li>
+</ul>
+<p>Because a fluid block may look at these bits and decide, the order in which
+tokens leave a block can depend on timing. This is deliberate: it is what
+lets an opportunistic merge or an out-of-order unit keep full throughput. A
+design must not assume an ordering it does not enforce.</p>
+<p>A merge with fixed priority reads only the input it selects, so the others
+are held:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid result_queue(add:AddResp, mul:MulResp, sqrt:SqrtResp, div:DivResp)
+  -&gt; (resp:FpuResp) {
+
+  // priority: add &gt; mul &gt; sqrt &gt; div
+  if add.[valid]    { resp = add_to_resp(add) }
+  elif mul.[valid]  { resp = mul_to_resp(mul) }
+  elif sqrt.[valid] { resp = sqrt_to_resp(sqrt) }
+  elif div.[valid]  { resp = div_to_resp(div) }
+  // if resp is retried the stage aborts, and the selected input is held too
+}</code></pre></div>
+<h3 id="holding-a-transaction">Holding a transaction<a class="headerlink" href="#holding-a-transaction" title="Permanent link">&para;</a></h3>
+<p>The producer's half of a handshake cannot be written (<code>x.[valid]</code> of an
+input, <code>x.[retry]</code> of an output: <code>fluid-handshake-write</code>). The other half
+can be overridden, and the override holds only where it runs (the other paths
+keep the inferred value).</p>
+<p>The inferred handshake can be overridden, as valid can: an explicit
+<code>x.[retry] = cond</code> on an input, or <code>x.[valid] = cond</code> on an output, replaces
+the inferred value. It is allowed and never required. The override still obeys
+isolation: an aborted stage presents no valid output and consumes no input,
+whatever the override says (<code>o.[valid] = a != 0</code> waits for <code>a</code> like any read
+of <code>a</code>, and <code>x.[retry] = false</code> takes <code>x</code> only when the stage completes). An
+output's valid is not overridden inside the <code>else</code> arm of a <code>try</code>
+(<code>fluid-valid-override-else</code>): that arm runs when the try aborts, possibly
+because the output is retried.</p>
+<p>The override is how a stage looks at a token without consuming it. A decode
+stage that must wait for a hazard to clear:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid decode(tok:FetchTok) -&gt; (out:DecodeTok) {
+  if raw_hazard(tok.inst) {
+    tok.[retry] = true       // looked at, not consumed: tok stays for the next cycle
+  } else {
+    out = decode_inst(tok)
+  }
+}</code></pre></div>
+<p>A retried transaction costs no local storage: the producer keeps the payload
+stable while <code>valid and retry</code> holds. To use a transaction's data beyond the
+cycle where it is consumed, capture what is needed into a <code>reg</code>.</p>
+<h3 id="try-blocks"><code>try</code> blocks<a class="headerlink" href="#try-blocks" title="Permanent link">&para;</a></h3>
+<p>An abort covers the whole stage unless a <code>try</code> block catches it. The
+statements of a <code>try</code> are atomic among themselves; if they abort, only they
+are undone, and the optional <code>else</code> runs instead.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid one2two(inp:U64) -&gt; (o1:U64, o2:U64) {
+  try {
+    o1 = inp                 // first choice
+  } else {
+    o2 = inp                 // taken when inp is valid but o1 is retried
+  }
+}
+
+fluid regfile(r1addr:U5, r2addr:U5, waddr:U5, wdata:U64) -&gt; (r1:U64, r2:U64) {
+  reg data:[32]U64 = nil
+  try { r1 = data[r1addr] }             // each port works on its own
+  try { r2 = data[r2addr] }
+  try { data[waddr] = wdata }
+}</code></pre></div>
+<p>When a <code>try</code> aborts, the <code>mut</code> variables and registers it wrote get back
+the values they had before it (a <code>wire</code> has no state and is not restored).
+Since a register reads its current (flop) value, a register or a fluid output
+written inside a <code>try</code> may not also be written before it in the same stage
+(<code>fluid-try-rewrite</code>, <code>fluid-try-output</code>), and a register is declared outside
+any <code>try</code> (<code>fluid-try-reg</code>). A memory or array written inside a <code>try</code> is not
+read after it in the same stage (<code>fluid-try-mem-read</code>): the write lands only
+when the try completes, while a later read follows program order. Outside a
+<code>fluid</code> lambda nothing aborts, so a <code>try</code> there is an error
+(<code>try-outside-fluid</code>).</p>
+<p>Without the three <code>try</code> blocks the register file would be one atomic stage:
+no read could happen unless a write was requested in the same cycle. Putting
+both reads in one <code>try</code> would instead guarantee that the two values are
+produced in the same cycle. <code>try</code> adds no capability over testing <code>.[valid]</code>
+and <code>.[retry]</code> by hand; it removes the need to work out what must be tested.</p>
+<h2 id="state-in-a-fluid-block">State in a fluid block<a class="headerlink" href="#state-in-a-fluid-block" title="Permanent link">&para;</a></h2>
+<p>Registers and memories never cause an abort, but their writes obey
+isolation: a write inside an aborted stage does not happen. State therefore
+stays in step with the tokens. A read of a memory after a write in the same
+stage still sees that write (program order, see
+<a href="../08-memories/">Memories</a>): the read matters only when the stage completes,
+so the forwarded value never waits on the stage's own handshake.</p>
+<p>An in-flight operation is held in an <em>empty register</em>: a register declared
+with <code>= nil</code> starts invalid, a valid write fills it, and writing <code>nil</code>
+empties it (see <a href="../04-variables/#registers-and-valid">Registers and valid</a>).
+Its <code>.[valid]</code> is the "busy" bit, so no separate flag is needed:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid div(req:DivReq) -&gt; (resp:DivResp) {
+  reg op:DivState = nil            // empty after reset or clear
+
+  if op.[valid] {
+    if op.done {
+      resp = result(op)            // aborts, so op is kept, while resp is retried
+      op   = nil
+    } else {
+      op = advance(op)
+    }
+  } else {
+    op = start(req)                // consumes req; while busy, req is not read and is held
+  }
+}</code></pre></div>
+<p>A fluid block has work in a cycle only if an input token is valid or one of
+its registers holds a valid token. Clock gates and simulation skipping are
+derived from that fact. In <code>lhd sim</code> the skipping is a speed option,
+<code>--set sim.tune.region=off|on|auto</code> (default <code>auto</code>): the logic only a
+token-guarded register needs becomes token-region kernels that the simulator
+calls only while the token valid holds, with no check of the data they read.
+The simulated values are the same with every setting.</p>
+<h2 id="calling-fluid-blocks">Calling fluid blocks<a class="headerlink" href="#calling-fluid-blocks" title="Permanent link">&para;</a></h2>
+<p>A <code>fluid</code> call is bound with a <code>fluid</code> declaration. Inside a <code>fluid</code> body the
+caller is a stage like any other: reading the result waits for it.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid fmadd(a:FpIn, b:FpIn, c:FpIn) -&gt; (r:FpOut) {
+  fluid (p=r) = fmul(a, b)         // p is the token on fmul&#x27;s output r
+  fluid (s=r) = fadd_fp(p, c)      // a join of p and c
+  r = s
+}</code></pre></div>
+<p><code>fluid p = f(…)</code> assigns the call's value to <code>p</code>, as <code>const p = f(…)</code> does,
+and makes sure <code>p</code> is the output of a fluid flop: when <code>f</code> is a <code>fluid</code>
+lambda nothing is added, and when <code>f</code> is a <code>comb</code> it becomes a fluid comb
+with one fluid-flop stage, exactly <code>fluid stage[1] p = f(…)</code>. A one-output call whose output is a tuple binds that tuple, for every callee
+kind (<a href="../06-functions/#binding-return-values">Binding return values</a>): <code>p.v</code>
+reads its field and <code>p</code> is handed whole to another call (the instance spelling
+<code>p.r.v</code> is an error, <code>call-value-field</code>). The conversion applies to a <code>comb</code>
+defined in the same file or in the unit it is imported from (<code>const f =
+import("lib.f")</code>, or <code>lib.f(…)</code>). (TBD: a <code>comb</code> reached through a re-export
+is not seen; that binding is an error, <code>fluid-bind-not-fluid</code>: write
+<code>fluid stage[1] p = f(…)</code>.)</p>
+<p>A <code>mod</code> is not a stage and never waits. It creates the request with an
+ordinary conditional assignment, whose path condition is the token's valid,
+and handles the response handshake itself:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod cpu(issue_fpu:Bool, rd_state:U10, round:U2, op:U7, rs1:U64, rs2:U64,
+        other_stall:Bool, writeback_blocked:Bool) -&gt; (stall:Bool@[0]) {
+  reg regfile:[1024]U64 = nil
+  fluid mut fpu_req:FpuReq = nil
+
+  if issue_fpu {
+    fpu_req = (state=rd_state, round=round, op=op, src1=rs1, src2=rs2)
+  }                                  // fpu_req.[valid] is issue_fpu
+
+  fluid (fpu_resp=resp) = fpu(fpu_req)
+
+  // The CPU must account for request retry when issuing or the operation could be lost
+  // (fpu_req.[retry] is independent of valid, so it may be true while idle).
+  stall = (issue_fpu and fpu_req.[retry]) or other_stall
+
+  fpu_resp.[retry] = writeback_blocked
+
+  if fpu_resp.[fire] {
+    regfile[fpu_resp.state] = fpu_resp.result
+  }
+}</code></pre></div>
+<p>The following is rejected (<code>fluid-call-unbound</code>), as is a fluid call used
+inline (<code>o = fpu(fpu_req)</code>): its handshake would be dropped.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const fpu_resp = fpu(fpu_req)  // ERROR: fluid call result must be fluid</code></pre></div>
+<p>Each output of a fluid lambda is its own token. A callee with several
+outputs is bound one name per output (<code>fluid (o1, o2) = one2two(x)</code>, or
+<code>fluid (a=o1, b=o2) = ...</code> to rename); inside a <code>fluid</code> body that is the only
+form, and in a <code>mod</code> a single name also works, with the handshake per output
+(<code>t.o1.[retry] = c</code>, <code>t.o2.[fire]</code>; <code>t.[retry]</code> is <code>fluid-multi-output</code>). A
+renamed output is the token itself, also when it is a tuple: in a <code>mod</code>,
+<code>fluid (r=resp) = f(x)</code> binds <code>r</code> to <code>resp</code>, so <code>r.[retry] = busy</code>,
+<code>r.[valid]</code>, <code>r.[fire]</code> and <code>r.data</code> follow it. A
+response that is never read still has its <code>.[retry]</code> honoured.</p>
+<p>A fluid call is unconditional: the instance always exists and the handshake
+says when a token moves (<code>fluid-call-conditional</code>); put the <code>if</code> around the
+request's assignment instead. Inside a <code>fluid</code> body each data argument is a
+fluid input of the caller or the result of another fluid call, and its token
+is handed over whole: the stage does not read it and nothing else may
+consume it (<code>fluid-token-shared</code>, also for a <code>fluid mut</code> of a <code>mod</code> handed to
+two calls). A data argument passed by name (<code>f(a=x)</code>) follows the same rules
+as a positional one; only <code>Clock</code>, <code>Reset</code> and <code>Clear</code> ports take side
+signals, and a side-signal argument (<code>clear=k</code>, <code>clock=c</code>) carries no token:
+its source never gains a valid (a <code>reg k = nil</code> feeding a <code>clear=</code> stays a
+raw register). A value the stage computes reaches a
+fluid call through a <code>fluid stage</code>: <code>fluid stage[1] t = a + 1</code> stores it,
+and <code>fluid r = f(t)</code> hands the stored token over whole (<code>t</code> is then not read by
+any stage). A <code>fluid mut</code> inside a <code>fluid</code> body is not supported
+(<code>fluid-mut-in-fluid</code>): a token the stage computes and hands to a call whose
+result the same stage reads would close a valid/retry loop through the
+callee. In a
+<code>mod</code>, <code>fluid mut x:T = nil</code> is an ordinary <code>mut</code> whose valid is the path
+condition of its assignments, <code>x.[retry]</code> after the call reads the callee's
+retry, and a response whose <code>.[retry]</code> is never written is always accepted.
+The request's valid is that path condition and nothing else: assigning a
+value makes it valid, <code>x = nil</code> empties it, an explicit <code>x.[valid] = c</code>
+overrides it in program order (also after an unconditional <code>x = v</code>), and a
+token assigned whole (another <code>fluid mut</code>, a fluid call result, a fluid
+input) moves with its own valid and its payload's. An if or match expression
+assigned whole is its statement form: <code>x = if c { v } else { nil }</code> is
+<code>if c { x = v } else { x = nil }</code> (valid = c), so a <code>nil</code> arm empties the
+request. A plain value that happens to be <code>nil</code> (<code>x = p</code> with an empty
+<code>p</code>) is a value: the request is valid and its payload invalid. The valid
+of the payload is not part of it. An invalid part of the payload is a
+don't-care for the hardware, and the payload commits where the call takes the
+request: while the request is valid, an invalid payload is the
+<a href="../04-variables/#reading-an-invalid-value">invalid-read</a> error (a compile
+error when provable, otherwise a simulation error). So a payload read from a
+raw pipeline register still starts the callee:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>reg ex:(x:U8, y:Bool) = nil   // written per field: its shared valid never rises
+ex.x = d
+ex.y = have
+fluid mut a:U8 = nil
+if ex.y { a = ex.x }          // valid = ex.y; the payload is only checked
+fluid s = slowinc(a)</code></pre></div>
+<p><code>fluid</code> calls are allowed only inside <code>mod</code> and <code>fluid</code> lambdas, and a <code>fluid</code>
+lambda may not instantiate <code>mod</code>:</p>
+<ul>
+<li><code>comb</code> may only instantiate <code>comb</code> (a fluid call is <code>fluid-call-from-comb</code>).</li>
+<li><code>pipe</code> may instantiate <code>comb</code> and <code>pipe</code> (via <code>stage[N]</code>; a fluid call is
+  <code>fluid-call-from-pipe</code>).</li>
+<li><code>fluid</code> may instantiate <code>comb</code>, <code>pipe</code> (via <code>stage[N]</code>, see
+  <a href="#pipe-inside-a-fluid-path"><code>pipe</code> inside a fluid path</a>), and <code>fluid</code> — not
+  <code>mod</code>, unless it is a <a href="#raw-fluid-blocks">raw fluid block</a>
+  (<code>::[fluidcheck=false]</code>).</li>
+<li><code>mod</code> may instantiate <code>comb</code>, <code>pipe</code>, <code>fluid</code>, and <code>mod</code>.</li>
+</ul>
+<p>The <code>fluid</code>-inside-<code>fluid</code> rule is needed for hierarchy. A large unit such as
+an FPU can contain internal stages, arbiters, result queues, and other
+fluid sub-blocks while exposing one fluid request/response interface.</p>
+<h3 id="raw-fluid-blocks">Raw fluid blocks<a class="headerlink" href="#raw-fluid-blocks" title="Permanent link">&para;</a></h3>
+<p>A <code>fluid</code> body may not instantiate a <code>mod</code>. A <code>mod</code> promises cycles, not
+tokens, and inside an inferred stage nothing says whether it should run or
+freeze when the stage aborts. The escape hatch is a lambda attribute, in the
+family of <a href="../04b-attributes/#timecheck-timing-check-escape-hatch"><code>timecheck</code></a>
+and <a href="../04b-attributes/#validcheck-invalid-read-opt-out"><code>validcheck</code></a>:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid div_ip::[fluidcheck=false](req:DivReq) -&gt; (resp:DivResp) {
+  // any mod, also one read from Verilog; it runs every cycle
+  const m = ext_div(start=req.[valid], a=req.a, b=req.b, pop=!resp.[retry])
+
+  req.[retry]  = !m.ready          // the body drives the handshake itself
+  resp         = (q=m.q, tag=m.tag)
+  resp.[valid] = m.done
+}</code></pre></div>
+<p><code>::[fluidcheck=false]</code> keeps the fluid <strong>interface</strong> and turns the fluid
+rules off for the <strong>body</strong>:</p>
+<ul>
+<li><strong>Outside, it is an ordinary fluid block.</strong> Each port is a payload with
+  valid and retry, a call is bound with <code>fluid</code>, and the stages of its
+  callers wait on it like on any other.</li>
+<li><strong>Inside, nothing is inferred and nothing waits.</strong> The body follows the
+  <code>mod</code> rules for fluid values: it tests <code>.[valid]</code>, <code>.[retry]</code> and
+  <code>.[fire]</code>, and it drives the <code>.[retry]</code> of its inputs and the <code>.[valid]</code> of
+  its outputs itself. There is no stage to abort, so a <code>try</code> block is an
+  error there.</li>
+<li><strong>It may instantiate whatever a <code>mod</code> may</strong>: a <code>mod</code>, a unit read from
+  Verilog, a <code>pipe</code>. An instance runs every cycle unless the body calls it
+  under a condition.</li>
+<li><strong>The author owes the protocol</strong>: no token lost or duplicated, a payload
+  stable while valid and retry both hold, and a retry that does not depend
+  combinationally on the fire of the same port. The block can be tested from
+  outside like any fluid block (see <a href="#testing-fluid-code">Testing fluid code</a>).</li>
+<li><strong>The handshake it drives is an ordinary value of the body.</strong> A write
+  under an <code>if</code> keeps its path condition and the last write wins, as for a
+  <code>mut</code>; a read of the half the body drives (<code>req.[retry]</code>,
+  <code>resp.[valid]</code>, and <code>.[fire]</code> of either port) sees what the body wrote
+  so far. An input whose <code>.[retry]</code> is never written is held (retry stays
+  1), and an output whose <code>.[valid]</code> is never written is never valid. The
+  other half of each port belongs to the peer: writing <code>req.[valid]</code> or
+  <code>resp.[retry]</code> is an error (<code>fluid-handshake-write</code>).</li>
+<li><strong>A half the body never writes reads the live handshake</strong>, as in a <code>mod</code>.
+  An input handed whole to a fluid call (<code>fluid s = f(req)</code>) has the
+  callee's retry, so <code>req.[retry]</code> and <code>req.[fire]</code> read it (after the
+  call: a read before it is <code>fluid-retry-read-order</code>); any other input
+  reads as held. An output whose valid is never written reads <code>false</code>.</li>
+<li><strong>The ports stay fluid</strong>: a fluid input cannot be assigned
+  (<code>fluid-input-write</code>), and a <code>fluid mut</code> of the body is a fluid name a
+  fluid call may take, with the path condition of its assignment as its
+  valid (the <code>mod</code> rule).</li>
+<li><strong>The invalid-read check still applies</strong>, as in a <code>mod</code>; add
+  <code>validcheck=false</code> to turn that off too. A fluid output's payload commits
+  only while the <code>.[valid]</code> the body drives for it is high.</li>
+</ul>
+<p>Use it for the glue around an external or a legacy block. A unit that only
+needs state of its own stays an ordinary <code>fluid</code> with <code>reg</code>s, where the
+compiler writes the handshake.</p>
+<h2 id="storage-is-explicit">Storage is explicit<a class="headerlink" href="#storage-is-explicit" title="Permanent link">&para;</a></h2>
+<p>A <code>fluid</code> lambda boundary carries only the handshake, combinationally: no
+register is added at a port or at a call. Storage appears where the code
+asks for it with <code>fluid stage[N]</code> (<code>N &gt;= 1</code>), valid in both <code>fluid</code> and <code>mod</code>
+blocks:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid fbuf(a:U8) -&gt; (r:U8) {
+  fluid stage[1] t = a       // one fluid register
+  r = t
+}</code></pre></div>
+<p>On a fluid value, <code>fluid stage[N]</code> inserts <code>N</code> retry-aware registers. The default is the
+<em>fluid flop</em>, a two-entry buffer: it keeps one extra token so that retry is
+registered and never propagates combinationally from stage to stage. Where
+the fluid lambda itself shows that no retry can reach a stage (see the
+fluid flop below), it emits a single register and a valid bit, exactly like
+a <code>pipe</code> stage. A fluid stage without a type keeps its value's width and sign, like a
+<code>stage</code> (<code>fluid stage[1] t = a - 200</code> stores a negative value), but
+hands no declared type to a generic fluid call: write <code>fluid stage[1] t:U8 = …</code>
+there. An untyped fluid stage of a fluid call result (<code>fluid (r=o) = f(x)</code>,
+then <code>fluid stage[1] s = r</code>) takes the declared type of that output when
+<code>f</code> is a file-scope fluid lambda declared earlier in the same file (and no
+nested lambda reuses its name); otherwise a tuple payload needs its type
+written (<code>fluid stage[1] s:T = r</code>). The result of an imported fluid
+(<code>pkg.f(…)</code>) always needs it: its output types are not known while the file
+lowers (<code>fluid-stage-tuple</code>).</p>
+<p>A fluid stage splits the body into stages. Writing <code>t</code> is an output of the
+stage that computes it; reading <code>t</code> is an input of a later stage, and the
+fluid rules above (abortion, consumption, isolation) hold per stage: each
+stage commits, aborts and answers retry on its own, and a register updates
+under the commit of the stage that writes it. Which stage a statement
+belongs to follows from what it reads:</p>
+<ul>
+<li><code>fluid stage[N] t = e</code> written in stage <code>s</code> is read from stage <code>s + N</code> on.</li>
+<li>A statement belongs to the latest stage among the fluid stages and the
+  values it reads (stage 0 when none). A fluid input or a fluid call result
+  is consumed by the stage that reads it, and a call result is read from the
+  stage of its arguments on.</li>
+<li>Every write of a variable, an output or a register belongs to the latest
+  stage that writes it (so <code>r = 0</code> followed by <code>if t &gt; 3 { r = t }</code> writes
+  <code>r</code> in the stage of <code>t</code>). Registers and memories are state: any stage
+  reads them.</li>
+<li>A value computed in one stage is read by a later stage only through a
+  fluid stage (<code>fluid-stage-cross</code>): compute it in the later stage, or store
+  it in a fluid stage of its own (the later stage then joins the two tokens).
+  A token is consumed by one stage (<code>fluid-stage-split</code>).</li>
+<li>A variable is not written from a fluid stage that reads it
+  (<code>fluid-stage-cycle</code>: in <code>mut x = a; fluid stage[1] t = x; x = t</code> the
+  write of <code>x</code> would move the stage after itself); give the later value its
+  own name, or keep the state in a <code>reg</code>.</li>
+<li>Reading the handshake of a port (<code>a.[valid]</code>, <code>r.[retry]</code>, <code>.[fire]</code>)
+  reads no payload, so it ties a statement to no stage: <code>const run =
+  !r.[retry]</code> belongs to the stage of what else it reads (stage 0 when
+  nothing), not to the stage that writes <code>r</code>. Such a statement commits with
+  that stage, every cycle it commits: <code>if a.[valid] { wrap cnt += 1 }</code> alone
+  counts the cycles in which a token is presented on <code>a</code>, not the tokens a
+  later stage takes from <code>a</code>. To count tokens, count in the statement that
+  reads the token (<code>if a.[valid] { r = a; wrap cnt += 1 }</code>).</li>
+<li>A <code>fluid stage</code> sits at the top level of the body (<code>fluid-stage-conditional</code>),
+  declares one name (<code>fluid-stage-lvalue</code>) with a value
+  (<code>fluid-stage-value</code>) and has one literal depth from 1 to 1024
+  (<code>fluid-stage-count</code>); its name is not assigned again
+  (<code>fluid-input-write</code>). <code>t.[valid]</code> reads whether a token is stored.</li>
+<li>Its register attributes go to its fluid flops: <code>clock_pin</code> (the clock of
+  all four registers), <code>reset_pin</code> (the reset of both valids, and the
+  reset that retries the producer), <code>clear_pin</code> (<code>clear_pin=false</code> keeps
+  the unit's clear away) and <code>async</code>. Any other attribute, and
+  <code>reset_pin=false</code> (a valid always resets), is <code>fluid-stage-attr</code>.</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid fpipe(a:U8, b:U8) -&gt; (r:U11) {
+  fluid stage[1] x = a + 1      // stage 0: computes the token and stores it
+  fluid y = finc(x)             // the stored token handed whole to a fluid call
+  fluid stage[2] z = y          // two fluid flops: from stage 1 to stage 3
+  r = z + b                     // stage 3: a join of z and b
+}</code></pre></div>
+<p>The fluid flop is the <code>fflop</code> of the fluid repository (<code>USE_SELF_W2R1</code>):
+the payload register <code>t_q</code> and its shadow <code>t_shadow</code> (no reset), the valid
+<code>t_valid</code> and the shadow valid <code>t_shadow_valid</code> (reset, and emptied by a
+clear); the producer is retried while the shadow is full or reset is high
+(a clear never retries it: a token presented in the clear cycle is dropped,
+as <code>fflop.v</code> drops it).
+With <code>fflop=false</code> each payload register loads only when it holds a token
+next cycle (<code>t_q</code> when it is not resending and a token is pending,
+<code>t_shadow</code> when it captures a token the retry turns back), and a stage that
+never retries <code>t</code> keeps only <code>t_q</code> and <code>t_valid</code>; by default (below) the
+stage is <code>fflop.v</code> exactly.</p>
+<p>Every typed fluid stage is one instance of a generated mod that is exactly
+<code>fflop.v</code> (the default): both payload entries load
+every cycle they are free, so an absent token's payload is don't-care and only
+it can differ from the earlier lowering, and a shadow entry nothing can fill
+stays. <code>lhd pass fflop</code> turns each instance into one LGraph <code>Fflop</code> cell, the
+cell a Verilog <code>fflop</code> instance also becomes, so a Pyrope design and its
+Verilog twin pair fluid flop to fluid flop in <code>lhd pass semdiff</code> and
+<code>lhd lec</code>. The lambda attribute <code>fflop=false</code> (<code>fluid f::[fflop=false](…)</code>,
+also on a raw fluid block or a <code>mod</code>) keeps the register lowering described
+above for that body.</p>
+<p>Because fluid code is latency-insensitive, a tool may later merge two
+stages, split one, or move logic across them without changing the results.
+Such transformations start from the stages the source writes; the compiler
+never adds a stage on its own.</p>
+<p>Hand-written state uses ordinary registers (the <code>div</code> example above), and a
+deeper buffer is a queue written as a <code>fluid</code> lambda.</p>
+<p>A fluid stage may hold a tuple: the tuple is one token, its fluid flops copy
+it whole, and one valid covers every field (decision Q7). An untyped fluid
+stage of an input port, of a typed local (<code>const v:Pair = …</code>) or of an
+earlier fluid stage takes that type; a tuple literal, or an untyped local
+holding one, needs a declared type (<code>fluid stage[1] t:Pair = (x=a, y=b)</code>, else
+<code>fluid-stage-tuple</code>). A tuple whose field widths name a generic of the
+enclosing lambda (<code>(x:Unsigned(bits=W), …)</code>, a beat typed by a <code>sourceBits</code>
+generic) and a tuple bound to a type-valued generic (<code>T=Pair</code> of a
+<code>mod buf&lt;T&gt;</code> or a <code>fluid f&lt;T&gt;(din:T)</code>) are fluid payloads like any other. A plain <code>stage[N]</code> inside a
+<code>fluid</code> body that does not call a <code>pipe</code> is rejected (<code>fluid-plain-stage</code>),
+since its register would drop a token the next stage retries; a <code>pipe</code> is
+called through <code>stage[N]</code>, see the next section.</p>
+<h3 id="a-fluid-stage-in-a-mod">A fluid stage in a <code>mod</code><a class="headerlink" href="#a-fluid-stage-in-a-mod" title="Permanent link">&para;</a></h3>
+<p>A <code>mod</code> (and a <a href="#raw-fluid-blocks">raw fluid block</a>) drives the handshake
+itself, so a fluid stage there follows the mod rules of a fluid call. It
+stores a fluid name whole: a <code>fluid mut</code>, a fluid call result, another fluid
+stage, or in a raw block a fluid input (anything else is <code>fluid-stage-arg</code>):</p>
+<ul>
+<li><strong>The input side</strong> takes the stored token's valid (for a <code>fluid mut</code>, the
+  path condition of its assignments), and <code>x.[retry]</code> reads the stage's
+  retry, which is registered: the shadow entry is full, or reset is high.</li>
+<li><strong>The output side</strong> is the token <code>t</code>: <code>t.[valid]</code> says one is held,
+  <code>t.[retry] = c</code> holds it (a stage whose <code>.[retry]</code> is never written is
+  always accepted), <code>t.[fire]</code> is <code>t.[valid] and !t.[retry]</code>, and <code>t</code> can be
+  handed whole to a fluid call or to another fluid stage, which then drives
+  its retry. Reading the payload while no token is held is an
+  <a href="../04-variables/#reading-an-invalid-value">invalid read</a>, as for any fluid
+  call result: guard a plain output with <code>t.[valid]</code>.</li>
+<li><strong>It always exists</strong>, like a fluid call: it sits at the top level of the
+  body (<code>fluid-stage-conditional</code>); put the <code>if</code> around the assignment of
+  the <code>fluid mut</code> it stores.</li>
+<li><strong>Clear and attributes</strong> work as in a <code>fluid</code> body: a declared <code>Clear</code>
+  input of the mod empties both entries, <code>clear_pin=k</code> names another clear,
+  <code>clear_pin=false</code> opts out, and <code>clock_pin</code>/<code>reset_pin</code>/<code>async</code> go to its
+  fluid flops.</li>
+<li><strong>Its payload type</strong> is the stage's declared type, else that of the name it
+  stores (a <code>fluid mut x:T</code>, an earlier fluid stage, a fluid input); a fluid
+  call result with no declared type is specialized from the call. The type may
+  name the mod's generics, its local <code>type</code> aliases (also as tuple fields) and
+  its local <code>const</code>s. Storing an untyped <code>fluid mut</code> is <code>fluid-stage-type</code>. A
+  declared type never narrows the stored value: a wider value is a
+  <code>bitwidth-overflow</code> at the stage, as in a <code>fluid</code> body.</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod channel(have:Bool, a:U8, busy:Bool) -&gt; (r:U8@[], rv:Bool@[], ready:Bool@[]) {
+  fluid mut x:U8 = nil
+  if have { x = a }            // x.[valid] is `have`
+  fluid stage[1] t = x         // one fluid flop between producer and consumer
+  t.[retry] = busy             // back pressure from the consumer
+  ready = not x.[retry]        // registered: never a combinational path from busy
+  rv    = t.[valid]
+  r     = if t.[valid] { t } else { 0 }
+}</code></pre></div>
+<p>This is the two-entry buffer of a ready/valid channel (<code>Queue</code> with two
+entries, BOOM's <code>ElasticReg</code>) without a hand-written queue. It lowers to the
+same fluid flop as a <code>fluid</code> body's stage, in an instance of its own.</p>
+<h2 id="clear">Clear<a class="headerlink" href="#clear" title="Permanent link">&para;</a></h2>
+<p>A flush drops tokens. Pyrope has one mechanism for it, shared by every
+lambda kind: <code>Clear</code>, an implicit signal bound by type like <code>Clock</code> and
+<code>Reset</code> (see <a href="../04b-attributes/#implicit-clear">Implicit clear</a>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid resp = div(req, clear=kill)   // everything under div sees the clear</code></pre></div>
+<p>A clear acts as a reset on everything under the cleared lambda: fluid
+registers and empty registers become empty, and registers and memories with
+a reset value return to it. A clear empties both entries of a fluid flop. A
+clear is not a retry: a token presented in the clear cycle is taken and
+DROPPED, exactly as <code>fflop.v</code> drops it (its <code>dinRetry</code> is the full shadow
+or the reset, never the clear). An inferred <code>fluid</code> body under a clear takes,
+presents and commits as in any other cycle while its state takes the clear,
+so a token stored into a register the clear empties is lost, and one passed
+straight through (or handed to a child whose state ignores the clear,
+<code>clear_pin=false</code>) is delivered once. A producer that must not lose a token
+holds it while the clear is high. A register or memory opts out with
+<code>clear_pin=false</code>. A lambda that declares a <code>Clear</code> input can test it in its
+body (<code>if clr { ... }</code>), like a reset.</p>
+<p>A <code>mod</code> that drives its own hold and kill does not need a fluid stage: a plain
+stage takes them as attributes (<code>stage[N] t:T:[enable=go, clear_pin=kill] = v</code>,
+see <a href="../06c-pipelining/#holding-and-killing-a-stage">Holding and killing a stage</a>).
+It has <code>N</code> registers and no shadow entry, and its hold stops all of them in the
+same cycle.</p>
+<p>A kill that depends on the token (a branch mask, a request tag) is not a
+clear. Write it as code: a stage that reads the token and does not forward
+it has dropped it.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid squash(tok:Uop) -&gt; (out:Uop) {
+  if !tok.wrong_path {
+    out = tok                // forwarded
+  }                          // else: tok was read, so it is consumed and dropped
+}</code></pre></div>
+<h2 id="pipe-inside-a-fluid-path"><code>pipe</code> inside a fluid path<a class="headerlink" href="#pipe-inside-a-fluid-path" title="Permanent link">&para;</a></h2>
+<p>A <code>pipe[N]</code> keeps its promise everywhere: the result lands exactly <code>N</code>
+cycles after the call, and it never accepts retry. Its stage registers
+cannot hold a token. In fluid code, a <code>pipe</code> result that the consuming stage
+could leave unread, because the stage may abort in the cycle the result
+arrives, would be lost. That is an error: at compile time where the compiler
+can prove it, otherwise in simulation.</p>
+<p>A fluid body calls a <code>pipe</code> through <code>stage[N]</code>, with <code>N</code> the pipe's
+latency (a literal; another count is <code>fluid-pipe-latency</code>, a direct call
+without <code>stage[N]</code> is <code>fluid-pipe-call</code>, and a <code>stage[N]</code> over a call of
+anything else, a <code>comb</code> or a cast, is <code>fluid-plain-stage</code>, since its value
+would not be delayed with its token):</p>
+<ul>
+<li><code>stage[N] r = p(args)</code> sits at the top level of the body
+  (<code>fluid-stage-conditional</code>) in the stage of what its arguments read. The
+  call starts an operation when that stage commits and every operand named
+  in the arguments is valid: an operand that is <code>nil</code> starts nothing, so an
+  operation is started conditionally by assigning its operand conditionally.
+  A fluid input passed to it is consumed by that stage.</li>
+<li><code>r</code> is a token of the stage <code>N</code> later: the statements that read it run
+  there, like those that read a <code>fluid stage[N]</code>. A pipe with several
+  outputs gives one token, read through its fields (<code>r.q + r.s</code>).
+  <code>r.[valid]</code> reads whether a token arrived. Its <code>.[retry]</code> cannot be
+  written (<code>fluid-pipe-retry</code>): the pipe keeps moving.</li>
+<li>The token is lost when its stage does not take it in the cycle it arrives
+  (the stage aborts, or does not read <code>r</code>). The compiler reports it
+  (<code>fluid-pipe-drop</code>) when <code>r</code> is never read, or when the stage that reads
+  it may wait on a signal the lambda does not control: the valid of a fluid
+  input it reads, or the retry of a fluid output it writes. Any other case (a
+  fluid call result, a fluid stage, a <code>try</code>) is checked in simulation: a lost
+  token is an invalid read, reported once per site, which fails the test
+  (<code>validcheck=false</code> opts out, as for every invalid-read check).</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>pipe[3] mul(a:U16, b:U16) -&gt; (c:U32) { c = a * b }
+
+fluid bad(a:U16, b:U16) -&gt; (p:U32) {
+  stage[3] r = mul(a, b)
+  p = r                      // ERROR: when p is retried, the token in r is lost
+}</code></pre></div>
+<p>The fix is written out, so its cost is visible:</p>
+<ul>
+<li>stall the pipe by binding it a gated <code>Clock</code> that stops while the output
+  is retried. A gated Clock built in the body (<code>Clock(clock_pin=c,
+  enable=e)</code>) and bound to the call (<code>p(…, clock=g)</code>; a <code>clock_pin=</code> on the
+  <code>stage</code> declaration is <code>fluid-stage-attr</code>) stalls the pipe and the valid
+  bits that carry its tokens. Those bits run on the ungated Clock <code>c</code> and
+  move only while <code>e</code> is true, so a reset or a clear always empties them,
+  stalled or not. The stage that starts an operation waits while <code>e</code> is
+  false, so a stalled pipe takes no new token; the stage the result arrives
+  in may take it while the pipe is stalled (its output holds), and the token
+  then leaves the last valid bit, so it is taken once:</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid gated(clock:Clock, a:U16, b:U16) -&gt; (p:U32) {
+  const g = Clock(clock_pin=clock, enable=!p.[retry])
+  stage[3] r = mul(a, b, clock=g)   // frozen while p is retried
+  p = r
+}</code></pre></div>
+<ul>
+<li>start an operation only when its result is sure to be accepted: store the
+  result in a <code>fluid stage</code> and count the operations in flight against its
+  free space. A register written in a stage commits only with that stage, so
+  two counters count the starts and the results taken:</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid credit(a:U16, b:U16) -&gt; (p:U32) {
+  reg started:U2 = 0
+  reg done:U2    = 0
+  mut used:U2    = 0
+  wrap used = started - done
+  mut x:U16 = nil
+  mut y:U16 = nil
+  if used != 2 {                 // a fluid stage holds two tokens
+    x = a                        // a and b are consumed only when an operation starts
+    y = b
+    wrap started += 1
+  }
+  stage[3] r = mul(a=x, b=y)     // starts only for valid operands
+  fluid stage[1] q = r           // the stage that takes r only stores it
+  {
+    p = q
+    wrap done += 1               // counts when p is taken
+  }
+}</code></pre></div>
+<p>The compiler cannot prove this scheme, so the run-time check stays on: a
+  wrong count fails the simulation at the statement that reads <code>r</code>.</p>
+<p>In plain <code>mod</code> code this is not an issue: an unread <code>pipe</code> result is a wire
+nobody looked at.</p>
+<h2 id="protocol-checks">Protocol checks<a class="headerlink" href="#protocol-checks" title="Permanent link">&para;</a></h2>
+<p>The compiler checks fluid protocol use in addition to ordinary type
+compatibility:</p>
+<ul>
+<li>Every data argument to a <code>fluid</code> call must be an explicit <code>fluid</code> variable
+  or port in both <code>mod</code> and <code>fluid</code> (bind an expression to a <code>fluid</code> variable
+  first; <code>Clock</code>, <code>Reset</code>, and <code>Clear</code> arguments are exempt), and a <code>fluid</code>
+  call result must be bound with <code>fluid</code> (<code>fluid-call-arg</code>,
+  <code>fluid-call-unbound</code>).</li>
+<li>A token is never lost or duplicated by generated logic: a stage either
+  completes or changes nothing.</li>
+<li>In a <code>mod</code> or a <a href="#raw-fluid-blocks">raw fluid block</a>, a payload is an
+  optional value like any other: it may be computed with freely, and
+  committing it needs <code>.[valid]</code> (the
+  <a href="../04-variables/#reading-an-invalid-value">invalid-read check</a>). A
+  <strong>consuming effect</strong> (updating a <code>reg</code> from a transaction, deriving an
+  output transaction from it) must be guarded by <code>.[fire]</code>.</li>
+<li>In a <code>mod</code>, a request-side <code>.[retry]</code> must be used to stall, hold, or
+  otherwise preserve the request. Ignoring it is a compile error unless
+  explicitly waived: an ignored retry silently drops operations. (TBD: not
+  checked yet, nor the <code>.[fire]</code> guard of a consuming effect.)</li>
+<li>An input's <code>.[retry]</code> must not combinationally depend on that same
+  input's <code>.[fire]</code> (checked as a handshake combinational loop). Inside a
+  <code>fluid</code> body this holds by construction: the stage cannot read the half of
+  a handshake it computes (<code>fluid-handshake-self</code>).</li>
+<li>A payload presented under <code>valid and retry</code> must be stable across cycles.
+  <code>lhd sim</code> checks it where a <code>mod</code> or a raw fluid block presents a token
+  from its own registers (a request to a fluid call, or a raw block's fluid
+  output): a token held one cycle and still presented the next must carry
+  the same payload, an invalid-read error otherwise (<code>validcheck=false</code>
+  opts out). Withdrawing a retried token is the ignored-retry rule above.
+  The check in simulation covers no payload taken from an input. A <a href="../16-formal_contracts/#declared-tokens">declared
+  token</a> proves it in every case.</li>
+<li>A <code>pipe</code> token must not be droppable (previous section).</li>
+</ul>
+<h2 id="relation-to-optional-valid">Relation to Optional Valid<a class="headerlink" href="#relation-to-optional-valid" title="Permanent link">&para;</a></h2>
+<p>Fluid validity is not a new mechanism. Pyrope already infers <code>.[valid]</code> for
+ordinary values as the path condition of their assignment. That one
+inferred bit serves three roles:</p>
+<ul>
+<li><strong>Read safety</strong> — using a value whose valid is false is an error outside
+  <code>fluid</code>, and a wait inside it.</li>
+<li><strong>Power</strong> — a flop holding a value with inferred valid <code>C</code> does not need
+  to be clocked when <code>!C</code>. Because invalid data can not be committed, payload
+  flops are don't-care on invalid cycles, which licenses automatic clock
+  gating — including the compiler-inserted <code>pipe</code> stage flops, which
+  inherit the valid of the value they transport and gate themselves as
+  bubbles travel (see <a href="../06c-pipelining/">Pipelining</a>).</li>
+<li><strong>Protocol</strong> — under <code>fluid</code>, the same bit becomes the producer half of
+  the handshake, with <code>.[retry]</code> and <code>.[fire]</code> added on top.</li>
+</ul>
+<h2 id="relation-to-pipe-stagen-and-n">Relation to <code>pipe</code>, <code>stage[N]</code>, and <code>@[N]</code><a class="headerlink" href="#relation-to-pipe-stagen-and-n" title="Permanent link">&para;</a></h2>
+<p><code>pipe</code>, <code>stage[N]</code>, and <code>@[N]</code> remain the right tools for static latency:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>stage[3] tmp = mul(a=a, b=b)
+stage[1] out@[4] = add(a=tmp@[3], b=c@[3])</code></pre></div>
+<p>Fluid is for dynamic availability:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid resp = fpu(req)
+if resp.[fire] {
+  writeback(resp)
+}</code></pre></div>
+<p><code>resp@[N]</code> is rejected for fluid values. Even if a fluid block has a bounded
+internal latency, downstream retry can delay the visible transaction.</p>
+<p>If latency bounds are useful for verification or scheduling, express them as
+fluid attributes:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid[lat=1..=70, ordered=true] fpu(req:FpuReq) -&gt; (resp:FpuResp) {
+  resp = (result=req.src1)  // the operation itself
+}</code></pre></div>
+<p>These attributes constrain protocol behavior, but they do not make the
+result cycle-addressable with <code>@[N]</code>. <code>lat</code> is how many pipeline stages the
+block may use from beginning to end, so a tool may repipeline it within that
+range; <code>ordered</code> says the tokens must keep their order through such a
+transformation. (TBD: LiveHD has no fluid repipeline pass yet, so it accepts
+the bracket, ignores it and warns, <code>fluid-config-tbd</code>.)</p>
+<p>The <a href="../16-formal_contracts/#declared-tokens">formal contracts chapter</a> makes
+<code>ordered</code> one of the travel rules of a declared token. For ports grouped as
+valid/ready wires, and for fluid ports, <code>lhd formal verify</code> proves the order and
+a stable payload.</p>
+<h2 id="lowering">Lowering<a class="headerlink" href="#lowering" title="Permanent link">&para;</a></h2>
+<p>Every data port of a <code>fluid</code> lambda is a token; <code>Clock</code>, <code>Reset</code> and
+<code>Clear</code> ports (also through a type alias) are side signals. (TBD: a plain
+data side signal that never aborts has no spelling yet; a producer that ties
+its <code>_valid</code> high and ignores its <code>_retry</code> gives the same circuit.) A port <code>p</code> lowers to its payload plus two
+1-bit ports named <code>p_valid</code> and <code>p_retry</code> (<code>p_valid</code> in and <code>p_retry</code> out
+for an input, the reverse for an output). A tuple port is one transaction:
+its fields share one pair, named after the port. A declared port that takes
+one of those names is an error (<code>fluid-port-collision</code>). A fluid output has
+no landing cycle (<code>r:T@[N]</code> is <code>fluid-output-timing</code>). The generated module
+for <code>fadd</code> above:</p>
+<div class="highlight"><pre><span></span><code><span class="k">module</span><span class="w"> </span><span class="n">fadd</span><span class="p">(</span><span class="k">input</span><span class="w">  </span><span class="p">[</span><span class="mh">7</span><span class="o">:</span><span class="mh">0</span><span class="p">]</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="k">input</span><span class="w">  </span><span class="n">a_valid</span><span class="p">,</span><span class="w"> </span><span class="k">output</span><span class="w"> </span><span class="n">a_retry</span><span class="p">,</span>
+<span class="w">            </span><span class="k">input</span><span class="w">  </span><span class="p">[</span><span class="mh">7</span><span class="o">:</span><span class="mh">0</span><span class="p">]</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="k">input</span><span class="w">  </span><span class="n">b_valid</span><span class="p">,</span><span class="w"> </span><span class="k">output</span><span class="w"> </span><span class="n">b_retry</span><span class="p">,</span>
+<span class="w">            </span><span class="k">output</span><span class="w"> </span><span class="p">[</span><span class="mh">8</span><span class="o">:</span><span class="mh">0</span><span class="p">]</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="k">output</span><span class="w"> </span><span class="n">s_valid</span><span class="p">,</span><span class="w"> </span><span class="k">input</span><span class="w">  </span><span class="n">s_retry</span><span class="p">);</span>
+<span class="w">  </span><span class="k">assign</span><span class="w"> </span><span class="n">s</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<span class="w">  </span><span class="k">assign</span><span class="w"> </span><span class="n">s_valid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a_valid</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">b_valid</span><span class="p">;</span><span class="w">    </span><span class="c1">// never reads its own s_retry</span>
+<span class="w">  </span><span class="k">assign</span><span class="w"> </span><span class="n">a_retry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">!</span><span class="n">b_valid</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">s_retry</span><span class="p">;</span><span class="w">   </span><span class="c1">// never reads its own a_valid</span>
+<span class="w">  </span><span class="k">assign</span><span class="w"> </span><span class="n">b_retry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">!</span><span class="n">a_valid</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">s_retry</span><span class="p">;</span>
+<span class="k">endmodule</span>
+</code></pre></div>
+<p>For a request/response FPU:</p>
+<div class="highlight"><pre><span></span><code>req payload        -&gt; state, round, op, src1, src2
+req.[valid]        -&gt; start
+req.[retry]        &lt;- out_retry
+
+resp payload       &lt;- fpu_result, fpu_state, fpu_icc
+resp.[valid]       &lt;- fpu_ready
+resp.[retry]       -&gt; in_retry
+</code></pre></div>
+<p>For a fluid register (<code>fluid stage[1]</code>):</p>
+<div class="highlight"><pre><span></span><code>input payload      -&gt; din
+input.[valid]      -&gt; dinValid
+input.[retry]      &lt;- dinRetry
+
+output payload     &lt;- q
+output.[valid]     &lt;- qValid
+output.[retry]     -&gt; qRetry
+</code></pre></div>
+<p><code>.[fire]</code> does not need to lower to a stored signal unless it is referenced;
+it is the combinational expression <code>valid and !retry</code>.</p>
+<h2 id="testing-fluid-code">Testing fluid code<a class="headerlink" href="#testing-fluid-code" title="Permanent link">&para;</a></h2>
+<p>Latency-insensitive code can be tested the same way whatever it computes:</p>
+<ul>
+<li>drive random valid on the inputs and random retry on the outputs, and
+  compare the output stream with the combinational function applied to the
+  input stream;</li>
+<li>let fluid registers add a random delay in simulation, which exposes code
+  that assumed a latency;</li>
+<li>compare two variants of a design (more stages, a forwarding path) after
+  merging each into a single stage, where they must be equivalent.</li>
+</ul>
+<p><code>lhd sim</code> does the first two without a hand-written testbench.</p>
+<h3 id="randomized-harness-simfuzz">Randomized harness (<code>sim.fuzz.*</code>)<a class="headerlink" href="#randomized-harness-simfuzz" title="Permanent link">&para;</a></h3>
+<p><code>--set sim.fuzz.lambda=NAME</code> runs a generated harness on the <code>fluid</code> lambda
+<code>NAME</code> instead of the file's <code>test</code> blocks. A <code>mod</code> whose ports follow the
+fluid lowering (<code>x</code>, <code>x_valid</code>, <code>x_retry</code>) and a <code>pipe[N]</code> lambda work too.</p>
+<div class="highlight"><pre><span></span><code>lhd sim fpu.prp --set sim.fuzz.lambda=fpu                            # vs a second fpu
+lhd sim fpu.prp --set sim.fuzz.lambda=fpu --set sim.fuzz.golden=fpu_ref  # vs a comb
+lhd sim mul.prp --set sim.fuzz.lambda=mul3 --set sim.fuzz.golden=mul_comb # a pipe[3]
+lhd sim fpu.prp --set sim.fuzz.lambda=fpu --seed 7 --set sim.fluid.jitter=20
+</code></pre></div>
+<p>The harness behaves like a legal producer and consumer:</p>
+<ul>
+<li>An idle input presents its next token in a cycle with probability
+  <code>sim.fuzz.valid</code> (default 50%). It holds the token, with a stable payload,
+  until the token is taken (<code>valid and !retry</code>). Each input sends
+  <code>sim.fuzz.tokens</code> tokens (default 200).</li>
+<li>Each output is retried in a cycle with probability <code>sim.fuzz.retry</code>
+  (default 30%). After the last input token is taken the outputs drain
+  without retry.</li>
+<li>The payload of token <code>k</code> on an input is a hash of the seed, the port, the
+  field and <code>k</code>. A lost, duplicated or reordered token therefore shows up as
+  a wrong payload, never as an accidental match.</li>
+</ul>
+<p>Each output token is checked in order against a reference
+(<code>sim.fuzz.golden</code>):</p>
+<ul>
+<li>A <code>comb</code> with the same port names: token <code>j</code> of every output must equal
+  the comb applied to token <code>j</code> of every input. This mode assumes that each
+  firing takes one token from every input and gives one token to every
+  output, like a join.</li>
+<li>A lambda with the same fluid ports, or nothing (the default, the lambda
+  itself): a second instance runs at another timing. It takes every input
+  token as soon as it can, and its outputs wait only while the design under
+  test lags. The two output streams must be equal. This mode covers switches
+  and other lambdas that do not consume every input on every firing.</li>
+<li>For a <code>pipe[N]</code> lambda, which has no handshake ports, a <code>comb</code> is
+  required. A token enters every cycle, and the output at cycle <code>t</code> must
+  equal the comb of the input at <code>t-N</code>. <code>N</code> is read from the literal
+  <code>pipe[N] NAME</code> declaration.</li>
+</ul>
+<p>The first mismatch fails the test and is reported with the output, the token
+index, the cycle, and every payload field of the design and of the reference:</p>
+<div class="highlight"><pre><span></span><code>fluid fuzz: first mismatch on output `r` of `drop_retry`: token 0 (cycle 11): r design=44 reference=67
+</code></pre></div>
+<p>At the end, every input must have taken all its tokens (otherwise the run
+deadlocked) and no reference token may be left over (lost) or design token
+be unmatched (duplicated). A stall of 2000 cycles stops the run.</p>
+<p>The run is reproducible: <code>--seed</code> (<code>lhd.seed</code>, default 0) fixes every payload
+and every valid and retry choice. The harness is ordinary Pyrope test code.
+It is written to <code>&lt;workdir&gt;/fuzz/fuzz_NAME.prp</code>, where it can be read or
+copied into a hand-written test.</p>
+<p>A design whose output order depends on timing does not fit the in-order
+check. Examples are a priority merge on <code>.[valid]</code>, a <code>try</code>/<code>else</code> that picks
+an output by its retry, and an out-of-order unit pool. Such a design fails
+against a second instance at another timing, as the rules allow (see
+<a href="#checking-without-waiting">Checking without waiting</a>). Check it with a
+scoreboard that does not depend on order.</p>
+<h3 id="random-fluid-flop-delay-simfluidjitter">Random fluid-flop delay (<code>sim.fluid.jitter</code>)<a class="headerlink" href="#random-fluid-flop-delay-simfluidjitter" title="Permanent link">&para;</a></h3>
+<p><code>--set sim.fluid.jitter=P</code> (0 to 99, default 0) makes every fluid flop
+withhold its token in a cycle with probability <code>P</code>%. The flop then drives
+<code>valid</code> low to its consumer and resends internally, as if the consumer had
+retried a token it never saw. The flop's <code>dinRetry</code> is unchanged, so the
+shadow entry takes the producer's token as for any retry. A token that was
+already presented and retried in the previous cycle is never withdrawn: it
+stays on the output until it fires.</p>
+<p>This is legal fluid behaviour that only adds latency. A latency-insensitive
+design still passes every test that does not count cycles, while a design
+that assumes a fluid flop's one-cycle latency fails. The jitter applies to
+the default fflop lowering of a typed <code>fluid stage</code> (one <code>___fflop_*</code> mod per
+flop) and works with any test, not only with the harness. A stage that opts
+out (<code>fflop=false</code>, or an untyped stage) is not jittered. It is simulation
+only: synthesis, <code>lhd lec</code> and <code>lhd compile</code> never see it. The seed is
+<code>--seed</code>, and each flop salts it with its own name.</p>
+<div class="footnote">
+<hr />
+<ol>
+<li id="fn:liam">
+<p>Liam: An Actor Based Programming Model for HDLs, Haven Skinner, Rafael
+T. Possignolo, and Jose Renau. 15th ACM-IEEE International Conference on Formal
+Methods and Models for System Design (MEMOCODE), October 2017. See also Fluid
+Pipelines: Elastic Circuitry meets Out-of-Order Execution (ICCD 2016).&#160;<a class="footnote-backref" href="#fnref:liam" title="Jump back to footnote 1 in the text">&#8617;</a></p>
+</li>
+</ol>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["search.suggest","navigation.sections","navigation.instant","navigation.indexes","navigation.top","toc.follow","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+  
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.min.js"></script>
+  
+      <script src="../../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      
+        <script src="../../javascripts/config.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js"></script>
+      
+    
+
+  </body>
+</html>

@@ -1,0 +1,3556 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../05b-statements/">
+      
+      
+        <link rel="next" href="../06b-instantiation/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.74">
+    
+    
+      
+        <title>Lambdas - LiveHD and Pyrope</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CFira+Code:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/reference.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/pyrope-highlight.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="LiveHD and Pyrope" class="md-header__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LiveHD and Pyrope
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lambdas
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="LiveHD and Pyrope" class="md-nav__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    LiveHD and Pyrope
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LiveHD and Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../lhd/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lhd
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Lhd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/01-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semantic normalization before optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/02-regions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis decomposition and private preparation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/03-synthesis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Logic synthesis, technology mapping and timing context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/04-physical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The conditional physical implementation flow
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/05-incremental/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Incremental computation and reuse validity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/06-execution-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Simulation, verification and evidence boundaries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/80-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  References and algorithmic context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/90-maintenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintenance, provenance and documentation migration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Livehd
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Livehd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/00-intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/01-install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/02-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Usage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/03-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memory and concurrency
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/04-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  C++ API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/05-lgraph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LGraph
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/06-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/07-formal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/08-synth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis and timing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/10-bazel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bazel build
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/10b-3rdparty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3rd Party
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/11-pass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Pass
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/12-github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GitHub Guide
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/13-style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Coding Style
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Pyrope
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-hwdesign/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hardware Design
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01b-quick_intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Intro to Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Basic syntax
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tuples
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variables and types
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04b-attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Attributes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-assert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05b-statements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Statements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lambdas
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lambdas
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#cycle-rules-for-mod-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cycle rules for <code>mod</code> outputs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#declaration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Declaration
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Declaration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#generic-widths" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Generic widths
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#argument-naming" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Argument naming
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Argument naming">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#argument-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Argument types
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#binding-return-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Binding return values
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uniform-function-call-syntax-ufcs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Uniform Function Call Syntax (UFCS)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pass-by-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pass by reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#output-tuple" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Output tuple
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Output tuple">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#boolean-ports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Boolean ports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lambda-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lambda body
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#init-constructor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Init (constructor)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Methods
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#constraining-arguments" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Constraining arguments
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06b-instantiation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instantiation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06c-pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06d-fluid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fluid Blocks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-typesystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Type system
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07b-structtype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Structural Typing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-memories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope std lib
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extended Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09b-simquery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Querying a simulation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Internals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10b-vslang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  vs Other Languages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope Standard Library
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-tbd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Implementation status (TBD)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-formal_contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21-deprecated/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated or Future
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../22-deprecated_pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#cycle-rules-for-mod-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cycle rules for <code>mod</code> outputs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#declaration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Declaration
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Declaration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#generic-widths" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Generic widths
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#argument-naming" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Argument naming
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Argument naming">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#argument-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Argument types
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#binding-return-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Binding return values
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uniform-function-call-syntax-ufcs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Uniform Function Call Syntax (UFCS)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pass-by-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pass by reference
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#output-tuple" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Output tuple
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Output tuple">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#boolean-ports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Boolean ports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lambda-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lambda body
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#init-constructor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Init (constructor)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Methods
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Methods">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#constraining-arguments" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Constraining arguments
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="lambdas">Lambdas<a class="headerlink" href="#lambdas" title="Permanent link">&para;</a></h1>
+<p>A <code>lambda</code> consists of a sequence of statements that can be bound to a variable.
+The variable can be copied and called as needed. Unlike most languages, Pyrope
+only supports anonymous lambdas. The reason is that without it lambdas would be
+assigned to a namespace. Supporting namespaces would avoid aliases across
+libraries, but Pyrope allows different versions of the same library at
+different parts of the project. This will effectively create a namespace alias.
+The solution is to not have namespaces but relies upon variable scope to decide
+which lambda to call.</p>
+<div class="admonition observation">
+<p class="admonition-title">Observation</p>
+<p>Allowing multiple version of the same library/code is supported by Pyrope.
+It looks like a strange feature from a software point of view, but it is
+common in hardware to have different blocks designed/verified at different
+times. The team may not want to open and modernize a block. In hardware, it
+is also common to have different blocks to be compiled with different
+compiler versions. These are features that Pyrope enables.</p>
+</div>
+<p>Pyrope divides lambdas into four categories: <code>comb</code>, <code>pipe</code>, <code>mod</code>, and
+<code>fluid</code>.</p>
+<ul>
+<li>
+<p><code>comb</code> is pure combinational logic. The outputs are purely a function of
+  the inputs — no registers, no state, no cycle-level side effects. A
+  <code>comb</code> may not declare a <code>reg</code> and may not call a <code>pipe</code>, <code>mod</code>, or
+  <code>fluid</code>, and it may not declare a <code>Clock</code>, <code>Reset</code>, or <code>Clear</code> input (compile
+  error). The only state it can hold is debug state marked <code>::[debug]</code>,
+  which is forbidden from influencing non-debug outputs (the compiler
+  enforces this). Any external call inside a <code>comb</code> can only affect debug
+  statements (e.g., <code>puts</code>), not synthesizable code. <code>comb</code> can use <code>ref</code>
+  arguments to modify tuples; <code>ref</code> is equivalent to having the argument
+  as both input and output, which is still purely combinational. <code>comb</code>
+  resembles <code>pure functions</code> in normal programming languages.</p>
+</li>
+<li>
+<p><code>pipe</code> is a fixed-latency pipeline: every output lands exactly <code>N</code> cycles
+  after the inputs it derives from (<code>out[t] = f(in[t-N], state)</code>), and there
+  is never a combinational path from an input to an output. The latency is
+  written as an argument to the keyword: <code>pipe[3] foo(...)</code> is fixed
+  3-cycle, <code>pipe[1..=3] foo(...)</code> lets the caller pick within a range, and
+  bare <code>pipe foo(...)</code> leaves the latency fully flexible for the caller to
+  specify via <code>stage[N]</code> at the call site. The reference behavior is a
+  <code>comb</code> with N flops appended at the outputs, but flop placement is free
+  (retiming, SRAM macros with registered inputs, ...) as long as the
+  contract holds. <code>pipe</code> can use <code>reg</code> for feedback state (accumulators,
+  counters); a pure feedforward <code>reg</code> is an explicit pipeline stage and
+  counts toward <code>N</code>. See <a href="../06c-pipelining/">Pipelining</a> for the
+  accept/reject rules (stage inference).</p>
+</li>
+<li>
+<p><code>mod</code> has no constraints on registers or output structure. It can be
+  combinational, Mealy, Moore, or a pipeline orchestrator. Unlike <code>pipe</code>,
+  where every output lands at the same declared latency, <strong>each <code>mod</code>
+  output declares its own landing cycle at the interface</strong> with <code>@[N]</code>
+  (<code>N &gt;= 0</code>): <code>mod f(a:U8) -&gt; (x:U8@[2], y:U8@[0])</code>. A cycle-0 output is a
+  combinational feedthrough — legal in <code>mod</code>, forbidden in <code>pipe</code>. A
+  registered output is declared <code>reg name:T@[H]</code>: the register's q value
+  is the output (no appended flop), and <code>H</code> declares the cycle it lands
+  at — the home stage for a state register, <code>σ(din)+1</code> for a feedforward
+  stage register. The empty form <code>@[]</code> is an explicit opt-out: the output
+  still carries a timing slot, but with min and/or max set to <code>nil</code>
+  (unconstrained) — this is also how foreign Verilog modules, which carry
+  no markings, ingest. A <code>mod</code> output with no <code>@[...]</code> declaration at all
+  is a compile error. When a <code>mod</code> calls <code>pipe</code> lambdas and needs to align
+  their outputs with other signals, it uses the <code>stage[N]</code> declaration
+  modifier and the <code>@[N]</code> cycle type check (these constructs used to
+  belong to the separate <code>flow</code> category, which has been merged into
+  <code>mod</code>). See <a href="#cycle-rules-for-mod-outputs">Cycle rules for <code>mod</code> outputs</a>.</p>
+</li>
+<li>
+<p><code>fluid</code> is a transactional block with independent
+  valid/retry handshakes (<code>retry</code> is <code>!ready</code>) on its inputs and outputs. Fluid
+  availability is dynamic: a transaction advances only when <code>.[fire]</code> is true
+  (<code>.[valid] and !.[retry]</code>). Inside a <code>fluid</code> body the handshake is inferred:
+  a stage waits when it reads an input that is not valid or writes an output
+  that is retried, and changes nothing until it can complete. Storage is
+  explicit (<code>fluid stage[N]</code>, <code>stage[N]</code>, <code>reg</code>). A <code>fluid</code> lambda may
+  instantiate <code>comb</code>, <code>pipe</code> (via <code>stage[N]</code>), and <code>fluid</code>, not <code>mod</code>
+  (unless it is declared <code>::[fluidcheck=false]</code>, a raw fluid block). Every
+  data argument to a <code>fluid</code> call must be an explicit <code>fluid</code> variable or port,
+  its result must be bound with <code>fluid</code>, and <code>fluid</code> calls are allowed only
+  inside <code>mod</code> and <code>fluid</code> lambdas. See <a href="../06d-fluid/">Fluid Blocks</a>.</p>
+</li>
+</ul>
+<p>A call placed under an <code>if</code> starts a new operation only when the condition
+holds; work already in flight in a <code>pipe</code> or <code>fluid</code> completes. See
+<a href="../06b-instantiation/#conditional-stateful-calls-and-clockreset-domains">Conditional stateful calls</a>.</p>
+<p>Generating an LGraph module (for Verilog or simulation) requires a concrete
+fully typed interface and a fixed, fully named/ordered port list. A declaration
+can provide that directly, or it can be <strong>not fully typed</strong> — an untyped
+non-<code>self</code> input, a <code>(...args)</code> var-arg, or a generic <code>&lt;T&gt;</code> — and defer
+module generation until a call site binds the missing shape. <code>self</code>/<code>ref self</code>
+methods derive <code>self</code>'s type from the enclosing tuple.</p>
+<p><code>pipe</code> and <code>mod</code> lambdas are module boundaries, and a concrete <code>pipe</code>/<code>mod</code>
+call lowers to a module instance. A fully typed <code>pipe</code>/<code>mod</code> lowers to one
+module directly. A not-fully-typed <code>pipe</code>/<code>mod</code> is a <strong>deferred template</strong>: it
+produces no module at definition time and is <strong>specialized per call site</strong> into
+a concrete module named by the actual types (<code>mod foo(a)</code> called with a <code>U8</code>
+actual mints <code>foo__U8</code>; a <code>U16</code> actual mints <code>foo__U16</code>; identical signatures
+share one module, each call still its own instance). Specialization keys on
+each actual's <strong>declared</strong> type, so an <strong>untyped actual</strong> feeding such a
+boundary is a compile error at the call site (annotate it, e.g. <code>x:U8</code>) — a
+hardware port needs an explicit width.</p>
+<p>A <code>comb</code> that is not fully typed (an untyped input, an open array length, a
+var-arg, or generics) is
+a <strong>template</strong>: it is always <strong>inlined</strong> at each call and no separate LGraph is
+generated. A fully typed <code>comb</code> is a normal unit: it has its own LGraph module
+and can be the compile top; at a call site the compiler may still inline its
+body or keep an instance of that module. An input default does not make a
+<code>comb</code> a template: in the fully typed <code>comb f(a:U8, b:U8=3)</code>, <code>b</code> is a real
+port of <code>f</code>'s module, and the default applies only at a call site that omits
+<code>b</code>. A var-arg's tuple (and each <code>args[i]</code> read) resolves at the call site;
+for a generated module, the specialized call must provide the final
+fixed port order and names. A template that is exported (<code>pub</code>) but never
+specialized in its own unit simply yields no module — it is not an error, and
+neither is an untyped or var-arg template selected as the synthesis top. A
+generic lambda selected as the top is the one exception: it is specialized with
+its declared generic defaults and keeps its own name (see the generic entry
+point below); a generic with no default is then a compile error
+(<code>top-generic-default</code>).</p>
+<p>Methods are <code>comb</code>/<code>pipe</code>/<code>mod</code>/<code>fluid</code> lambdas that have <code>self</code> as the first
+argument, which allows operating on tuples.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:5"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Combinational (comb)</label><label for="__tabbed_1_2">Pipeline (pipe)</label><label for="__tabbed_1_3">Module with pipeline orchestration (mod)</label><label for="__tabbed_1_4">Module with registered outputs (mod)</label><label for="__tabbed_1_5">Fluid block</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb add(a, b) -&gt; (result) {  // Same as const add = comb(a, b) -&gt; (result)
+  result = a + b
+}</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight pyrope-highlight pyrope"><pre><code>pipe[3] multiply(a:U16, b:U16) -&gt; (result:U32) { // fixed 3-cycle latency
+  result = a * b
+}
+
+pipe[1..=3] add_pipe(a:U32, b:U32) -&gt; (result:U32) { // caller picks 1-3 cycles
+  wrap result = a + b
+}
+
+pipe flexible_mul(a:U16, b:U16) -&gt; (result:U32) { // bare: caller picks via stage[N]
+  result = a * b
+}</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight pyrope-highlight pyrope"><pre><code>pipe mul(a:U16, b:U16) -&gt; (c:U32) { c = a * b }
+pipe add(a:U32, b:U32) -&gt; (c:U32) { wrap c = a + b }
+
+mod multiply_add(in1:U16, in2:U16) -&gt; (out:U32@[4]) {
+  stage[3] tmp     = mul(a=in1, b=in2)     // mul picks 3 stages
+  stage[3] in1_d   = in1                   // delay in1 by 3
+  stage[1] out@[4] = add(a=tmp@[3], b=in1_d@[3]) // adder takes 1 stage; out@[4] typechecks
+}
+
+mod accum(in1:U16, in2:U16) -&gt; (out:U32@[3]) {
+  reg total:U32 = 0                  // mod can use reg (state, home stage 3)
+  stage[3] tmp = mul(a=in1, b=in2)
+  wrap total = total + tmp@[3]       // state q + stage-3 value: coherent
+  out = total                        // read after the write: includes tmp, lands at cycle 3
+}</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod counter(enable:Bool) -&gt; (reg count:U8@[0] = 0) {  // &#x27;= 0&#x27;: reset value
+  if enable { wrap count += 1 }      // conditional write -&gt; state reg, home 0
+}
+
+mod add_reg(a:U8, b:U8) -&gt; (reg result:U9@[1]) {
+  result = a + b                     // unconditional write -&gt; stage reg; q at 1
+}</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid fpu(req:FpuReq) -&gt; (resp:FpuResp) {
+  reg op:FpuOp = nil             // the operation in flight; empty when idle
+
+  if op.[valid] {
+    if op.done {
+      resp = result(op)          // waits while resp is retried
+      op   = nil
+    } else {
+      op = advance(op)
+    }
+  } else {
+    op = start(req)              // req is held while an operation is in flight
+  }
+}</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="cycle-rules-for-mod-outputs">Cycle rules for <code>mod</code> outputs<a class="headerlink" href="#cycle-rules-for-mod-outputs" title="Permanent link">&para;</a></h2>
+<p>The <code>@[N]</code> on each <code>mod</code> output is a timing contract that the compiler
+checks on both sides of the boundary:</p>
+<ul>
+<li><strong>Inputs are cycle 0.</strong> An input is driven at each call, so <code>reg</code> on an
+  input is a compile error.</li>
+<li><strong>Each output lands at its declared cycle.</strong> The value assigned to an
+  output must land at the <code>N</code> its <code>@[N]</code> declares; a mismatch is a compile
+  error. A value computed combinationally from the inputs lands at cycle 0;
+  <code>stage[N]</code> and <code>pipe</code> calls move a value to a later cycle. The cycle is a
+  literal, a compile-time constant or a generic of the mod. With
+  <code>mod dly&lt;L=2&gt;(a:U8) -&gt; (o:U8@[L])</code> and <code>stage[L] t = a</code> in the body, one
+  parameter sets the depth and the interface. A generic cycle is 0 or more.
+  A check in the body (<code>t@[L]</code>) follows the generic too.</li>
+<li><strong><code>reg</code> in the output list</strong> (<code>-&gt; (reg q:T@[N])</code>) declares a persistent
+  register whose q is the output (no flop is appended after it). <code>= v</code> after
+  the cycle (<code>-&gt; (reg q:T@[N] = 0)</code>) is its reset value; without it the
+  register has no reset. A
+  conditional or feedback write makes it a state register that lands at its
+  home stage (<code>counter</code> above: <code>@[0]</code>; <code>@[1]</code>, one cycle after the inputs it
+  holds, is accepted too). An unconditional write of a fresh
+  value makes it a stage register whose q lands one cycle after its input
+  (<code>add_reg</code> above: <code>@[1]</code>).</li>
+<li><strong>A caller sees each child output at that output's own declared cycle.</strong>
+  Given <code>mod f(a:U8) -&gt; (x:U8@[2], y:U8@[0])</code> and <code>const c = f(a=v)</code>, <code>c.y</code>
+  is a cycle-0 value in the caller and <code>c.x</code> a cycle-2 value; combining
+  <code>c.x</code> with a cycle-0 value needs an explicit alignment (<code>stage[2]</code>), exactly
+  like the output of a <code>pipe[2]</code> call.</li>
+<li><strong><code>@[]</code> opts out.</strong> The output keeps its timing slot, but it is
+  unconstrained (min and/or max <code>nil</code>).</li>
+</ul>
+<p>A register declared in the <em>body</em> (a plain <code>reg</code>, not in the output list) lands
+by where the output reads it, because reads follow
+<a href="../06c-pipelining/#registers-and-state">program order</a>. Read before its write it
+is the flop output, one cycle after its inputs (<code>reg r = 0; q = r; r = d</code> needs
+<code>q@[1]</code>). Read after its write it is the written value, in the same cycle
+(<code>r = d; q = r</code> needs <code>q@[0]</code>). Its clock or reset pin, an enable, feedback and
+bit slices do not change that. See
+<a href="../04b-attributes/#timecheck-timing-check-escape-hatch">timecheck</a> for examples.</p>
+<p><code>::[timecheck=false]</code> (old spelling <code>hdl</code>) on a lambda
+(<code>mod legacy::[timecheck=false](…)</code>) turns off <strong>all</strong> the timing checks
+inside it: the landing-cycle checks, the cycle-mix checks (including through
+the children's declared latencies), and the same-cycle <code>wire</code>-ring
+(combinational loop) check. In such a lambda a plain <code>reg</code> is cycle-0 state
+and an undriven <code>wire</code> reads <code>x</code>. The Verilog importer and the Pyrope writer
+set it on the code they generate; in hand-written code it is an escape hatch
+only (see <a href="../04b-attributes/#timecheck-timing-check-escape-hatch">timecheck</a>).</p>
+<h2 id="declaration">Declaration<a class="headerlink" href="#declaration" title="Permanent link">&para;</a></h2>
+<p>There are two interchangeable forms for declaring a lambda. The <strong>kind-first
+declaration form</strong> is preferred — it matches the rest of Pyrope's grammar,
+where every declaration starts with a kind keyword (<code>const</code>/<code>mut</code>/<code>reg</code> for
+data, <code>comb</code>/<code>pipe</code>/<code>mod</code>/<code>fluid</code> for lambdas):</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb get_five() -&gt; (v) { v = 5 }              // kind-first form</code></pre></div>
+<p>Both forms are legal at top level, inside tuple literals, and inside code
+blocks. The kind-first form is shorter, reads like a method declaration in
+most languages, and lets an agent scan for all lambda declarations with a
+single pattern. Lambdas are always immutable.</p>
+<p>Only anonymous lambdas are supported — there is no global scope for
+functions, procedures, or modules. The only way for a file to access a
+lambda is to have access to a local binding with a definition or to
+<code>import</code> a <code>pub</code> lambda from another file.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const a_3 = { 3 }             // just scope, not a lambda. Scope is evaluated now
+comb a_lambda() -&gt; (v) { v = 4 }   // kind-first form
+
+pub comb get_five() -&gt; (v) { v = 5 }   // pub: can be imported by other files
+
+const x = a_3()             // error: explicit call not possible in scope
+const x = a_lambda()        // OK, explicit call needed when no arguments
+
+cassert(a_3 == 3)
+type a_lambda_t = comb()-&gt;(v)
+cassert(a_lambda equals a_lambda_t)
+cassert(a_lambda() == 4)</code></pre></div>
+<p>The lambda definition has the following fields:</p>
+<div class="highlight"><pre><span></span><code>[GENERIC] [INPUT] [-&gt; OUTPUT] |
+</code></pre></div>
+<p>The <a href="../16-formal_contracts/">formal contracts chapter</a> adds optional
+<code>token</code>/<code>requires</code>/<code>ensures</code>/<code>serves</code>/<code>uses</code> clauses between the output list and the body.</p>
+<ul>
+<li>
+<p><code>GENERIC</code> is an optional comma separated list of names between <code>&lt;</code> and <code>&gt;</code>.
+  Each name binds to any <strong>compile-time entity</strong> — a type (<code>U8</code>, a <code>type</code>
+  alias, a struct type), a comptime constant, or a lambda — and is visible
+  throughout the signature and body. Unlike an input, a generic can
+  constrain the types of other inputs and of outputs
+  (<code>comb f&lt;T&gt;(a:T) -&gt; (r:T)</code>). A name may declare a default (<code>&lt;T, N=4&gt;</code>); a
+  defaulted generic may be omitted at the call site. A default, like a
+  call-site binding, names a type, lambda or comptime const DECLARED EARLIER
+  in the file (<code>comb f&lt;T=Pixel&gt;</code> before <code>type Pixel = U8</code> is a compile
+  error: declare before use). The call site binds
+  generics explicitly (<code>f&lt;T=U8, N=3&gt;(…)</code>) under the same naming rules as
+  arguments (see "Argument naming" below: named unless the binding is
+  unambiguous), or leaves a type-valued generic to inference from the
+  actuals' declared types (see the binding rules after the example block).
+  A type-valued generic may name a tuple type (<code>f&lt;T=Pair&gt;(din=p)</code>): a tuple
+  input port, a sub-tuple of one (<code>din=p.u</code>) or a local passes whole, and a
+  generic body that calls another generic lambda with <code>&lt;T=T&gt;</code> hands it the
+  bound type, scalar or tuple. A type-valued generic bound to an unsized
+  integer type (<code>T=Unsigned</code>, <code>T=Int</code>) cannot type a port of a <code>mod</code>,
+  <code>pipe</code> or <code>fluid</code>: the boundary needs a width, so it is a compile error
+  (bind <code>T=U8</code>, or leave the port untyped to take the actual's type). A
+  <code>comb</code> with an unsized input (<code>a:Unsigned</code>) is always inlined, so every
+  call computes at the width of its own actual.
+  There is no separate comptime-parameter list — a comptime constant the
+  caller picks is just a constant-valued generic. A width that depends on a
+  generic is spelled <code>Unsigned(bits=N)</code> / <code>Signed(bits=N)</code> (see
+  <a href="#generic-widths">Generic widths</a>).</p>
+</li>
+<li>
+<p>Lambdas do not have an explicit capture list. Name lookup is lexical, and
+  an enclosing binding is always visible, but a nested lambda may READ only
+  the ones that are <strong>compile-time constants</strong>. The rule is the same at file
+  scope and inside a <code>comb</code>, <code>mod</code> or <code>pipe</code>, and it is fold-based: a
+  <code>comptime const</code>, a plain <code>const</code> whose value folds to a constant
+  (<code>const x = 2</code>, <code>const w = N * 4</code> with <code>N</code> comptime or a generic,
+  <code>mut m = 3; const s = m + 1</code> in a <code>mod</code> body, a const accumulated by a
+  loop over constants, an attribute read such as <code>const W = a.[bits]</code> of an
+  input <code>a:U8</code>), the generics of an enclosing lambda, the index of an
+  enclosing <code>for</code> (and its element when the iterable is comptime), imports,
+  types, and lambdas. The compiler records those references as explicit
+  comptime dependencies of the lambda (it recomputes each such const inside
+  the lambda); no capture syntax is written by the programmer. Reading an
+  enclosing <strong>runtime</strong> value — a <code>const</code> whose value depends on an input, a
+  <code>reg</code>, a <code>wire</code> or a <code>mod</code> instance (<code>const s = a + 1</code> with <code>a</code> an input,
+  or <code>const s = m</code> after <code>addby(ref m, by=a)</code>: a write through <code>ref</code> counts
+  like an assignment), a <code>mut</code> read directly, or the element of a <code>for</code> over runtime values
+  (<code>for x in (a, b)</code>) — from a nested lambda is a compile error at the read:
+  pass the value as an input (a tuple input can bundle several). Reading a
+  name with no accessible declaration is always a compile error at the read,
+  never <code>nil</code> or a hidden input.</p>
+</li>
+<li>
+<p>A lambda's inputs, outputs and generics may not reuse the name of a
+  visible enclosing const, type or lambda (<code>const W = 4</code> then
+  <code>mod m(W:U8)</code>): that is shadowing, a compile error like any other. A
+  reserved type word (<code>U8</code>, <code>Bool</code>, <code>Clock</code>, ...) cannot name one either;
+  the backticked spelling (<code>`U8`</code>) is an ordinary name (see
+  <a href="../02-basics/#identifiers">Identifiers</a>).</p>
+</li>
+<li>
+<p><code>INPUT</code> has a list of inputs allowed with optional types. An input may
+  declare a <strong>default value</strong> (<code>comb f(a:U8, b:U8=3) -&gt; …</code>), on a <code>comb</code> or
+  a <code>mod</code>: a call that omits that input takes the default, and a call that
+  provides it always uses the provided value (<code>f(a=1)</code> binds <code>b=3</code>,
+  <code>f(a=1, b=9)</code> binds <code>b=9</code>). A default never makes a lambda a template:
+  in a fully typed <code>comb</code> or <code>mod</code>, the defaulted input is a real port of its
+  module and the default is applied at each call site that omits it. The
+  default expression evaluates in
+  the parameter tuple's scope. A <code>comb</code> default may reference earlier
+  parameters (<code>comb example(a:Signed, b:Signed=a+5)</code>, see the tuple-scope
+  example in <a href="../04-variables/">Variables</a>), visible comptime bindings, and
+  generic names (<code>b:U8=N</code>). A <code>mod</code>/<code>pipe</code> default is what the CALLER drives
+  the omitted port with, so it must fold to a compile-time constant. Any
+  expression that folds is legal: a literal, a generic (<code>c:U8=N</code>,
+  <code>c:U8=N*2</code>, folded per specialization), a <code>comptime const</code>, an attribute
+  read (<code>w:U8=W.[bits]</code>, also of an earlier input: <code>b:U8=a.[bits]</code>), an enum
+  entry (<code>c:Color=Color.Green</code>), a <code>comb</code>
+  call with constant arguments (<code>b:U8=g(a=3)</code>), an <code>if</code> expression over
+  constants, or arithmetic and <code>std.clog2</code> over them. A <code>mod</code> default that
+  reads another input's value (<code>mod m(a:U8, b:U8=a+1)</code>), or that does not
+  fold (a <code>mod</code> instance), is a compile error (<code>default-not-comptime</code>): pass
+  <code>b</code> at the call, or compute it inside the body. A default must fit the
+  input's type, like an argument. An argument must fit
+  its parameter's declared type (see <a href="#argument-types">Argument types</a>).
+  <code>()</code> indicates no
+  inputs. A trailing <code>...args</code> captures the arguments left over after binding
+  the fixed parameters. In a named call, each leftover argument becomes a
+  field of the capture tuple: <code>f(a=1, b=2)</code> with <code>comb f(...args)</code> makes
+  <code>args.a == 1</code> and <code>args.b == 2</code>. The capture may be empty. It does not
+  make fixed parameters optional: <code>comb gg(c:U32, ...rest)</code> still requires
+  <code>c</code>, so <code>gg(a=2, b=2)</code> is an invalid call.
+  The capture's name is local to the function, not a parameter to bind
+  directly: <code>f(args=(1, 2))</code> captures a field named <code>args</code>, accessed inside
+  the function as <code>args.args</code>. Positional leftovers are not captured:
+  <code>f(1, 2, 3)</code> is an error when <code>f</code> declares <code>...args</code>.
+  Var-args are supported on a <code>comb</code> (which can
+  inline without generating a module). A <code>pipe</code>/<code>mod</code>/<code>fluid</code> hardware boundary
+  can be written with varargs as a deferred template, but each generated module
+  instance needs a concrete call that resolves them into a fixed port list.</p>
+</li>
+<li>
+<p><code>OUTPUT</code> has a list of outputs allowed with optional types. <code>-&gt; ()</code>
+  indicates no outputs. The <code>-&gt; (...)</code> clause is <strong>mandatory</strong>; omitting it
+  is a compile error. The only exemption is a <code>self</code> method (first input
+  parameter named <code>self</code>, with or without <code>ref</code>): it acts through the
+  receiver — setters, constructors, or debug-only prints/asserts — and may
+  omit the clause. Outputs are <strong>always declared by
+  name</strong> — there are no anonymous/positional return lists. The body assigns
+  to those names. An output may have the same Pyrope name as an input:
+  <code>comb f(x) -&gt; (x) { x = x + 1 }</code> is legal. In the lambda body, reads before
+  the output assignment use the input value and the assignment binds the output
+  field. This is a source-level name match, not a bidirectional hardware port:
+  LNAST can represent the shared source name, but LGraph/Verilog generation
+  emits distinct input and output signal names.</p>
+</li>
+</ul>
+<p>Dispatch between alternative lambdas is always explicit at the call site
+using <code>if</code>/<code>elif</code> chains. Pyrope does not have a <code>where</code> clause on lambda
+declarations (an earlier design did); this keeps the call flow visible and
+locally readable.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb add1(...x) -&gt; (r) { r = x.a + x.b + x.c }       // named capture, single output
+comb add2(a, b, c) -&gt; (r) { r = a + b + c }         // constrain inputs to a,b,c
+comb add3(a, b, c) -&gt; (r:U32) { r = a + b + c }     // constrain result to U32
+comb add4(a:U32, b:S3, c) -&gt; (r) { r = a + b + c }  // constrain some input types
+comb add5(a, b:a, c:a) -&gt; (r) { r = a + b + c }     // constrain inputs to same type
+comb add6&lt;T&gt;(a:T, b:T, c:T) -&gt; (r) { r = a + b + c} // generic, single output
+
+// To overload, declare each lambda separately and gather them:
+const add = [add1, add2, add3, add4, add5, add6]
+// A call through the set dispatches to the FIRST gathered lambda whose
+// signature can accept the call (tuple order is the tie-break — no ambiguity
+// error). &quot;Can accept&quot; uses the SAME argument rules as a direct call (so
+// same-kind positional args must still be named); if no candidate matches it
+// is a compile error. Dispatch is resolved at compile time, so the selected
+// lambda&#x27;s body is what lowers — there is no runtime mux of the alternatives.
+const s = add(a=1, b=2, c=3)   // selects add1: its capture accepts these names
+
+const x = 2                           // a compile-time value: comptime, visible below
+comb addx1(a) -&gt; (r) { r = x + a }    // OK: reads the constant `x`
+comb addx3(a, k) -&gt; (r) { r = k + a } // runtime values are passed as inputs, addx3(a=1, k=x)
+
+mod top(b:U8) -&gt; (o:U9@[0]) {
+  mut m = 3
+  const s = m + 1                     // folds to 4: a compile-time constant
+  comb adds(a) -&gt; (r) { r = s + a }   // OK: reads the constant `s`
+  const t = b + 1                     // computed from the input `b`: a runtime value
+  comb addt(a) -&gt; (r) { r = t + a }   // error: `t` is runtime, not readable in a nested lambda
+  o = addx3(a=b, k=t)                 // OK: pass it as an input
+}
+
+/// Visible comptime bindings are available lexically:
+comptime const Scale = 2
+comb addx2(a) -&gt; (r) { r = Scale + a }       // OK: Scale is comptime
+
+/// Imports are comptime aliases:
+const lib = import(&quot;lib.math&quot;)
+comb is_add(op:lib.OpType) -&gt; (r) { r = op == lib.AddOp }
+
+mut y = (
+  mut val:U32 = 1,
+  comb inc1(ref self) { wrap self.val += 1 } // no outputs; mutates via ref (U32 wraps)
+)
+
+comb my_log::[debug](...inp) -&gt; () { // no outputs; side-effecting print
+  print(&quot;logging:&quot;)
+  for i in inp {
+    print(&quot; {i}&quot;)
+  }
+  puts()
+}
+
+comb f&lt;X&gt;(a:X, b:X) -&gt; (r) { r = a + b }    // enforces a and b with same type
+cassert(f(a=U22(33), b=U22(100)) == 133)    // X = U22 (inferred; args named per
+                                            // the argument-naming rules below)
+cassert(f&lt;U8&gt;(a=1, b=2) == 3)               // X = U8 (explicit call-site binding)
+
+comb addk&lt;T, K=1&gt;(a:T) -&gt; (r) { r = a + K } // K: constant generic with default
+cassert(addk&lt;U8&gt;(a=3) == 4)                 // K defaults to 1 (single unnamed
+                                            // binding is unambiguous → T)
+cassert(addk&lt;T=U8, K=10&gt;(a=3) == 13)        // named bindings, same rules as args
+
+comb inc(v:U8) -&gt; (o:U9) { o = v + 1 }
+comb apply&lt;F&gt;(a:U8) -&gt; (r) { r = F(v=a) }   // F: lambda-valued generic
+cassert(apply&lt;inc&gt;(a=3) == 4)
+
+comb addd(a:U8, b:U8=3) -&gt; (r:U9) { r = a + b } // input default; not a template: `b` is a port
+cassert(addd(a=1) == 4)                         // b omitted: takes the default 3
+cassert(addd(a=1, b=9) == 10)                   // a provided b overrides the default
+
+my_log(value=a, flag=false, next=x + 1) // OK: three fields captured in inp
+my_log(a, false, x + 1)            // error: the arguments must be named
+
+comb tag_log::[debug](a, ...inp) -&gt; () {
+  print(&quot;{a}:&quot;)
+  for i in inp {
+    print(&quot; {i}&quot;)
+  }
+  puts()
+}
+tag_log(a=a, flag=false, next=x + 1) // a binds the fixed parameter; inp captures flag and next
+tag_log(a, false, x + 1)           // error: a binds the fixed parameter; positional leftovers cannot be captured</code></pre></div>
+<p>A generic binds <strong>per call site</strong> — a pure comptime-macro expansion, with the
+normal typing rules applying after substitution (no implicit coercion). A
+generic name may bind any compile-time entity: a type, a comptime constant
+(including a nested <code>comptime const</code> configuration record, an enum value, or a
+record derived at compile time by a <code>comb</code> helper), or a lambda. After
+substitution, whatever is legal for the bound entity is legal for the generic,
+and nothing more — <code>T(a)</code> is a cast when <code>T</code> binds a type and a call when it
+binds a lambda; <code>a + N</code> needs <code>N</code> to bind a constant; <code>C.queue.depth</code>,
+<code>C.queues[I].depth</code>, or <code>C.op(a=a, b=b)</code> work when <code>C</code> binds a comptime config
+record; attribute queries on a generic are exactly as legal as on the
+substituted entity. Passing a record containing a runtime field as a generic
+argument is a compile error (<code>fcall-generic-runtime</code>).</p>
+<p>Explicit call-site bindings follow the <strong>same naming rules as arguments</strong>
+("Argument naming" below): each binding is named (<code>f&lt;T=U8, N=8&gt;(…)</code>) unless
+it is unambiguous — a single generic name, bindings whose kinds (type vs
+constant vs lambda) match only one assignment, or a bound identifier whose
+name matches the generic's name. The callee may be a dotted path
+(<code>prp.queue.make&lt;T=Signed&gt;(depth=16)</code>). A generic the call leaves unbound
+takes its declared default (<code>&lt;T, N=4&gt;</code>, <code>&lt;C=small&gt;</code>) if it has one; otherwise,
+a generic that appears in <code>:T</code> type positions of the parameters is inferred: it
+unifies over the <strong>declared</strong> types of the actuals at its <code>:T</code> positions (a
+<code>U8</code> actual and a <code>U16</code> actual for one <code>T</code> is a compile error —
+<code>fcall-generic-mismatch</code>), while bare literals contribute only their kind, so
+<code>f(a=1, b=2)</code> infers <code>X = Signed</code>. A constant-, record-, or lambda-valued
+generic is never inferred — it must be bound explicitly or defaulted. On a
+<code>pipe</code>/<code>mod</code> boundary each structurally distinct binding mints its own module,
+exactly like the untyped-parameter deferred templates above (<code>madd&lt;T&gt;</code> called
+with <code>U8</code> actuals mints <code>madd__U8_U8</code>; two calls with structurally equal
+comptime records share one specialized module definition while each call site
+keeps its own instance state).
+A declared default may be a type (<code>&lt;T=U8&gt;</code>), a comptime constant (<code>&lt;N=3&gt;</code>,
+<code>&lt;MODE="add"&gt;</code>, <code>&lt;F=false&gt;</code>), or a visible comptime name (<code>&lt;N=SIZE&gt;</code>,
+<code>&lt;C=small&gt;</code>, or an imported record such as <code>import("cfg.small")</code>).
+Inside <code>&lt;…&gt;</code>, at the declaration and at the call site alike, a binding may be
+a type, a literal, a name, or a <strong>postfix</strong> value written bare — a dotted
+field or an attribute read: <code>f&lt;N=x.[bits]&gt;(…)</code>, <code>&lt;N=cfg.width&gt;</code>. Any other
+expression is parenthesized — an <strong>operator</strong> expression (a negative constant
+is one) or a call: <code>&lt;N=(W*2)&gt;</code>, <code>&lt;N=(-3)&gt;</code>, <code>&lt;N=(std.clog2(D))&gt;</code>. The bare
+<code>&lt;N=W*2&gt;</code> and <code>&lt;N=-3&gt;</code> are syntax errors, and a bare call
+(<code>&lt;N=std.clog2(D)&gt;</code>) is read as a type, which is an error. A generic
+lambda may also be the design entry point (the compile top): it elaborates
+with its declared defaults and keeps its own name, so <code>mod m&lt;N=3&gt;(…)</code>
+selected as the top is the same hardware as a parameter-free <code>mod m</code> with
+<code>N</code> written <code>3</code>. A generic with no default cannot be a top
+(<code>top-generic-default</code>) — either give it a default, or select a concrete
+caller as the top.</p>
+<p>There is no constraint clause on the declaration (no <code>where</code>, no
+<code>&lt;T does …&gt;</code>). To constrain what a caller may bind, assert it in the body:
+<code>cassert(T does Addable)</code> fails at instantiation with the normal
+comptime-assert diagnostics. (TBD: <code>does</code> on a generic does not fold inside a
+lambda body yet, see <a href="../15-tbd/">Implementation status</a>.)</p>
+<h3 id="generic-widths">Generic widths<a class="headerlink" href="#generic-widths" title="Permanent link">&para;</a></h3>
+<p>A width that depends on a generic (or on any comptime value) is spelled
+<code>Unsigned(bits=N)</code> / <code>Signed(bits=N)</code>; <code>U&lt;N&gt;</code>/<code>S&lt;N&gt;</code> (<code>U8</code>, <code>S20</code>) take only
+a literal width, and there is no <code>U&lt;W&gt;</code> sugar. The form is valid wherever a
+type is: ports, locals, tuple field types, array elements (<code>[N]Unsigned(bits=W)</code>), type
+aliases (<code>type Row = Unsigned(bits=W)</code>), and generic arguments
+(<code>&lt;T=Unsigned(bits=W)&gt;</code>).</p>
+<p>A port width bound (<code>Unsigned(bits=…)</code>, <code>Signed(bits=…)</code>) or array port
+dimension (<code>[…]T</code>) may use any expression that folds to a compile-time integer
+once the lambda's generics are bound: literals, generic parameters, nested
+comptime config record fields (<code>C.queues[I].depth + 2</code>), <code>comptime const</code>s,
+<code>std.clog2(…)</code>, inline <code>if</code>/<code>else</code> expressions, and <code>comb</code> helper calls
+(including helpers with <code>for</code> loops or imported <code>comb</code>s). A bound that depends
+on a runtime signal is a compile error (<code>type-bound-not-comptime</code> or
+<code>array-port-dim-not-comptime</code>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comptime const small = (const queues=((const depth=2), (const depth=3)), const wide=false)
+
+comb calc_w(c) -&gt; (w) {
+  mut total = 0
+  for q in c.queues { total += q.depth }
+  w = if c.wide { total } else { c.queues[0].depth + 2 }
+}
+
+mod pass_t&lt;T&gt;(a:T) -&gt; (y:T@[0]) { y = a }
+
+mod pick_row&lt;N=4, W=8&gt;(v:[N]Unsigned(bits=W), req:(sel:Unsigned(bits=std.clog2(N)), en:Bool))
+  -&gt; (y:Unsigned(bits=W)@[0]) {
+  type Row = Unsigned(bits=W)                  // type alias
+  const r:Row = if req.en { v[req.sel] } else { 0 }
+  const p = pass_t&lt;T=Unsigned(bits=W)&gt;(a=r)    // generic argument
+  y = p.y
+}
+
+mod sized&lt;C=small&gt;(a:U8) -&gt; (y:Unsigned(bits=calc_w(C))@[0]) {
+  y = a#[0..&lt;calc_w(C)]
+}
+
+pub mod pick4(v:[4]U8, sel:U2, en:Bool) -&gt; (y:U8@[0], s:U8@[0]) {
+  const i = pick_row&lt;N=4, W=8&gt;(v=v, req=(sel=sel, en=en))  // req.sel is 2 bits
+  y = i.y
+  s = sized&lt;small&gt;(a=i.y)                                  // y is 4 bits
+}
+
+mod bad&lt;W=8&gt;(a:U&lt;W&gt;) -&gt; (y:U&lt;W&gt;@[0]) { y = a }  // error: write Unsigned(bits=W)</code></pre></div>
+<p>A bundle type whose widths depend on a generic is named once with a
+<a href="../07-typesystem/#parameterized-type-aliases">parameterized type alias</a> and used
+in the signature, instead of spelling the tuple in every lambda:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>type Req&lt;W=32&gt; = (addr:Unsigned(bits=W), valid:Bool)
+
+mod fetch&lt;W=16&gt;(r:Req&lt;W&gt;) -&gt; (a:Unsigned(bits=W)@[0], v:Bool@[0]) {
+  a = r.addr
+  v = r.valid
+}</code></pre></div>
+<p>An input such as <code>x:[]U8</code> is partially typed: each call determines its
+length, while every element must fit <code>U8</code>. Different calls to the same lambda
+may have different lengths. This is an ordinary tuple/array parameter, so
+it supports the single-parameter tuple shorthand described below. The length
+is known at compile time for each call; a generated module has a concrete
+array port for that call's length.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb sum_bytes(x:[]U8) -&gt; (total) {
+  total = 0
+  for a in x { total += a }
+}
+cassert(sum_bytes(1,2) == 3)
+cassert(sum_bytes(x=(1,2,3)) == 6)
+// sum_bytes(1,256)             // error: 256 does not fit U8
+// sum_bytes(1,true)            // error: Bool is not an integer element</code></pre></div>
+<h2 id="argument-naming">Argument naming<a class="headerlink" href="#argument-naming" title="Permanent link">&para;</a></h2>
+<p>Every input argument must be named at the call site (<code>fcall(a=2, b=3)</code>),
+whether the call is direct or UFCS. There are a few narrow exceptions that
+let an argument be passed unnamed:</p>
+<ul>
+<li>The lambda has exactly one ordinary parameter (and <code>self</code> does not
+  count, see below). With nothing to disambiguate, its name may be omitted.
+  If the argument is an unnamed tuple, the extra parentheses may also be
+  omitted: <code>f(x=(1,2,3))</code>, <code>f((1,2,3))</code>, and <code>f(1,2,3)</code> are equivalent
+  for <code>comb f(x)</code>. The parameter may be untyped or have a compatible tuple
+  or array type. This rule does not apply to a <code>...rest</code> capture.</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb vector_io(v:(_:U4, _:U8)) -&gt; (o:U12) { o = v[0] + v[1] }  // anonymous entries
+comb vector_any(v:[]) -&gt; (o:U12) { o = v[0] + v[1] }           // any tuple or array
+const a = vector_io(v=(3,54))
+const b = vector_io((3,54))
+const c = vector_io([3,54])
+const d = vector_io(3,54)             // a, b, c and d are all 57
+cassert(a == 57 and b == 57 and c == 57 and d == 57)
+// comb bad(v:(U4, U8))               // error: a tuple-type entry is `name:T` or `_:T`</code></pre></div>
+<p><code>v:(_:U4, _:U8)</code> is a tuple type whose entries are anonymous and positional
+  (read as <code>v[0]</code>, <code>v[1]</code>); <code>v:[]</code> is the unsized array type and accepts any
+  tuple or array. A tuple type is all-named or all-anonymous, never a mix.</p>
+<ul>
+<li>
+<p>The calling expression is a variable whose name matches a parameter name
+  (<code>fcall(a)</code> matches a parameter named <code>a</code>).</p>
+</li>
+<li>
+<p>The argument types make the mapping unambiguous with no implicit
+  conversion required. This applies when each unnamed call-site value
+  matches exactly one of all the parameters by type; if two parameters have
+  the same type, or an untyped parameter could accept the value, the call
+  must name the argument.</p>
+</li>
+<li>
+<p><code>self</code> is always bound positionally — by the value before the dot in a
+  UFCS call, or by the first positional actual in a direct call — and is
+  never named at the call site.</p>
+</li>
+</ul>
+<p>The argument list is a named tuple (see
+<a href="../03-bundle/">all-named or all-unnamed</a>): after the exceptions above, every
+actual must end up bound to a parameter name. An unnamed actual that no
+exception covers, or a mix the exceptions cannot resolve, is a compile error.
+A trailing <code>...args</code> additionally captures named arguments that do not bind
+to a fixed parameter (see <code>INPUT</code> above); they need not match declared
+parameter names. Required fixed parameters must still be supplied.
+The same rules bind the values of a typed tuple construction
+(<code>mut x:T = (…)</code>, see <a href="../07-typesystem/">Typing</a>) and the pins of the <code>__</code>
+basic gates (<code>__mux(s=c, p1=b, p2=a)</code>, see
+<a href="../06b-instantiation/#basic-gates">Instantiation</a>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb sum(x) -&gt; (total) {
+  total = 0
+  for a in x { total += a }
+}
+cassert(sum(x=(1,2,3)) == 6)
+cassert(sum((1,2,3)) == 6)
+cassert(sum(1,2,3) == 6)
+
+comb capture(...rest) -&gt; (r) { r = rest.a + rest.b }
+cassert(capture(a=1, b=2) == 3)
+// capture(1,2)                  // error: positional leftovers are not captured</code></pre></div>
+<p>Structured tuple parameters can be supplied either as one tuple value or as
+expanded dotted fields. The expanded form is legal but usually noisier; it is
+useful when mapping to generated LGraph/Verilog ports, because those interfaces
+are flattened into separate signals. This uses the same path expansion as
+<a href="../03-bundle/#dotted-field-expansion">tuple literals</a>.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb pick(ar:(x:U3, y:S4), cond:Bool) -&gt; (res:S5) {
+  res = if cond { ar.x + 1 } else { ar.y - 1 }
+}
+
+const a = pick(ar=(x=1, y=5), cond=true)  // compact tuple argument
+const b = pick(ar.x=1, ar.y=5, cond=true) // expanded fields, same binding</code></pre></div>
+<h3 id="argument-types">Argument types<a class="headerlink" href="#argument-types" title="Permanent link">&para;</a></h3>
+<p>Binding an argument to a parameter follows the same overflow rule as an
+assignment (see <a href="../04b-attributes/#wrap-and-sat-modifier">wrap and sat</a>): an
+argument whose range may not fit the parameter's declared range is a compile
+error, for every lambda kind, generic or not. A literal or other comptime value
+is checked by value, and a runtime value by its computed range (a <code>U16</code> input
+port may hold any value in <code>0..=65535</code>). An argument cannot carry
+<code>wrap</code>/<code>sat</code>, so the caller narrows explicitly: slice the value, or narrow it
+into a local first. (A parameter with no declared type takes the argument's
+type, so nothing can overflow it.)
+The kind must match too: a <code>Bool</code> parameter binds a <code>Bool</code>, and an integer
+parameter binds an integer (see <a href="#boolean-ports">Boolean ports</a>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb low(a:U4) -&gt; (r:U4) { r = a }
+comb low_g&lt;N=4&gt;(a:Unsigned(bits=N)) -&gt; (r:Unsigned(bits=N)) { r = a }
+
+const x:U16 = 0x1234
+const r1 = low(a=x)             // error: 0x1234 overflows `a:U4`
+const r2 = low(a=x#[0..&lt;4])     // OK: explicit slice
+const r3 = low(a=20)            // error: 20 overflows `a:U4`
+const r4 = low_g&lt;N=4&gt;(a=x)      // error: same rule on a generic width
+wrap const nib:U4 = x           // OK: narrowed on its own line...
+const r5 = low(a=nib)           // ...then bound</code></pre></div>
+<h3 id="binding-return-values">Binding return values<a class="headerlink" href="#binding-return-values" title="Permanent link">&para;</a></h3>
+<p>Outputs are always named, and <strong>binding the result of a call mirrors the
+argument-naming rules above</strong>, in the other direction: binding is by name.
+There is no positional return list and no binding by order.</p>
+<ul>
+<li><strong>One output.</strong> The output name is dropped and the result binds directly to
+  the destination. If that single output is a tuple, the destination <em>is</em> that
+  tuple:</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb pair(a:Signed, b:Signed) -&gt; (p:(first:Signed, second:Signed)) { p = (first=a, second=b) }
+
+const inner = pair(a=100, b=50)   // single output `p` maps to `inner`
+cassert(inner.first == 100)       // `inner` IS the tuple (no `inner.p` level)</code></pre></div>
+<p>This holds for every callee kind (<code>comb</code>, <code>mod</code>, <code>fluid</code>): <code>inner.p.first</code>
+  is a compile error (<code>call-value-field</code>), since the tuple has no field <code>p</code>.</p>
+<ul>
+<li><strong>Several outputs.</strong> Binding to one variable produces a tuple whose fields
+  have the output names. Alternatively, destructure into names that <strong>match the
+  output names</strong>, or rename a slot explicitly (<code>x=two.p1</code>). A slot that matches
+  no output is a compile error, and destructuring slots never carry a type.
+  There is <strong>no mapping by position</strong>:</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb two(a:Signed, b:Signed) -&gt; (p1:Signed, p2:Signed) { p1 = a; p2 = b }
+
+const (p1, p2) = two(a=100, b=50)        // OK: names match the outputs
+cassert(p1==100 and p2==50)
+
+const inner   = two(a=100, b=50)         // named tuple: inner.p1=100, inner.p2=50
+const (x, y)  = two(a=100, b=50)         // ERROR: x/y do not match p1/p2 (no by-order)
+const (x=two.p1, y=two.p2) = two(a=100, b=50)  // OK: explicit remap `var = callee.output`</code></pre></div>
+<p>There are several rules on how to handle arguments.</p>
+<ul>
+<li>
+<p><strong>Every lambda call requires parentheses.</strong> <code>foo()</code>, <code>foo(a=1,b=2)</code>, and
+  <code>x.bar(y=y)</code> are the only forms. There is no "drop parens after newline"
+  or "drop parens after a pipeline operator" sugar. This keeps every call
+  site unambiguously identifiable.</p>
+</li>
+<li>
+<p><strong>UFCS requires <code>self</code>.</strong> An external function <code>f</code> can be called as
+  <code>x.f(args)</code> only when it declares <code>self</code>; this binds <code>x</code> positionally
+  to <code>self</code>, like <code>f(x, args)</code>. A callable tuple field <code>x.f</code> is resolved
+  independently and need not declare <code>self</code>. If both a callable field and
+  an external function declaring <code>self</code> match, the dotted call is ambiguous
+  and is a compile error.</p>
+</li>
+<li>
+<p><strong>If a lambda declares <code>self</code>, BOTH call forms are valid:</strong> the UFCS
+  form <code>value.method(args)</code> and the direct form <code>method(value, args)</code>
+  — the receiver is simply the first positional actual. <code>self</code> binds
+  only positionally; the named spelling <code>method(self=...)</code> is rejected.</p>
+</li>
+</ul>
+<h3 id="uniform-function-call-syntax-ufcs">Uniform Function Call Syntax (UFCS)<a class="headerlink" href="#uniform-function-call-syntax-ufcs" title="Permanent link">&para;</a></h3>
+<p>Pyrope's UFCS resembles Nim or D, but the naming rules above apply at the
+call site. Every argument inside the parentheses must follow the naming
+rules — UFCS is not a shortcut for skipping argument names.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb div(self, b) -&gt; (r) { r = self / b }     // method: declares self
+comb div2(a, b)   -&gt; (r) { r = a / b }        // free function: no self
+comb noarg()      -&gt; (r) { r = 33 }           // explicit no args
+
+cassert(33 == noarg())               // () always required, even for no-arg calls
+
+const b1 = (8).div(b=2)              // OK: 8 → self, b named (4)
+const b2 = div(8, b=2)               // OK: direct form, 8 → self (4)
+const d1 = div2(a=8, b=2)            // OK: direct call, all named (4)
+
+const c1 = (const a=8, const b=2).div2() // error: div2 has no self → no UFCS
+const t1 = (8).div2(b=2)             // error: div2 has no self → no UFCS
+const t2 = (8).div(2)                // OK: `b` is the single non-self parameter (4)
+const t3 = div(self=8, b=2)          // error: `self` cannot be named
+
+assert(noarg)                        // error: `noarg()` needed for calls</code></pre></div>
+<p>When the lambda declares <code>self</code>, the leading dotted value may be any value
+(scalar, array, or tuple) — it is bound positionally to <code>self</code>. The
+remaining arguments still follow the naming rules.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb some_op(self, d=3) -&gt; (r) { /* ... */ }
+
+(8).some_op(d=3)        // scalar bound to self
+[8, 2, a].some_op(d=3)  // array bound to self
+(8, 2).some_op(d=2)     // unnamed tuple bound to self
+some_op(8, d=3)         // direct form: 8 bound to self
+
+some_op(self=8, d=3)    // error: `self` cannot be passed by name</code></pre></div>
+<p>Tuple fields and external names are separate. Declaring a field with the same
+name as an external variable or function does not alias or shadow that name.
+A callable field without <code>self</code> receives only the explicitly supplied arguments;
+a field method declaring <code>self</code> receives its tuple as <code>self</code>.</p>
+<p>For a dotted call, an external function without <code>self</code> is not a UFCS candidate
+and does not compete with a callable field. When both a callable field and an
+external function declaring <code>self</code> are available, neither takes precedence:
+the call is an error, even if the field refers to that same external function.
+Rename one of the candidates or use an explicit direct call to disambiguate.
+These rules apply with or without explicit generic arguments.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb addk1&lt;K&gt;(a) -&gt; (r) { r = a + K }
+comb addk2&lt;K&gt;(self, a) -&gt; (r) { r = a + K }
+mut foo = 3
+
+const ns1 = (const addk1 = addk1)
+cassert(foo.addk2&lt;K=3&gt;(a=1) == 4) // external function: foo binds self
+cassert(ns1.addk1&lt;K=3&gt;(a=1) == 4) // tuple field: no self needed
+cassert(ns1.addk2&lt;K=3&gt;(a=1) == 4) // no such field: external UFCS, ns1 binds self
+// foo.addk1&lt;K=3&gt;(a=1)           // error: external addk1 has no self
+
+const ns2 = (const addk2 = addk1) // declaration is legal
+// ns2.addk2&lt;K=3&gt;(a=1)          // error: callable field and external UFCS both match
+cassert(addk2&lt;K=3&gt;(ns2, a=1) == 4) // explicit direct call to external addk2
+
+const values = (mut foo = 4)
+cassert(foo != values.foo)       // independent variable and tuple field</code></pre></div>
+<p>The keyword <code>self</code> is used to indicate that the function is accessing a tuple.
+<code>self</code> is required to be the first argument. If the method modifies the tuple
+contents, a <code>ref self</code> must be passed as input. Since <code>ref</code> is equivalent to
+having the argument as both input and output, <code>comb</code> can use <code>ref</code> and still
+be purely combinational. <code>ref self</code> is a special receiver form: <code>foo.f1(...)</code>
+expands locally against <code>foo</code>, so the receiver is not a Verilog module port.
+For non-<code>self</code> parameters, <code>ref</code> is legal only on <code>comb</code>; a <code>mod</code> or <code>pipe</code>
+boundary is a real hardware boundary and cannot expose ordinary pass-by-ref
+ports.</p>
+<p>A typed <code>self</code> (<code>self:T</code> / <code>ref self:T</code>) constrains the receiver
+STRUCTURALLY: the call is valid when <code>receiver does T</code> — per-field name
+presence, matching scalar kinds, and integer ranges within the declared
+bounds; extra receiver fields are fine (see
+<a href="../07b-structtype/">Structural typing</a>). Only NAMED self types are
+supported; an inline tuple type on
+<code>self</code> is a compile error. The <code>does</code>-check applies to <code>self</code> only — the
+other arguments keep the normal argument rules above.</p>
+<p><code>ref self</code> additionally requires a <code>mut</code> value receiver: calling a
+ref-self method on a <code>const</code> or on a <code>type</code> binding is a compile error
+(same as passing a const to any <code>ref</code> parameter). A non-ref <code>self</code> method IS
+callable on a <code>type</code> binding — it reads the field defaults.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut tup2 = (
+  mut val:U8 = 0sb?,
+  comb upd(ref self) { sat self.val += 1 },
+  comb calc(self) -&gt; (r) { r = self.val }
+)</code></pre></div>
+<p>A lambda call always uses parentheses (<code>foo()</code> or <code>foo(a=1, b=2)</code>). There is no
+exception: reading a variable or field never invokes a method implicitly.</p>
+<p>The <code>init</code> method is an implicit construction hook, so it must be <code>comb</code>. If
+an operation needs registers, pipeline latency, or cycle-level side effects,
+use an explicit <code>mod</code> or <code>pipe</code> method call instead.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>no_arg_fun()     // parentheses always required
+arg_fun(a=1, b=2) // parenthesis required; multi-argument calls name arguments
+
+mut constructed:(
+  mut field:U32 = nil,
+  comb init(ref self, v) { self.field = v + 1 }
+) = 0            // construction calls init(ref constructed, 0)
+
+cassert(constructed.field == 1)
+constructed.field = 7     // plain write, no hook
+cassert(constructed.field == 7)</code></pre></div>
+<h2 id="pass-by-reference">Pass by reference<a class="headerlink" href="#pass-by-reference" title="Permanent link">&para;</a></h2>
+<p>Pyrope is an HDL, and as such, there are not memory allocation issues. This
+means that all the arguments are pass by value and the language has value
+semantics. In other words, there is not need to worry about ownership or
+move/forward semantics like in C++/Rust. All the arguments are always by value.
+Nevertheless, sometimes is useful to pass a reference to an array/register so
+that it can be updated/accessed on different lambdas.</p>
+<p>Pyrope arguments are by value, unless the <code>ref</code> keyword is used. Pass by
+reference is needed to avoid the copy by value of the function call. Unlike
+non-hardware languages, there is no performance overhead in passing by value.
+The reason for passing as reference is to allow the lambda to operate over the
+passed argument. If modified, it behaves like if it were an implicit output.
+This is quite useful for large objects like memories to avoid the copy.</p>
+<p>The pass by reference behaves like if the calling lambda were inlined in the
+caller lambda while still respecting the lambda scope. The <code>ref</code> keyword must
+be explicit in the lambda input definition but also in the lambda call. The
+lambda outputs can not have a <code>ref</code> modifier.</p>
+<p>No logical or arithmetic operation can be done with a <code>ref</code>. As a result, it is
+only useful for lambda input arguments.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb inc1(ref a) -&gt; () { a += 1 }
+
+const x = 3
+inc1(ref x)       // error: `x` is immutable but modified inside inc1
+
+mut y = 3
+inc1(ref y)
+cassert(y == 4)
+
+comb banner() -&gt; () { puts(&quot;hello&quot;) }
+type T_noarg = comb() -&gt; ()
+comb execute_method(fn:T_noarg) -&gt; () {  // explicit type for fn (declared ahead)
+  fn() // prints hello when banner passed as argument
+}
+
+execute_method(banner)     // OK</code></pre></div>
+<p>In Pyrope, every method call uses parentheses, including no-argument calls.
+A bare lambda name is a value reference used for higher-order functions, not
+a call. This keeps no-argument calls visually distinct from passing the lambda
+itself.</p>
+<h2 id="output-tuple">Output tuple<a class="headerlink" href="#output-tuple" title="Permanent link">&para;</a></h2>
+<p>Everything in Pyrope is a tuple, including the result of a lambda call. There
+are three rules that work together:</p>
+<ol>
+<li>
+<p><strong>Outputs are always declared by name in <code>-&gt; ( ... )</code>.</strong> There is no
+   anonymous/positional output list. A lambda with no outputs writes <code>-&gt; ()</code>;
+   omitting the clause is a compile error, except in a <code>self</code> method (first
+   input parameter named <code>self</code>, with or without <code>ref</code>), which acts through
+   the receiver and may omit it.</p>
+</li>
+<li>
+<p><strong>The body assigns to the declared output names.</strong> A bare expression at
+   the end of a lambda body does not assign an output and has no special
+   return meaning. Binding the call result of a <code>-&gt; ()</code> lambda
+   (<code>const a = top()</code>) is a compile error — there is no value to bind.</p>
+</li>
+<li>
+<p><strong><code>return</code> is a terminator only.</strong> The keyword ends the current lambda
+   and never carries a value (<code>return X</code> is a syntax error). Whatever has
+   been assigned to the declared output names so far is what the caller
+   sees. Use <code>if cond { return }</code> for conditional early exits.</p>
+</li>
+</ol>
+<p>Callers always see a named tuple. They can read fields by name
+(<code>r.a</code>, <code>r.b</code>) or destructure on the LHS. Destructuring follows the
+<a href="../03-bundle/#named-tuple-destructuring">named-tuple destructuring</a> rules:
+bare LHS names bind by output field name, not by position. Use that section
+for rename and nested-field examples.</p>
+<p>Each field also keeps the type declared for that output. A <code>mod</code> call is no
+exception: it lowers to an instance, but the handle exposes the declared port
+types, not just their bit widths. Given
+<code>mod leaf(a:U4) -&gt; (flag:Bool@[0], val:U8@[0])</code> and <code>const child = leaf(a=a)</code>,
+<code>child.flag</code> is a <code>Bool</code> and <code>child.val</code> is a <code>U8</code>. A <code>Bool</code> output never
+mixes with integers implicitly: <code>if child.flag</code> is fine, but arithmetic needs
+<code>U1(child.flag)</code> (true == 1). See <a href="#boolean-ports">Boolean ports</a>.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb parts(x) -&gt; (next, doubled) {
+  next = x + 1
+  doubled = x + x
+}
+
+const r = parts(x=3)
+cassert(r.next == 4 and r.doubled == 6)
+
+const (doubled, next) = parts(x=3) // OK: output names bind regardless of order</code></pre></div>
+<p>A single-field output tuple auto-unwraps when used in scalar context.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb ret1() -&gt; (a:Signed) {
+  a = 1
+}
+
+comb ret3() -&gt; (a, b) {
+  a = 3
+  b = 4
+}
+
+comb early(x) -&gt; (r) {
+  r = 0
+  if x == 0 { return }     // bail out; r already assigned
+  r = 100 / x
+}
+
+comb next_value(x) -&gt; (x) {
+  x = x + 1                // same source name; generated input/output nets differ
+}
+
+const a1 = ret1()
+cassert(a1.a == 1 and a1 == 1) // single-field tuple auto-unwraps
+
+const a3 = ret3()
+cassert(a3.a == 3 and a3.b == 4)
+
+const (x1=ret3.a, x2=ret3.b) = ret3()   // rename: `const (x1, x2) = ret3()` is an error
+cassert(x1 == 3 and x2 == 4)</code></pre></div>
+<h3 id="boolean-ports">Boolean ports<a class="headerlink" href="#boolean-ports" title="Permanent link">&para;</a></h3>
+<p><code>Bool</code> is legal on every port, including the top-level IOs of the design: it
+is a 1-bit port where <code>true == 1</code>. Booleans never mix with integers
+implicitly, and a port boundary or an instance output is no exception:</p>
+<ul>
+<li>A <code>Bool</code> parameter binds a <code>Bool</code> value. Pass an integer bit as
+  <code>Bool(v#[0])</code> (or <code>v#[0] == 1</code>). A <code>U1</code> or a wider integer bound to a
+  <code>Bool</code> port is a compile error.</li>
+<li>An integer parameter binds an integer. Pass a <code>Bool</code> as <code>U1(flag)</code>.</li>
+<li>A <code>Bool</code> output stays a <code>Bool</code> in the caller. Use it as a number with
+  <code>U1(child.flag)</code>.</li>
+</ul>
+<p>Declare a port <code>U1</code> only where the value is used arithmetically. The
+<code>Bool</code>-to-bit conversion is <code>U1(b)</code>; <code>Signed(true) == -1</code> is a sign
+reinterpretation, not the idiom.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod leaf(go:Bool, n:U4) -&gt; (rdy:Bool@[0], cnt:U4@[0]) {
+  rdy = go and n != 0
+  cnt = if go { n } else { 0 }
+}
+
+pub mod top(v:U8, en:Bool) -&gt; (sum:U8@[0], busy:Bool@[0]) { // Bool IOs: 1-bit ports
+  const c1 = leaf(go=en, n=v#[4..&lt;8])               // OK: Bool into a Bool port
+  const c2 = leaf(go=Bool(v#[0]), n=v#[4..&lt;8])      // OK: explicit bit -&gt; Bool
+  const c3 = leaf(go=v#[0], n=v#[4..&lt;8])            // error: write Bool(v#[0])
+  const c4 = leaf(go=v#[0..&lt;4], n=v#[4..&lt;8])        // error: an integer into a Bool port
+  const sm = c2.cnt + c1.rdy                        // error: Bool output in arithmetic
+  sum  = c2.cnt + U1(c1.rdy)                        // OK
+  busy = c1.rdy or c2.rdy                           // OK: stays Bool
+}</code></pre></div>
+<h3 id="lambda-body">Lambda body<a class="headerlink" href="#lambda-body" title="Permanent link">&para;</a></h3>
+<p>Every lambda body uses the explicit form: name your output(s) in <code>-&gt; (...)</code>,
+assign to them by name in the body, and terminate normally or with a bare
+<code>return</code>. There is <strong>no placeholder lambda sugar</strong> — <code>_</code>, <code>_0</code>, <code>_1</code>, etc.
+are not positional-argument shorthands. Higher-order calls take a fully
+explicit lambda:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb add(a, b) -&gt; (r) { r = a + b }
+comb inc(a)    -&gt; (r) { r = a + 1 }
+
+mymap.each(inc)   // OK: `each` has one non-self argument</code></pre></div>
+<h2 id="init-constructor">Init (constructor)<a class="headerlink" href="#init-constructor" title="Permanent link">&para;</a></h2>
+<p>Object-like behavior is modeled as a tuple with fields and methods. Methods can
+mutate the tuple through <code>ref self</code>, which expands locally at a UFCS call such
+as <code>foo.f1(...)</code>. The only implicit hook is <code>init</code>, the constructor: it runs
+once when a variable of the type is constructed, and it must be <code>comb</code>. After
+construction, reads and writes are always structural; stateful or pipelined
+behavior is exposed as an explicit <code>mod</code> or <code>pipe</code> method. Ordinary non-<code>self</code>
+<code>ref</code> parameters remain <code>comb</code>-only.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Counter = (
+  mut found_once:Bool = false,
+  comb init(ref self, start:Bool) {   // constructor
+    self.found_once = start
+  },
+  mod call(ref self, a:U8) -&gt; (result:U9@[0]) { // receiver is locally expanded
+    self.found_once or= (a == 0)
+    result = a + 1
+  }
+)
+
+mut p1:Counter = false   // init(ref p1, false)
+mut p2 = p1              // plain structural copy
+
+test counter.p1 {
+  assert(p1.found_once == false)
+  assert(p2.found_once == false)
+
+  cassert(p1.call(3) == 4)   // typed argument: `a:U8` is unambiguous
+  assert(p1.found_once == false)
+
+  cassert(p1.call(0) == 1)
+  assert(p1.found_once == true)
+
+  cassert(p1.call(50) == 51)
+  assert(p1.found_once == true)
+  assert(p2.found_once == false)
+}</code></pre></div>
+<h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
+<p>Pyrope arguments are by value, unless the <code>ref</code> keyword is used. <code>ref</code> is
+needed when a method intends to update the tuple contents. In this case, <code>ref
+self</code> argument behaves like a pass by reference in non-hardware languages. This
+means that the tuple fields are updated as the method executes, it does not
+wait until the method finishes execution. A method without the <code>ref</code> keyword is
+a pass by value call. Since all the inputs are immutable by default (<code>const</code>),
+any <code>self</code> updates should generate a compile error. Ordinary non-<code>self</code> <code>ref</code>
+parameters are legal only on <code>comb</code>; <code>ref self</code> is the method receiver
+exception and expands locally at the call site.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const Nested_call = (
+  mut x = 1,
+  comb outter(ref self) { self.x = 100; self.inner(); self.x = 5 },
+  comb inner(self)      { assert(self.x == 100) },
+  comb faulty(self)     { self.x = 55 }, // error: immutable self
+  comb okcall(ref self) { self.x = 55 }
+)</code></pre></div>
+<p><code>self</code> can also be returned but this behaves like a normal copy by value
+variable return.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut a_1 = (
+  mut x:U10 = 0,
+  comb f1(ref self, x) -&gt; (self) { // output named `self` mirrors the ref input
+    self.x = x                     // mutates the ref; output `self` reflects the new value
+  }
+)
+
+a_1.f1(x=3)
+mut a_2 = a_1.f1(x=4)  // a_2 is updated, not a_1
+cassert(a_1.x == 3 and a_2.x == 4)
+
+// Same behavior as in a function with UFCS
+comb set_x(ref self, x) -&gt; (self) { self.x = x }
+
+a_1.set_x(x=10)
+mut a_3 = a_1.set_x(x=20)
+cassert(a_1.x == 10 and a_3.x == 20)</code></pre></div>
+<p>A callable field and an external <code>self</code> function may share a name, but calling
+that name through the tuple is ambiguous. Use a different external name or an
+explicit direct call:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut counter = (
+  ,mut val:S32 = 0
+  ,comb inc(ref self, v) { wrap self.val += v }
+)
+
+cassert(counter.val == 0)
+
+comb inc(ref self, v) { wrap self.val *= v } // external function multiplies
+// counter.inc(v=2)        // error: callable field and external UFCS both match
+
+mut n = (mut val:S32 = 4)
+n.inc(v=2)                 // unambiguous: only the global inc matches
+cassert(n.val == 8)
+
+counter.val = 5
+const mul = inc
+counter.mul(v=2)           // call the new mul method with UFCS
+cassert(counter.val == 10)
+
+mul(counter, v=2)          // OK: direct form, counter bound to self (val == 20)</code></pre></div>
+<p>It is possible to add new methods after the type declaration. In some
+languages, this is called extension functions.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const T1 = (mut a:U32 = 0)
+
+mut x:T1 = (a=3)
+
+comb t1_do_double(ref self) { wrap self.a *= 2 }
+T1.double = t1_do_double
+
+mut y:T1 = (a=3)
+x.double()           // error: double method does not exist
+y.double()           // OK
+assert(y.a == 6)</code></pre></div>
+<h3 id="constraining-arguments">Constraining arguments<a class="headerlink" href="#constraining-arguments" title="Permanent link">&para;</a></h3>
+<p>Arguments can constrain the inputs and input types. Unconstrained input types
+allow for more freedom and a potentially variable number of arguments generics, but
+it can be error-prone.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">unconstrained declaration</label><label for="__tabbed_2_2">constrained declaration</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb foo(self) { puts(&quot;comb.foo&quot;) }
+const a = (
+  ,comb foo() -&gt; (r) {
+     comb bar() -&gt; () { puts(&quot;bar&quot;) }
+     puts(&quot;mem.foo&quot;)
+     r = (const bar=bar)
+  }
+)
+const b = 3
+const c = &quot;string&quot;
+
+b.foo()       // prints &quot;comb.foo&quot;
+y = a.foo()   // prints &quot;mem.foo&quot;
+y.bar()       // prints &quot;bar&quot;
+
+a.foo().bar() // prints &quot;mem.foo&quot; and then &quot;bar&quot;
+
+c.foo()       // prints &quot;comb.foo&quot;</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb foo(self:Signed) { puts(&quot;comb.foo&quot;) }
+const a = (
+  ,comb foo() -&gt; (r) {
+     comb bar() -&gt; () { puts(&quot;bar&quot;) }
+     puts(&quot;mem.foo&quot;)
+     r = (const bar=bar)
+  }
+)
+const b = 3
+const c = &quot;string&quot;
+
+b.foo()       // prints &quot;comb.foo&quot;
+const y = a.foo()   // prints &quot;mem.foo&quot;
+y.bar()       // prints &quot;bar&quot;
+
+a.foo().bar() // prints &quot;mem.foo&quot; and then &quot;bar&quot;
+
+c.foo()       // error: undefined &#x27;foo&#x27; field/call</code></pre></div>
+</div>
+</div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["search.suggest","navigation.sections","navigation.instant","navigation.indexes","navigation.top","toc.follow","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+  
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.min.js"></script>
+  
+      <script src="../../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      
+        <script src="../../javascripts/config.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js"></script>
+      
+    
+
+  </body>
+</html>

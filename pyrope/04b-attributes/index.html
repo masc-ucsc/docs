@@ -1,0 +1,3528 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../04-variables/">
+      
+      
+        <link rel="next" href="../05-assert/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.74">
+    
+    
+      
+        <title>Attributes - LiveHD and Pyrope</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CFira+Code:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/reference.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/pyrope-highlight.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="LiveHD and Pyrope" class="md-header__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LiveHD and Pyrope
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Attributes
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="LiveHD and Pyrope" class="md-nav__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    LiveHD and Pyrope
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LiveHD and Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../lhd/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lhd
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Lhd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/01-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semantic normalization before optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/02-regions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis decomposition and private preparation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/03-synthesis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Logic synthesis, technology mapping and timing context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/04-physical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The conditional physical implementation flow
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/05-incremental/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Incremental computation and reuse validity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/06-execution-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Simulation, verification and evidence boundaries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/80-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  References and algorithmic context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/90-maintenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintenance, provenance and documentation migration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Livehd
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Livehd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/00-intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/01-install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/02-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Usage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/03-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memory and concurrency
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/04-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  C++ API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/05-lgraph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LGraph
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/06-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/07-formal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/08-synth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis and timing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/10-bazel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bazel build
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/10b-3rdparty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3rd Party
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/11-pass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Pass
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/12-github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GitHub Guide
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../livehd/13-style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Coding Style
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Pyrope
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-hwdesign/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hardware Design
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01b-quick_intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Intro to Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Basic syntax
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tuples
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variables and types
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Attributes
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Attributes
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#variable-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Variable attribute list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Variable attribute list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#synthesis-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Synthesis attribute list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Synthesis attribute list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#block-scoped-synthesis-attributes-implemented" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Block-scoped synthesis attributes (implemented)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#debug-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Debug attribute list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#type-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type attribute list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integer-bitwidth-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Integer Bitwidth attribute list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#registers-and-pipestage-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Registers and pipestage attribute list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Registers and pipestage attribute list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#implicit-clock-and-reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Implicit clock and reset
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#implicit-clear" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Implicit clear
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memories-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Memories attribute list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lambda-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lambda attribute list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lambda attribute list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#timecheck-timing-check-escape-hatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        timecheck: timing-check escape hatch
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#validcheck-invalid-read-opt-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        validcheck: invalid-read opt-out
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fluidcheck-raw-fluid-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        fluidcheck: raw fluid body
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lg-explicit-lgraph-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        lg: explicit lgraph name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#debug-and-verification-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Debug and verification attribute list
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wrap-and-sat-modifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        wrap and sat modifier
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comptime-modifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        comptime modifier
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#debug-attribute" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        debug attribute
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-assert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05b-statements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Statements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lambdas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06b-instantiation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instantiation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06c-pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06d-fluid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fluid Blocks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-typesystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Type system
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07b-structtype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Structural Typing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-memories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope std lib
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extended Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09b-simquery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Querying a simulation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Internals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10b-vslang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  vs Other Languages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope Standard Library
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-tbd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Implementation status (TBD)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-formal_contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21-deprecated/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated or Future
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../22-deprecated_pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#variable-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Variable attribute list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Variable attribute list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#synthesis-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Synthesis attribute list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Synthesis attribute list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#block-scoped-synthesis-attributes-implemented" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Block-scoped synthesis attributes (implemented)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#debug-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Debug attribute list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#type-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type attribute list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integer-bitwidth-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Integer Bitwidth attribute list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#registers-and-pipestage-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Registers and pipestage attribute list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Registers and pipestage attribute list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#implicit-clock-and-reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Implicit clock and reset
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#implicit-clear" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Implicit clear
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memories-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Memories attribute list
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lambda-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lambda attribute list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lambda attribute list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#timecheck-timing-check-escape-hatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        timecheck: timing-check escape hatch
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#validcheck-invalid-read-opt-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        validcheck: invalid-read opt-out
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fluidcheck-raw-fluid-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        fluidcheck: raw fluid body
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lg-explicit-lgraph-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        lg: explicit lgraph name
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#debug-and-verification-attribute-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Debug and verification attribute list
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wrap-and-sat-modifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        wrap and sat modifier
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comptime-modifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        comptime modifier
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#debug-attribute" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        debug attribute
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="attributes">Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h1>
+<p>Attributes is the mechanism that the programmer specifies some special
+checks/functionality that the compiler should perform. Attributes are
+associated to variables either by setting them at declaration or by reading
+their value at use sites. Some example of attribute use is to mark statements
+compile time constant, read the number of bits in an assertion, give placement
+hints, or even interact with the synthesis flow to read timing delays.</p>
+<p>A key difference between attributes and tuple fields is that attributes are
+compile-time metadata interpreted by the compiler flow. <code>valid</code> and <code>retry</code>
+are the only runtime exceptions: they represent the token handshake signals
+using attribute syntax (with <code>x.[fire]</code> derived as shorthand for
+<code>x.[valid] and !x.[retry]</code>; <code>valid</code> and <code>retry</code> are independent signals).
+<a href="../06d-fluid/">Fluid</a> lambdas and fluid stages (in a <code>fluid</code> body and in a <code>mod</code>) lower in LiveHD.</p>
+<p>Internally, types are also propagated as attributes, but basic types can only be
+an integer (<code>Unsigned</code>/<code>Signed</code>), <code>Bool</code>, <code>String</code>, <code>Clock</code>, <code>Reset</code>, or <code>Clear</code> (see
+<a href="../07-typesystem/">Type system</a>).</p>
+<p>Pyrope does not specify all the attributes, the compiler flow specifies them.
+There are some built-in required attributes like checking the number of bits.
+For example, a synthesis flow may define placement/timing/power attributes
+(<code>reg r::[left_of=other, max_delay=2, low_power=true, donttouch=true] = 0</code>);
+these are tool-defined, not part of the language.</p>
+<p>Reading compile-time metadata attributes should not affect a logical equivalence check. Setting
+attributes can have a side-effect because it can change bits used for an
+integer or change pins like reset/clock in registers. Additionally,
+attributes can affect assertions, so they can stop/abort the compilation.</p>
+<p>There are two operations that can be done with attributes: <strong>set</strong> and
+<strong>read</strong>. The two operations have distinct syntax so the reader (and the
+parser) can never confuse them.</p>
+<ul>
+<li>
+<p><strong>Set</strong> (<code>var::[attr]</code>): only allowed at <em>declaration</em> sites — <code>mut</code>, <code>wire</code>,
+  <code>reg</code>, <code>const</code>, <code>comb</code>, <code>pipe</code>, <code>mod</code>, <code>fluid</code> — and on tuple fields at the point
+  they are introduced. The set binds the attribute to all uses of the
+  variable. If no value is given, the attribute is set to <code>true</code>. E.g:
+  <code>reg counter::[clock_pin=clk1] = 0</code>, <code>const c::[debug] = 3</code>.
+  Integer range/width attributes such as <code>max</code>, <code>min</code>, <code>bits</code>,
+  and <code>sign</code> are read-only metadata. Constrain them indirectly
+  through the declared type, e.g. <code>mut foo:Signed(max=300, min=0) = 4</code> or
+  <code>mut bar:U14 = 0</code>, never with <code>foo:Signed:[max=300]</code>.</p>
+</li>
+<li>
+<p><strong>Read</strong> (<code>var.[attr]</code>): allowed everywhere a normal expression is
+  allowed. Returns the attribute's current value (any type — usually
+  integer, <code>Bool</code>, or <code>String</code>). If the attribute was not set, the read
+  returns <code>nil</code>. E.g: <code>tmp.[bits] &lt; 30</code>, <code>assert.[failed]</code>,
+  <code>x.[size]</code>, <code>i.[max]</code>. <code>bits</code> of an untyped comptime integer is derived
+  from its value (<code>comptime const N = 13</code> gives <code>N.[bits] == 4</code>); an untyped
+  runtime value reads <code>nil</code> (see
+  <a href="#integer-bitwidth-attribute-list">Integer Bitwidth</a>).</p>
+</li>
+</ul>
+<p>The two exceptions, <code>valid</code> and <code>retry</code>, represent <em>runtime</em> handshake signals
+rather than compile-time metadata. Their <code>.[...]</code> syntax can also appear on
+the LHS to drive the underlying wire (<code>self.[valid] = v != 33</code> or
+<code>req.[retry] = busy</code>): on a fluid port, a value handed to a fluid call, or a
+fluid call result (see <a href="../06d-fluid/">Fluid Blocks</a>).
+All other attributes (<code>max</code>, <code>bits</code>,
+<code>comptime</code>, <code>debug</code>, <code>key</code>, …) are read-only at use sites. Integer range
+metadata (<code>max</code>/<code>min</code>/<code>bits</code>/<code>sign</code>) comes from the declared type (except
+<code>bits</code> of an untyped comptime integer, which comes from its value); the
+others are bound with <code>::[…]</code> at the declaration.</p>
+<p>Compile-time metadata reads happen at elaboration time. The fluid handshake
+signals and their derived <code>fire</code> expression are runtime values.
+To turn a read into a check, wrap it in <code>cassert</code> (or <code>assert</code>):</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>cassert(y.[`comptime`]) // &#x27;y&#x27; must be comptime
+cassert(y.[bar] == 3) // &#x27;y.[bar]&#x27; must equal 3
+cassert(tmp.[bits] &lt; 30)</code></pre></div>
+<p>To check whether an attribute is set at all (without caring about its
+value), compare against <code>nil</code>. Inside <code>.[...]</code> reads, comparisons against
+<code>nil</code> are exempt from "the attribute must be defined" — they return <code>true</code>
+or <code>false</code> rather than erroring at compile time:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>cassert(foo.[attr1] != nil) // attr1 was set on &#x27;foo&#x27;
+cassert(xx.[attr2] == nil) // attr2 was never set on &#x27;xx&#x27;
+cassert(foo.[attr1] == 2) // value check (errors at compile time if unset)</code></pre></div>
+<p>Since conditional code can depend on an attribute, which results in executing a
+different code sequence that can lead to the change of the attribute. This can
+create a iterative process. It is up to the compiler to handle this, but the
+most logical is to trigger a compile error if there is no fast convergence.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>// comptime as prefix modifier
+comptime const foo:U32 = xx     // enforce that foo is comptime constant
+yyy = xx                        // yyy does not check comptime
+cassert(yyy.[`comptime`]) // now, checks that &#x27;yyy&#x27; is comptime
+
+// reading attributes
+mut tmp:U8 = 0
+if bar == 3 {
+  tmp = bar
+  cassert(bar.[`comptime`])
+}
+
+cassert(tmp.[bits] == 8 and not tmp.[`comptime`])  // typed: bits from U8</code></pre></div>
+<p>Pyrope allows to assign the attribute to a variable or a function call. Not to
+statements because it is confusing if applied to the condition or all the
+sub-statements.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comptime mut z = xx            // z is a comptime variable
+
+if cond.[`comptime`] {           // cond is checked to be compile time constant
+  comptime const x = a + 1     // x is comptime
+}else{
+  comptime const x = b         // x is comptime
+}
+
+
+if cond.[`comptime`] {           // checks if cond is comptime
+  const v = cond
+  if cond {
+    puts(&quot;cond is compile time and true&quot;)
+  }
+}</code></pre></div>
+<p>The programmer could create custom attributes but then a LiveHD compiler pass
+to deal with the new attribute is needed to handle based on their specific
+semantic. To understand the potential Pyrope syntax, this is a hypothetical
+<code>poison</code> attribute that marks a tuple field.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const bad = (const a=3, const b::[poison=true]=4)
+
+const b = bad.b
+
+cassert(b.[poison] and b==4)</code></pre></div>
+<p>Attributes control fields like the default reset, clear, and clock signal. This allows
+to change the control inside procedures. A <code>*_pin</code> attribute (<code>clock_pin</code>,
+<code>reset_pin</code>, <code>clear_pin</code>, ...) is always a connection: it connects the pin to the named
+wire, not to the wire's current value, so it takes the signal directly and is
+written without <code>ref</code> (<code>clock_pin=ref clk</code> is a compile error). An input or a
+<code>wire</code> is its one driver, wherever that is written. A <code>mut</code>, or a <code>const</code> of a
+loop body, is the value the variable has at the declaration: a later write, or
+the next iteration, does not reach the pin (the same holds for <code>enable</code>). A pin NAMES
+its signal: a <code>Clock</code>/<code>Reset</code>/<code>Clear</code>, a <code>U1</code>/<code>Bool</code> net (or a field of one), or a
+constant; an expression (<code>reset_pin=rst != 0</code>) is a compile error, so a
+computed reset or clear is given a name first. <code>Reset</code> and <code>Clear</code> are Bool-like, so
+<code>reset_pin=false</code> means no reset and <code>clear_pin=false</code> opts out of clear. A constant <code>clock_pin</code> is a clock that never
+ticks: LiveHD warns (<code>clock-const</code>) and simplifies the register away (see
+<a href="#implicit-clock-and-reset">Implicit clock and reset</a>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>reg counter:U32 = 0
+
+reg counter2::[clock_pin=clk1]=0
+reg counter3::[reset_pin=rst2]=0
+reg counter5:U32:[reset_pin=false]=0sb? // OK, no reset (the raw register)
+reg counter10:U32                       // error: reg-needs-init (say = nil, = &lt;value&gt; or the raw form)
+reg counter6::[clock_pin=true]=0       // warning: never ticks, the register is simplified away
+reg counter7::[clock_pin=ref clk1]=0   // error: a pin takes the signal, no `ref`
+reg counter8::[reset_pin=rst2 or soft]=0 // error: a pin names a signal, not an expression
+
+const any_rst = rst2 or soft           // a computed reset gets a name...
+reg counter9::[reset_pin=any_rst]=0    // ...and the pin names it</code></pre></div>
+<p>In the long term, the goal is to have any synthesis directive that can affect
+the correctness of the result to be part of the design specification so that it
+can be checked during simulation/verification.</p>
+<p>There are 3 main classes of a attributes that all the Pyrope compilers should
+always implement: Bitwidth, comptime, debug.</p>
+<h2 id="variable-attribute-list">Variable attribute list<a class="headerlink" href="#variable-attribute-list" title="Permanent link">&para;</a></h2>
+<p>In the future, the compiler may implement some of the following attributes, as
+such. The attributes are by category.</p>
+<p>Attributes are always compile time, but have the property of being sticky
+(propagate across assignments and expression usage) or just being used for
+checks/instantiation/hints on the assigned variable. From the following lists,
+only <code>_debug</code> is a sticky, but all the "user custom" attributes can be sticky
+or not. All the user attributes starting with <code>_</code> (like <code>_foo</code>) are sticky.
+Otherwise, they are not sticky.</p>
+<h3 id="synthesis-attribute-list">Synthesis attribute list<a class="headerlink" href="#synthesis-attribute-list" title="Permanent link">&para;</a></h3>
+<p>There are a list of reserved attribute names for synthesis. These are hints and
+can be ignored if not supported by the tool:</p>
+<ul>
+<li><code>critical</code>: synthesis time criticality</li>
+<li><code>delay</code>: synthesis optimization target delay hint</li>
+<li><code>donttouch</code> or <code>keep</code>: do not touch/optimize away</li>
+<li><code>inp_delay</code>, <code>out_delay</code>: synthesis optimizations hints</li>
+<li><code>left_of</code>, <code>right_of</code>, <code>top_of</code>, <code>bottom_of</code>, <code>align_with</code>: placement hints</li>
+<li><code>max_delay</code>, <code>min_delay</code>: synthesis optimizations checked at simulation</li>
+<li><code>max_load</code>, <code>max_fanout</code>, <code>max_cap</code>: synthesis optimization hints</li>
+</ul>
+<p>A clock, reset, or clear wire is not marked with an attribute: it is declared with the
+<code>Clock</code>, <code>Reset</code>, or <code>Clear</code> type (see <a href="#implicit-clock-and-reset">Implicit clock and reset</a>
+and <a href="#implicit-clear">Implicit clear</a>).</p>
+<h4 id="block-scoped-synthesis-attributes-implemented">Block-scoped synthesis attributes (implemented)<a class="headerlink" href="#block-scoped-synthesis-attributes-implemented" title="Permanent link">&para;</a></h4>
+<p>A statement block can carry its own synthesis attributes: the block becomes
+its own synthesis <strong>partition region</strong>, optionally with a per-region ABC flow:</p>
+<div class="highlight"><pre><span></span><code>{::[abc='strash; &amp;get -n; &amp;dch -f; &amp;nf {D}; &amp;put', color=2]
+  mut t = b &amp; c
+  if s { t = a | b }
+  y = t ^ c
+}
+</code></pre></div>
+<ul>
+<li><code>color=&lt;positive integer | "label"&gt;</code> picks the region id. Two blocks with the
+  same integer (or the same label anywhere in the file) form one region group;
+  with no <code>color</code> a fresh id is auto-allocated.</li>
+<li><code>abc='…'</code> is the region's verbatim ABC flow override (same vocabulary as
+  <code>--set pass.abc.flow</code>). <strong>Single-quote it</strong> — a double-quoted string would
+  interpolate <code>{D}</code> (unless written <code>{{D}}</code>, see
+  <a href="../02-basics/#strings">Strings</a>).</li>
+<li>The annotation is semantics-free: the annotated source is LEC-provably
+  identical to the stripped source. Unknown attribute names or malformed
+  values are hard compile errors (a mistyped hint never silently no-ops).</li>
+<li>Every hardware node generated by the block's statements gets the region's
+  node color; <code>lhd pass abc</code> maps each color region as a separate module and
+  <code>lhd pass color &lt;alg&gt;</code> preserves source-seeded regions (algorithm ids
+  allocate above them). See the LiveHD <code>08-synth.md</code> chapter for the
+  frequency-optimization loop these attributes serve.</li>
+</ul>
+<p>A worked customization sample. The ALU below spends most of its delay in the
+compare cone; the block isolates it and gives only that region a deeper,
+delay-targeted ABC flow, while the label groups two lexically separate blocks
+into one region:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod mini_alu(op:U2, a:U16, b:U16) -&gt; (res:U16@[0], cmp:Bool@[0]) {
+  // default region (color 0): mapped with the global flow
+  mut r:U16 = 0
+  match op {
+    == 0 { wrap r = a + b }
+    == 1 { r = a ^ b }
+    == 2 { r = a &amp; b }
+    == 3 { r = a | b }
+  }
+  res = r
+
+  // its own region, deeper optimization + a binding delay target of 4
+  {::[abc=&#x27;strash; &amp;get -n; &amp;fraig -x; &amp;put; &amp;get -n; &amp;dc4; &amp;dch -f; &amp;nf -D 4; &amp;put&#x27;, color=&quot;cmp&quot;]
+    cmp = a &lt; b
+  }
+
+  // same label =&gt; SAME region as the block above (one mapping unit)
+  {::[color=&quot;cmp&quot;]
+    if a == b {
+      cmp = false
+    }
+  }
+}</code></pre></div>
+<p>Observing the effect: <code>lhd pass abc --top mini_alu.mini_alu lg:G --emit-dir
+lg:NET --workdir W</code> logs <code>region 'mini_alu.mini_alu__c1': color 1 options
+override applied (coloring_info)</code> and <code>W/qor.json</code> reports the <code>__c1</code> region's
+gates/area/delay separately from the color-0 rest. The same knobs can be set
+without touching the source via
+<code>--set pass.abc.region_opts='{"1":{"flow":"…","adder":"cla"}}'</code> (the CLI wins
+over the source attribute). The attribute changes no semantics — <code>lhd lec</code>
+proves the annotated and stripped sources identical.</p>
+<h3 id="debug-attribute-list">Debug attribute list<a class="headerlink" href="#debug-attribute-list" title="Permanent link">&para;</a></h3>
+<p>There are a list of reserved attribute names for debug:</p>
+<ul>
+<li><code>debug</code> and <code>_debug</code>: variable use for debug only, not synthesis allowed</li>
+<li><code>key</code>: variable/entry key name</li>
+<li><code>rand</code> and <code>crand</code>: simulation and compile time random number generation</li>
+</ul>
+<h3 id="type-attribute-list">Type attribute list<a class="headerlink" href="#type-attribute-list" title="Permanent link">&para;</a></h3>
+<p>Visibility is not an attribute: declarations are private by default, and the
+<code>pub</code> declaration modifier exports them (see
+<a href="../04-variables/#visibility-private-by-default-pub-to-export">Visibility</a>).</p>
+<ul>
+<li><code>`comptime`</code>: indicates that the variable should be compile time or a compile error is generated</li>
+<li><code>`const`</code>: indicates that only one assignment to the variable can be done per cycle</li>
+<li><code>`mut`</code>: multiple assignments to the variable can be done</li>
+<li><code>`type`</code>: Either an integer (<code>Unsigned</code>/<code>Signed</code>) or <code>String</code> or <code>Bool</code> or <code>Clock</code> or <code>Reset</code> or <code>Clear</code> or <code>range</code> or complex tuple.</li>
+<li><code>size</code>: Number of unnamed entries in tuple or array (0 if no unnamed entries)</li>
+<li><code>fields</code>: string list (tuple) with tuple named fields</li>
+</ul>
+<h3 id="integer-bitwidth-attribute-list">Integer Bitwidth attribute list<a class="headerlink" href="#integer-bitwidth-attribute-list" title="Permanent link">&para;</a></h3>
+<p>To set constraints on integer, the compiler has a set of bitwidth related
+attributes. Only <code>max</code> and <code>min</code> exist internally as attributes to control bit
+size; <code>bits</code> and <code>sign</code> are "syntax sugar" translated from <code>max</code>/<code>min</code>. There
+are no <code>ubits</code>/<code>sbits</code> attributes: use <code>bits</code>, and check the sign with
+<code>min &gt;= 0</code>.</p>
+<ul>
+<li><code>max</code>: the declared maximum value allowed</li>
+<li><code>min</code>: the declared minimum value allowed</li>
+<li><code>bits</code>: read-only; the number of bits needed to represent the declared
+  <code>max</code>/<code>min</code> range (<code>var.[bits]</code> in assertions). A typed value reports its
+  declared type. An <strong>untyped comptime</strong> integer has no declared range, so
+  its <code>bits</code> is derived from its value: the minimal width that holds it
+  (<code>13</code> -&gt; 4, <code>0</code> -&gt; 1, a negative value -&gt; its signed width, <code>-4</code> -&gt; 3).
+  An untyped runtime value reads <code>nil</code>.</li>
+<li><code>sign</code>: read-only; 1 when the declared range includes negative values
+  (<code>min &lt; 0</code>), 0 otherwise, and <code>nil</code> when the type pins no min</li>
+</ul>
+<p>To size a select or a counter from a comptime count, use the built-in
+<code>std.clog2(x)</code> (Verilog <code>$clog2</code>: <code>std.clog2(13) == 4</code>, <code>std.clog2(16) == 4</code>,
+<code>std.clog2(17) == 5</code>, <code>std.clog2(1) == 0</code>). It is comptime only; <code>x &lt;= 0</code> or a
+runtime <code>x</code> is a compile error. <code>std</code> is a built-in namespace, available
+without <code>import</code> (see <a href="../13-stdlib/">Standard library</a>). Note the difference
+with <code>.[bits]</code>: <code>N.[bits]</code> is the width of the value <code>N</code>, <code>std.clog2(N)</code> the
+width of an index into <code>N</code> entries (with <code>comptime const N = 16</code>,
+<code>N.[bits] == 5</code> but <code>std.clog2(N) == 4</code>).</p>
+<p>Separately from the declared range, the bitwidth pass computes the <em>actual</em>
+range of each variable at each point: <code>mut x:U8 = 30</code> has <code>max == 255</code> and
+<code>min == 0</code>, but the actual range is just <code>30</code>. The actual range is usually
+narrower than the declared one; if it ever exceeds it, that is a compile
+error (use <code>wrap</code>/<code>sat</code> on the assignment to fix it). The actual range is
+readable as <code>bw_max</code>/<code>bw_min</code>, but <strong>only inside debug statements</strong>
+(<code>cassert</code>/<code>assert</code>) — each elaboration may compute a different (legal)
+range, so non-debug code must not make decisions based on it (see
+<a href="../07-typesystem/">Type system</a>).</p>
+<p>Overflow handling (<code>wrap</code>/<code>sat</code>) is <strong>not</strong> an attribute. It is a
+statement-level prefix on the assignment — see the
+<a href="#wrap-and-sat-modifier">wrap/sat modifier</a> section below.</p>
+<h3 id="registers-and-pipestage-attribute-list">Registers and pipestage attribute list<a class="headerlink" href="#registers-and-pipestage-attribute-list" title="Permanent link">&para;</a></h3>
+<p>Registers have the following attributes:</p>
+<ul>
+<li><code>valid</code>, <code>retry</code>: the token handshake. <code>valid</code> says the value is present;
+  on a register declared <code>= nil</code> it is the "holds a value" bit (see
+  <a href="../04-variables/#registers-and-valid">Registers and valid</a>). <code>retry</code> is the
+  backpressure of <a href="../06d-fluid/">fluid</a> values. <code>fire</code> is not stored: it is
+  sugar for <code>valid and !retry</code>. (<code>retry</code> lowers on fluid values, not on a
+  register: TBD with fluid storage. The <code>Fflop</code> cell pin keeps its older
+  name, <code>stop</code>.)</li>
+<li><code>async</code>: false by default, <code>async=true</code> selects an asynchronous reset
+  (sensitive to the edge that asserts it: posedge, or negedge when
+  <code>negreset</code>). This is the canonical spelling: the Verilog importer's
+  inverse <code>sync=</code> (<code>sync=false</code> means <code>async=true</code>) is still accepted, with a
+  deprecation warning</li>
+<li><code>initial</code>: reset value, loaded while the reset is asserted. On a scalar
+  register it is the reset value also beside <code>= nil</code>
+  (<code>reg x:U8:[initial=5] = nil</code> resets to 5 and binds the implicit reset like
+  <code>= 5</code>; the <code>nil</code> only fills the initializer slot). With a <code>nil</code>
+  declaration and <code>reset_pin=false</code>, it instead supplies power-on-only contents
+  (<code>reg q:U8:[initial=0xa5, reset_pin=false] = nil</code>), without creating a reset</li>
+<li><code>clock_pin</code>: the clock signal (<code>clock_pin=clk2</code>): a <code>Clock</code> input, a gated
+  clock (<code>Clock(clock_pin=clk, enable=en)</code>) or a child's <code>Clock</code> output, never
+  a constant, a <code>Reset</code> or data, and written without <code>ref</code>; defaults to the
+  module's <a href="#implicit-clock-and-reset">implicit clock</a></li>
+<li><code>reset_pin</code>: the reset signal (<code>reset_pin=rst2</code>): the name of a <code>Reset</code>
+  or of a <code>U1</code>/<code>Bool</code> net, never an expression (name a computed reset
+  first: <code>const any_rst = rst or soft</code>, then <code>reset_pin=any_rst</code>); defaults
+  to the module's
+  <a href="#implicit-clock-and-reset">implicit reset</a>. <code>reset_pin=false</code> means no
+  reset (the register must then be initialized with <code>0sb?</code>, the raw register,
+  or <code>nil</code>). An all-unknown initializer (<code>= 0sb?</code>) has no reset value, so
+  naming a reset signal beside it (<code>reset_pin=r</code>) is the error
+  <code>reset-pin-no-reset</code></li>
+<li><code>clear_pin</code>: the clear signal (<code>clear_pin=flush</code>): the name of a <code>Clear</code> or
+  of a <code>Bool</code> net, never an expression (like <code>reset_pin</code>). It defaults to the
+  module's <a href="#implicit-clear">implicit clear</a>, and a clear acts on the register
+  exactly like its reset. <code>clear_pin=false</code> opts the register out: only the
+  reset restores it. Naming a clear on a register or register array that has
+  nothing to restore (<code>reset_pin=false</code>, <code>= 0sb?</code>, or <code>= nil</code> on an
+  array) is a compile error, and so is a constant other than <code>false</code>
+  (<code>clear_pin=true</code>)</li>
+<li><code>negreset</code>: active-low reset. <code>false</code> by default: a reset is active-high
+  unless the register sets <code>negreset=true</code>. The reset's name carries no
+  polarity (<code>rst_n</code> is active-high without <code>negreset=true</code>)</li>
+<li><code>posclk</code>: true by default, selects a posedge or negedge flop. On a latch
+  it selects the polarity of an explicit <code>enable</code>, as described below</li>
+<li><code>enable_high</code>: alias of <code>posclk</code>, accepted on any register. On a flop it is
+  the clock edge. On a latch, <code>enable_high=false</code> makes a nonconstant explicit
+  <code>enable</code> active-low: <code>reg q:U8:[latch=true, enable=g, enable_high=false] = nil</code>.
+  The polarity applies only to <code>g</code>; conditions guarding writes are ANDed with
+  the resulting enable. Without an explicit enable, a low polarity attribute
+  is refused; write the inverted condition instead, <code>if !g { q = d }</code></li>
+<li><code>latch</code>: declares a level-sensitive latch instead of a flop
+  (<code>reg l:U8:[latch=true] = 0</code>). The grammar has no <code>latch</code> declaration keyword, so
+  the marker is consumed at the declaration and is not readable back as
+  <code>.[latch]</code></li>
+<li><code>enable</code>: extra write enable. The register updates only on a cycle where the
+  condition holds (on a <code>latch=true</code> register: it is transparent only then);
+  reset keeps priority over it. It is ANDed with the conditions of the <code>if</code>s
+  that guard the writes, so <code>reg q::[enable=(wen!=0)] = 0; q = d</code> and
+  <code>reg q = 0; if wen!=0 { q = d }</code> describe the same flop. It names a signal, so
+  it needs a value: the flag-only <code>:[enable]</code> is an error, and so is
+  <code>enable=false</code> (a register that can never update). A latch may name a
+  <code>Clock</code> as its explicit enable; this reads the physical clock level, with
+  <code>enable_high=false</code> selecting the low phase</li>
+<li>On a <code>stage[N]</code> declaration, <code>enable</code>, <code>clear_pin</code>, <code>reset_pin</code>, <code>clock_pin</code>,
+  <code>posclk</code>, <code>negreset</code> and <code>async</code> control its <code>N</code> registers
+  (<code>stage[2] t:T:[enable=go, clear_pin=kill] = v</code>, or <code>t::[...]</code> without a
+  type). A stage has no reset value and is not a latch or a memory, so
+  <code>initial</code>, <code>latch</code>, <code>enable_high</code> and the memory attributes are the error
+  <code>stage-attr</code>. See
+  <a href="../06c-pipelining/#holding-and-killing-a-stage">Holding and killing a stage</a></li>
+<li><code>retime</code>: allow to retime across the register (TBD: not yet implemented —
+  the name is accepted but no pass consumes it, so a register carrying it
+  warns <code>reg-attr-not-lowered</code> and is retimed no differently)</li>
+</ul>
+<p><code>fluid</code> lambdas may additionally carry protocol constraint attributes such as
+<code>fluid[lat=1..=70, ordered=true]</code> (see
+<a href="../06d-fluid/#relation-to-pipe-stagen-and-n">Fluid blocks</a>).</p>
+<p>A register with a non-nil initializer needs a reset input. Whether that
+reset is synchronous or asynchronous is <strong>target-dependent</strong>, so it is an
+elaboration flag rather than a per-register default: <code>compile.upass.reset_style</code>
+(<code>sync</code> | <code>async</code>, default <code>sync</code> — FPGA-typical) selects how every
+implicit-reset flop wires its reset. A per-register <code>async</code> attribute (above)
+overrides the flag for that register. <code>reg foo = nil</code> declares a register
+whose payload has <strong>no</strong> reset. It starts <em>empty</em>: reset and clear return its
+<code>.[valid]</code> to false, and that bit is hardware only if something reads it
+(see <a href="../04-variables/#registers-and-valid">Registers and valid</a>).
+<code>reg foo:[reset_pin=false] = 0sb?</code> is the raw register with no reset at all
+(an unknown is no reset value, so <code>= 0sb?</code> alone is raw as well; the older
+<code>reg foo:[reset_pin=false] = nil</code> means the same). A <code>reg</code> with no
+initializer is the error <code>reg-needs-init</code>.</p>
+<h4 id="implicit-clock-and-reset">Implicit clock and reset<a class="headerlink" href="#implicit-clock-and-reset" title="Permanent link">&para;</a></h4>
+<p>Clocks and resets bind by <strong>type</strong>, not by name. An input declared with the
+<code>Clock</code> type is a clock and one declared with <code>Reset</code> is a reset, whatever
+their names (both types are defined in
+<a href="../07-typesystem/#clock-and-reset">Type system</a>). <code>Clock</code> and <code>Reset</code> are
+distinct types (<code>Clock does Bool</code> is false). A register without
+<code>clock_pin</code>/<code>reset_pin</code> uses the module's implicit clock and reset:</p>
+<ul>
+<li>Implicit clock: the module's single <code>Clock</code> variable, whatever its name. The
+  module's <code>Clock</code> variables are its <code>Clock</code> inputs (a <code>Clock</code> field of a tuple
+  port included) plus every clock the module introduces: the result of
+  <code>Clock(clock_pin=..., enable=...)</code>, a local declared <code>:Clock</code> (<code>wire pclk:Clock</code>),
+  and a <code>Clock</code> output of a child instance. Variables are counted, not nets: a
+  <code>wire pclk:Clock</code> that a configuration drives from the input clock itself is
+  still a second <code>Clock</code> variable. A conditional stateful call
+  (<code>if en { child(...) }</code>) introduces no named <code>Clock</code> and does not count.</li>
+<li>Implicit reset: the module's single <code>Reset</code> input, whatever its name. It is
+  active-high unless the register sets <code>negreset=true</code>; a name ending in <code>_n</code>
+  has no meaning. A derived reset is a <code>Bool</code> expression, so only <code>Reset</code> inputs
+  are counted.</li>
+<li>No <code>Clock</code> variable: <code>clock</code> is inferred (minted, below). Exactly one: every
+  register, memory, stage and child <code>Clock</code> input that needs a clock uses it.
+  Two or more leave no implicit clock: every register must name its clock with
+  <code>clock_pin=x</code>, every child <code>Clock</code> input is bound by name, and one that relies
+  on the implicit clock is a compile error (<code>clock-ambiguous</code>). Two or more
+  <code>Reset</code> inputs likewise require <code>reset_pin=x</code>. The module is then explicit in
+  every configuration:</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>pub mod gated(clk:Clock, rst:Reset, en:Bool, d:U8) -&gt; (q:U8@[], q2:U8@[]) {
+  const gclk = Clock(clock_pin=clk, enable=en)   // a second Clock variable
+  reg a:U8:[clock_pin=gclk] = 0
+  reg b:U8:[clock_pin=clk] = 0                   // not just `reg b:U8 = 0`
+  q = a
+  q2 = b
+  a = d
+  b = d
+}</code></pre></div>
+<p>A stage names its clock like a register:
+  <code>stage[2] x:U8:[clock_pin=gclk] = d</code>.</p>
+<p>To keep a register implicit, put the gated logic in a child with a single
+  <code>Clock</code> input and bind the gate at the call (<code>child(clk=gclk, ...)</code>): inside
+  the child every register is implicit.
+* A module with registers and no <code>Clock</code> (or <code>Reset</code>) input gets one minted:
+  <code>clock:Clock</code> (or <code>reset:Reset</code>). The minted one cannot be named in the body
+  (reading <code>clock</code> is an undefined read): declare <code>clock:Clock</code> as an input to
+  name it, for instance to gate it. A module also mints one when an instance
+  in it needs its clock (or reset) auto-wired, see below. If a non-<code>Clock</code>
+  input is already named <code>clock</code> (a non-<code>Reset</code> input named <code>reset</code>), minting
+  is a compile error.</p>
+<p>There is no name-based binding: an input named <code>clk</code>, <code>clock</code>, <code>rst</code> or
+<code>reset</code> that is not typed <code>Clock</code>/<code>Reset</code> (a <code>Bool</code>, a <code>U1</code>) is plain data.</p>
+<p>A <code>Clock</code> is not data (<a href="../07-typesystem/#clock-and-reset">Clock and Reset</a>):
+it only drives clock pins, a <code>Clock_cell</code> (clock gating), or another <code>Clock</code>
+port, <code>U1(clk)</code> is a compile error, and its simulation cycle count
+(<code>clock &lt; 1000</code>) is readable only in debug contexts (<code>test</code> blocks, <code>puts</code>,
+<code>assert</code>/<code>cassert</code>). There are no derived clocks and no clock muxes; use
+enables. The one derived <code>Clock</code> is a gated one: <code>Clock(clock_pin=clk,
+enable=en)</code> (named arguments, <code>en</code> a <code>Bool</code>) is a <code>Clock_cell</code>, an ICG that
+latches <code>en</code> while <code>clk</code> is low, and its result is a <code>Clock</code> usable as a
+<code>clock_pin</code> or a <code>Clock</code> port -- and, like any <code>Clock</code>, never as data or as a
+reset. The one-argument <code>Clock(x)</code> is not a cast. An optional literal
+<code>invert=true</code> (default <code>false</code>) selects the active-low flavour of the gate: the
+output idles high, the enable latch is transparent while <code>clk</code> is high (it
+samples <code>en</code> at the falling edge), and the gated event is the fall, so a register
+on it takes <code>posclk=false</code>: <code>Clock(clock_pin=clk, enable=en, invert=true)</code>.
+<code>invert</code> is a compile-time literal (<code>true</code> or <code>false</code>), never a signal. A
+synchronous reset of a register on an explicit <code>Clock(clock_pin=clk, enable=en)</code>
+gate takes effect only on the edges the gate lets through (while <code>en</code> is high);
+use <code>async=true</code> for a reset that must land while an explicit gate is closed.
+(By contrast, when the compiler synthesizes clock gating for a conditionally
+called module <code>if en { child(...) }</code>, it automatically reopens each clock domain
+on that domain's synchronous reset — see
+<a href="../06b-instantiation/#conditional-stateful-calls-and-clockreset-domains">Conditional stateful calls and clock/reset domains</a>.)</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod gated(clk:Clock, en:Bool, d:U8) -&gt; (q:U8@[1]) {
+  const gclk = Clock(clock_pin=clk, enable=en) // clk gated by en (a Clock_cell)
+  reg r::[clock_pin=gclk] = 0                  // loads only on cycles where en is high
+  q = r
+  r = d
+}</code></pre></div>
+<p>A <code>Reset</code> is Bool-like. It can be computed (<code>rst or soft_rst</code>, a
+synchronizer), the constant <code>false</code> means no reset, and a <code>Bool</code> expression
+binds to a <code>Reset</code> input without a cast. An integer (a <code>U1</code>, the constant
+<code>0</code>) binds with a warning (<code>reset-bind-int</code>; <code>clear-bind-int</code> for a
+<code>Clear</code>) and will be an error, like an untyped clock or reset port. <code>reset_pin</code> takes a NAME, so a
+computed reset is named first (<code>const any_rst = rst or soft_rst</code>, then
+<code>reset_pin=any_rst</code>).</p>
+<p>At a call site, an unbound <code>Clock</code> (or <code>Reset</code>) input of a <code>mod</code>/<code>pipe</code> child
+(its declared one, or the one minted for it) is auto-wired to the caller's
+single <code>Clock</code> variable (or single <code>Reset</code> input), which is minted in the caller
+if it has none. A caller with two or more <code>Clock</code> variables (or two or more
+<code>Reset</code> inputs) must bind every child <code>Clock</code> (or <code>Reset</code>) input explicitly;
+leaving one unbound is a compile error.
+A data input is never that implicit signal, whatever its name: in
+<code>mod h(rst:U1, ...)</code> an unbound child <code>rst:Reset</code> follows the <code>reset</code> minted
+for <code>h</code>, not <code>h</code>'s <code>rst</code>, and stays deasserted unless the caller of <code>h</code> drives
+<code>reset</code>. LiveHD warns when an auto-wired child <code>Reset</code> (or <code>Clock</code>) meets a
+data input named like it (<code>reset-auto-wire-minted</code>, <code>clock-auto-wire-minted</code>);
+bind it explicitly (<code>rst=Bool(rst)</code>) or declare <code>rst:Reset</code>.</p>
+<p>A <code>comb</code> holds no state and can not declare a <code>Clock</code> or <code>Reset</code> input (a
+compile error), so nothing is auto-wired into it. A comb input that the body
+never reads may be omitted at a call (nothing is wired), while omitting one
+the comb reads is the ordinary missing-argument error.</p>
+<p>A clock tied to a constant never ticks, which is how a block is disabled:
+<code>clock_pin=k</code> with a constant <code>k</code>, a call that binds a constant to a <code>Clock</code>
+input, or a <code>Clock_cell</code> whose enable a constant holds off. It is not an
+error. When a register is left on such a clock LiveHD warns, naming the
+register (<code>clock-const</code>, or <code>clock-const-bind</code> at the call), and simplifies it
+away together with the logic only it reads. The register never loads, so it
+reads unknown (<code>?</code>) unless a value needs no clock edge: an asynchronous
+reset's value, or a power-on <code>initial</code>. A synchronous reset never lands. A
+call that ties the clock off gets its own copy of the callee, so other
+instances keep their registers. A memory port on such a clock never commits:
+the warning names the memory and the port is idled. A constant bound to a
+<code>Clock</code> input that clocks nothing is silent, and a <code>Bool</code> input is data
+whatever its name. The same rule applies to Verilog read by LiveHD: a
+register or a memory port whose clock is a constant (<code>always @(posedge clk)</code>
+in a module instantiated with <code>.clk(1'b0)</code>) or is left unconnected (<code>.clk()</code>,
+or the port omitted) gets the warning and is simplified away. The name means
+nothing there either: an unconnected input that clocks no register or memory
+is plain data.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod cnt8(core_clk:Clock, rst_n:Reset, en:Bool) -&gt; (q:U8@[0]) {
+  reg cnt:U8:[negreset=true] = 0 // clocked by &#x27;core_clk&#x27;, reset while &#x27;rst_n&#x27; is low
+  if en { wrap cnt = cnt + 1 }
+  q = cnt
+}
+
+mod two_clk(clk_a:Clock, clk_b:Clock, rst:Reset, a:U8, b:U8) -&gt; (qa:U8@[0], qb:U8@[0]) {
+  reg ra:U8:[clock_pin=clk_a] = 0   // two Clock inputs: name the clock
+  reg rb:U8:[clock_pin=clk_b] = 0   // both reset by the single Reset &#x27;rst&#x27;
+  reg rc:U8 = 0                     // error: two Clock inputs, no implicit clock
+  if a != 0 { ra = a }
+  if b != 0 { rb = b }
+  qa = ra
+  qb = rb
+}
+
+comb parity(clk:Bool, a:U8) -&gt; (p:U8) {
+  p = a ^ U1(clk)                  // &#x27;clk&#x27; is Bool data: the name makes no clock
+}
+
+comb gate(c:Clock, a:U8) -&gt; (p:U8) { p = a }  // error: a comb has no Clock input
+
+mod bad_mint(clock:U1, d:U8) -&gt; (q:U8@[0]) {
+  reg r:U8 = 0      // error: minting &#x27;clock:Clock&#x27; clashes with the U1 input &#x27;clock&#x27;
+  q = r
+  r = d
+}
+
+mod top(clk:Clock, rst:Reset, soft_rst:Bool, en:Bool) -&gt; (q:U8@[0], q2:U8@[0], p:U8@[0]) {
+  const c = cnt8(en=en)                          // OK, &#x27;core_clk&#x27;/&#x27;rst_n&#x27; wired to &#x27;clk&#x27;/&#x27;rst&#x27;
+  const d = cnt8(rst_n=rst or soft_rst, en=en)   // OK, a computed reset; &#x27;core_clk&#x27; auto-wired
+  const e = cnt8(core_clk=true, en=en)           // warning: &#x27;cnt&#x27; never ticks, it is simplified away
+  const f = U1(clk)                              // error: a Clock is not data
+  p  = parity(clk=true, a=c.q)                   // OK, a constant into a data input
+  q  = c.q
+  q2 = d.q
+}</code></pre></div>
+<h4 id="implicit-clear">Implicit clear<a class="headerlink" href="#implicit-clear" title="Permanent link">&para;</a></h4>
+<p><code>Clear</code> is the third implicit signal, next to <code>Clock</code> and <code>Reset</code>, and it
+binds by <strong>type</strong> in the same way (the type is defined in
+<a href="../07-typesystem/#clear">Type system</a>). A clear is a flush: it returns the
+state under it to its reset value without resetting the whole design. A
+pipeline flush, a killed request and the soft restart of one unit are clears.</p>
+<ul>
+<li><strong>Effect.</strong> A register or memory sees <code>reset_pin or clear_pin</code> as its reset
+  condition, so a clear restores a register or memory that has a reset
+  value. A register declared <code>= nil</code> and a <a href="../06d-fluid/#storage-is-explicit">fluid register</a>
+  become empty; their payload is untouched. A memory without a reset and a
+  register with <code>reset_pin=false</code> are not affected. (Fluid registers wait for
+  the <code>fluid</code> lowering, see <a href="../15-tbd/">Implementation status</a>.)</li>
+<li><strong>Always synchronous.</strong> A clear acts on the clock edge, also on a register
+  with <code>async=true</code>: such a register keeps its asynchronous reset and loads
+  its reset value on a clock edge while the clear is asserted. A memory with
+  <code>async=true</code> cannot take a clear (compile error): give it
+  <code>clear_pin=false</code> or a synchronous reset.</li>
+<li><strong>Implicit clear</strong>: the module's single <code>Clear</code> input, whatever its name.
+  A module with clearable state and no <code>Clear</code> input gets <code>clear:Clear</code>
+  minted where a clear reaches it. As with a minted clock or reset, the minted
+  one cannot be named in the body: declare a <code>Clear</code> input to test it
+  (<code>if clr { ... }</code>). The minted name is <code>clear</code>: a module that needs one and
+  already has an output or a variable named <code>clear</code> is a compile error. A
+  module with an input named <code>clear</code> that is not typed <code>Clear</code> takes
+  <code>clear=</code> as that ordinary argument, so no implicit clear reaches it.</li>
+<li><strong>A clear floods down, never up.</strong> It starts at a binder (a <code>Clear</code> input,
+  or a <code>clear=</code> at a call) and reaches the modules below it through calls
+  that leave the clear unbound. Unlike the reset, it never travels up to a
+  caller: a module that no clear reaches keeps its port list exactly.</li>
+<li><strong>No clear bound.</strong> When no caller binds a clear, it is <code>false</code>, the logic
+  folds away, and the design is exactly what it was without it.</li>
+<li><strong>Two or more <code>Clear</code> inputs</strong> leave no implicit clear: every register that
+  can be cleared names its own with <code>clear_pin=x</code>.</li>
+<li><strong>Opt out.</strong> <code>clear_pin=false</code> on a register or memory keeps it through a
+  clear: a predictor table, a statistics counter, a cache that must survive
+  a pipeline flush. <code>clear_pin=other</code> names another clear.</li>
+<li><strong>Call site.</strong> An unbound <code>Clear</code> input of a child (declared, or minted) is
+  wired to the caller's single <code>Clear</code>, and to <code>false</code> when the caller has
+  none. <code>child(clear=flush, ...)</code> binds it explicitly; a minted one is bound
+  by its name, <code>clear</code>. A <code>Clear</code> is Bool-like, so a <code>Bool</code> expression binds
+  to it without a cast; an integer (<code>flush:U1</code>) binds with a warning
+  (<code>clear-bind-int</code>) and will be an error. Everything under the child (nested instances,
+  <code>pipe</code> stages, fluid registers) sees the same clear.</li>
+<li><strong><code>comb</code>.</strong> A <code>comb</code> holds no state and can not declare a <code>Clear</code> input.</li>
+<li><strong>Clock gating.</strong> A clear reopens the gate of a
+  <a href="../06b-instantiation/#conditional-stateful-calls-and-clockreset-domains">conditional stateful call</a>
+  exactly as the reset does (also for the synchronous clear of an
+  <code>async=true</code> register).</li>
+</ul>
+<p>A clear drops everything at once. A kill that depends on the token (a branch
+mask, a request tag) is ordinary code: read the token and do not forward it (see
+<a href="../06c-pipelining/#holding-and-killing-a-stage">Holding and killing a stage</a>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod cnt(clr:Clear, en:Bool) -&gt; (c:U8@[0], n:U8@[0]) {
+  reg count:U8 = 0                        // reset or clear restores 0
+  reg total:U8:[clear_pin=false] = 0      // reset only
+  reg last:U8 = nil                       // empty again after reset or clear
+  c = count
+  n = total
+  if clr { puts(&quot;flushed at count={count}&quot;) }   // a declared Clear can be tested
+  if en {
+    last = count
+    wrap count += 1
+    wrap total += 1
+  }
+}
+
+mod top(en:Bool, flush:Bool) -&gt; (c:U8@[0], n:U8@[0]) {
+  const u = cnt(clr=flush, en=en)         // a Bool binds to a Clear without a cast
+  c = u.c
+  n = u.n
+}</code></pre></div>
+<h3 id="memories-attribute-list">Memories attribute list<a class="headerlink" href="#memories-attribute-list" title="Permanent link">&para;</a></h3>
+<p>Memories are arrays with persistence like registers. As such, some of the attributes
+are similar to registers, but a <code>__memory</code> cell can have a clock for each port.</p>
+<p>A <code>reg</code> array declaration takes these attributes. Any other name is reported.</p>
+<ul>
+<li><code>ports</code>: The declared ports, <code>ports="&lt;n&gt;r&lt;n&gt;w&lt;n&gt;rw"</code> with <code>r</code> for read, <code>w</code> for
+  write and <code>rw</code> for read-write ports, for example <code>"1r1w"</code> or <code>"1rw"</code>. The
+  compiler checks that the accesses fit; see
+  <a href="../08-memories/#port-spec">Port spec</a>.</li>
+<li><code>wensize</code>: The number of write lanes of an entry. All lanes have the same size,
+  and every partial write must cover whole lanes. The compiler selects the lanes
+  when the attribute is missing.</li>
+<li><code>lat</code>: The number of clock cycles that a design promises between the address of
+  a read and the use of its data.</li>
+<li><code>clock_pin</code>: Optional clock pin (<code>clock_pin=clk2</code>), the module's
+  <a href="#implicit-clock-and-reset">implicit clock</a> by default. Like a register's,
+  it names a <code>Clock</code> (never a <code>Reset</code> or data; a constant idles the port, with
+  a warning). A <code>reg</code> array has one clock. A <code>__memory</code> cell also takes a tuple
+  with the clock of each port.</li>
+<li><code>ordering</code>: Same-cycle read/write ordering. <code>"program"</code> (default): accesses
+  resolve in program order — a read before a write sees the old value, a read
+  after it the new value, the last write to an address wins. <code>"fwd"</code>:
+  position-blind forwarding — every read of an address written this cycle
+  returns the new data; multi-writer collisions are undefined. <code>"old"</code>: every
+  same-cycle read of an address written this cycle returns the OLD value,
+  whatever the program order. <code>"none"</code>: no
+  ordering hardware — the design promises that no read meets a write at one
+  address in the same cycle (<code>lhd sim</code> fails the test when one does, <code>?</code> in
+  formal). See
+  <a href="../08-memories/#same-cycle-ordering">Same-cycle ordering</a>. A scalar or tuple
+  register takes <code>"program"</code> (default) and <code>"old"</code>. Replaces the
+  deprecated <code>fwd=true|false</code> attribute. At the cell level it lowers to the
+  <code>fwd</code> per-(read-port, write-port) bit matrix (bit <code>r*n_wr + w</code> forwards
+  write port <code>w</code> to read port <code>r</code>), which the RTL <code>__memory</code> vocabulary still
+  exposes verbatim as the low-level escape hatch.</li>
+<li><code>posclk</code>: Positive edge clock memory for all the memory clocks. The default is <code>true</code> but it can be set to <code>false</code>.</li>
+<li><code>initial</code>: comptime initial contents (a tuple literal or a packed constant,
+  entry 0 in the low <code>bits</code>). A <code>reg</code> array's initializer (<code>= 0</code>, <code>= (1,2,3)</code>)
+  is its reset value AND lands on this same pin, so <code>initial=</code> next to an
+  initializer must spell the same packed value (a compile error otherwise);
+  next to <code>= nil</code> it is power-on-only contents and no reset is wired
+  (see <a href="../08-memories/">Memories</a>)</li>
+<li><code>reset_pin</code>, <code>negreset</code>, <code>async</code>: as on a register — the reset that restores
+  the initializer to every entry in one cycle</li>
+<li><code>clear_pin</code>: as on a register — synchronous flush (<code>clear_pin=flush</code>, or
+  <code>clear_pin=false</code> to keep the memory's contents across a flush; see
+  <a href="#implicit-clear">Implicit clear</a>)</li>
+</ul>
+<p>The <a href="../08-memories/#rtl-instantiation"><code>__memory</code></a> cell call describes each port
+by hand, so it has more fields. These names are fields of that call and not
+attributes of a declaration (<code>wensize</code>, <code>clock_pin</code>, <code>posclk</code> and <code>initial</code> are
+both):</p>
+<ul>
+<li><code>addr</code>: Tuple of address ports for the memory.</li>
+<li><code>bits</code>: The number of bits for each memory entry</li>
+<li><code>size</code>: The number of entries. Total size in bits is <span class="arithmatex">\(size x bits\)</span>.</li>
+<li><code>din</code>: Tuple for memory data in port. The read ports must be hardwired to <code>0</code>.</li>
+<li><code>enable</code>: Tuple for each memory port. Write or read enable (read ports can have enable too).
+  With <code>wensize=N</code> the enable of a write port has <code>N</code> bits, and bit 0 controls
+  the lower bits of the entry.</li>
+<li><code>rdport</code>: Indicates which of the ports are read and which are written ports.</li>
+<li><code>`type`</code>: Memory type: <code>0</code> async (combinational read of the current address), <code>1</code> sync (one-cycle read), <code>2</code> array (unclocked)</li>
+<li><code>fwd</code>, <code>undef</code>: The same-cycle ordering matrices (see <code>ordering</code> above)</li>
+</ul>
+<h3 id="lambda-attribute-list">Lambda attribute list<a class="headerlink" href="#lambda-attribute-list" title="Permanent link">&para;</a></h3>
+<p>Lambda attributes allow <a href="../07-typesystem/#introspection">Introspection</a> which requires some attributes.</p>
+<ul>
+<li><code>inp</code>: returns the input port-name tuple from the lambda</li>
+<li><code>out</code>: returns the output port-name tuple from the lambda</li>
+<li><code>lg</code>: pins the name of the generated lgraph (and hence the netlist/Verilog
+  module name). Only allowed on <code>pub</code> lambdas. See
+  <a href="#lg-explicit-lgraph-name">lg: explicit lgraph name</a>.</li>
+<li><code>timecheck</code>: <code>true</code> (default) runs the timing checks; <code>timecheck=false</code>
+  turns them off for that lambda. See
+  <a href="#timecheck-timing-check-escape-hatch">timecheck: timing-check escape hatch</a>.</li>
+<li><code>validcheck</code>: <code>true</code> (default) runs the invalid-read check;
+  <code>validcheck=false</code> turns it off for that lambda. See
+  <a href="#validcheck-invalid-read-opt-out">validcheck: invalid-read opt-out</a>.</li>
+<li><code>fluidcheck</code>: on a <code>fluid</code> lambda, <code>true</code> (default) infers the handshake
+  from the body; <code>fluidcheck=false</code> keeps the fluid ports and makes the body
+  raw, so it may instantiate a <code>mod</code>. See
+  <a href="#fluidcheck-raw-fluid-body">fluidcheck: raw fluid body</a>.</li>
+</ul>
+<h4 id="timecheck-timing-check-escape-hatch">timecheck: timing-check escape hatch<a class="headerlink" href="#timecheck-timing-check-escape-hatch" title="Permanent link">&para;</a></h4>
+<p><code>::[timecheck=false]</code> (old spelling <code>::[hdl]</code>) turns off <strong>all</strong> timing
+checks in that lambda:</p>
+<ul>
+<li>the landing-cycle checks (<code>@[N]</code> on outputs and statements);</li>
+<li>the cycle-mix checks, including the ones through a child's declared output
+  latencies;</li>
+<li>the same-cycle ring through a <code>wire</code> (combinational-loop) check.</li>
+</ul>
+<p>Inside such a lambda every plain <code>reg</code> is cycle-0 state (a Verilog-style
+flop, never a pipeline stage), and an undriven <code>wire</code> reads <code>x</code> instead of
+being a compile error. A <code>stage[N]</code> declaration still carries its token, as
+it is part of what the code means, not a check: the condition of the <code>if</code>
+that starts it is read with the token, <code>N</code> cycles later, where its result is
+merged, tested with <code>.[valid]</code> or written to state (<code>if go { stage[1] t =
+p(a); x = t }</code> selects <code>x</code> with <code>go</code> delayed by one cycle). Only that path
+condition is delayed; every other select, enable, register and memory stays
+cycle-0, so a hand-pipelined unit keeps reading its stage registers as they
+are. That holds per <code>if</code>, not per signal: a second <code>if go { z = pb }</code> keeps the
+current <code>go</code> even when <code>go</code> also starts a stage elsewhere, and a register
+written under it loads under the current <code>go</code>. A unit whose <code>stage[N]</code>
+declarations all sit outside every <code>if</code> delays nothing, so a conditional
+caller still clock-gates it whole (its stage and state registers freeze
+together when it is not called). Results of different latencies merged into
+one variable under the <code>if</code> that starts them are an error here too
+(<code>stage-merge-latency</code>, see <a href="../06c-pipelining/">Pipelining</a>). The Verilog importer and the Pyrope writer set it on
+every unit they produce. Hand-written code should use it only as an escape
+hatch. Any value other than <code>true</code>/<code>false</code> is a compile error.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>pub mod legacy::[timecheck=false](clk:Clock, d:U4) -&gt; (q:U4@[0]) {
+  reg r:U4 = 0
+  q = r         // OK here: &#x27;r&#x27; is cycle-0 state, no landing-cycle check
+  r = d
+}</code></pre></div>
+<p>With the checks on, a register read lands by where it sits, because reads follow
+<a href="../06c-pipelining/#registers-and-state">program order</a>:</p>
+<ul>
+<li><strong>Before the write</strong> it is the flop output, one cycle after the newest input
+  the register holds. An enable, feedback (<code>r = r + d</code>) or logic after the
+  register (<code>q = r ^ 1</code>) does not change that: <code>@[1]</code> for a register fed by the
+  inputs.
+  An enable decides when a register loads, not how old its data is: two registers
+  in a row land at <code>@[2]</code>, with or without <code>if en { … }</code> around both writes. The
+  enable counts only when no data input reaches the register, as in a counter
+  (<code>if en { wrap n = n + 1 }</code>, read before the write: <code>@[1]</code>).</li>
+<li><strong>After the write</strong> it includes the inputs of the write, so it lands with them:
+  <code>@[0]</code>.</li>
+</ul>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod before(add:U8) -&gt; (result:U9@[1]) {
+  reg tmp:U9 = 0
+  result = tmp               // the flop output: @[1]
+  wrap tmp = tmp + add
+}
+
+mod after(add:U8) -&gt; (result:U9@[1]) {
+  reg tmp:U9 = 0
+  wrap tmp = tmp + add
+  result = tmp               // error: lands at 0, it includes this cycle&#x27;s `add`
+}</code></pre></div>
+<p>The same holds with an explicit <code>clock_pin</code>/<code>reset_pin</code> (a <code>Clock</code> or <code>Reset</code>
+carries no cycle) and for bit-slice writes. A register read before its write
+only through logic, or one written under a condition, is also accepted at the
+cycle of the state it stands for (<code>@[0]</code>), so a Mealy output may mix it with
+this cycle's inputs.</p>
+<p>The <a href="../16-formal_contracts/">formal contracts chapter</a> has a declared token for registers staged by hand: <code>lhd formal verify</code> proves how
+the token moves and what each stage carries, and a claim on one declaration
+proves a bypass. <code>lhd formal verify --set formal.signoff=true</code> lists every lambda
+that still has the opt-out.</p>
+<h4 id="validcheck-invalid-read-opt-out">validcheck: invalid-read opt-out<a class="headerlink" href="#validcheck-invalid-read-opt-out" title="Permanent link">&para;</a></h4>
+<p><code>::[validcheck=false]</code> turns off the
+<a href="../04-variables/#reading-an-invalid-value">invalid-read check</a> in that lambda:
+no compile-time <code>invalid-read</code> error and no simulation check at its commit
+points. The hardware is the same either way (the check never adds a mux or a
+guard). Units read from Verilog never get the check. A valid that crosses a
+call port is still computed in such a lambda (an argument's valid it reads,
+an output's valid a caller checks): the opt-out silences this lambda's own
+commit points, not its consumers'. It is meant for
+machine-emitted code whose <code>nil</code> means "no value yet" without a matching
+valid; hand-written code should guard the commit instead
+(<code>if x.[valid] { … }</code>). Any value other than <code>true</code>/<code>false</code> is a compile
+error. Attributes on one lambda go in one list:
+<code>mod legacy::[timecheck=false, validcheck=false](…)</code>.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>pub mod imported::[validcheck=false](start:Bool, a:U8) -&gt; (reg total:U16@[0] = 0) {
+  mut v:U8 = nil
+  if start { v = a }
+  wrap total = total + v        // not checked: `v` may be invalid when !start
+}</code></pre></div>
+<h4 id="fluidcheck-raw-fluid-body">fluidcheck: raw fluid body<a class="headerlink" href="#fluidcheck-raw-fluid-body" title="Permanent link">&para;</a></h4>
+<p><code>::[fluidcheck=false]</code> on a <code>fluid</code> lambda turns off the
+<a href="../06d-fluid/#the-fluid-rules">fluid rules</a> inside its body and keeps its
+interface: callers still see fluid ports and bind the call with <code>fluid</code>.
+Inside, nothing is inferred and nothing waits; the body drives <code>.[retry]</code> and
+<code>.[valid]</code> itself, as a <code>mod</code> does, and may instantiate a <code>mod</code> or a unit
+read from Verilog, which an ordinary <code>fluid</code> body may not. Keeping the
+protocol is then the author's job. It is meant for the glue around an
+external block (see <a href="../06d-fluid/#raw-fluid-blocks">Raw fluid blocks</a>). The
+attribute is an error on a <code>comb</code>, <code>pipe</code> or <code>mod</code>, and so is any value other
+than <code>true</code>/<code>false</code>.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>fluid adapter::[fluidcheck=false](req:U8) -&gt; (resp:U8) {
+  const m = legacy(d=req, v=req.[valid], hold=resp.[retry])   // a mod
+  req.[retry]  = !m.ready
+  resp         = m.q
+  resp.[valid] = m.done
+}</code></pre></div>
+<h4 id="lg-explicit-lgraph-name">lg: explicit lgraph name<a class="headerlink" href="#lg-explicit-lgraph-name" title="Permanent link">&para;</a></h4>
+<p>By default, the lgraph generated for a lambda gets a compiler-mangled name
+derived from the file and the declaration name. The <code>lg</code> attribute replaces
+that with an explicit name — useful to fix the top-level module name or to
+link against an external netlist that expects a specific module:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>pub comb my_log::[lg=&quot;foo_mod&quot;](a, b) -&gt; (r) { r = a + b }</code></pre></div>
+<p><code>lg</code> renames only the generated artifact, not the language-level name
+(like Rust's <code>#[export_name]</code> pins a linker symbol): other files still
+write <code>import("file.my_log")</code>. Rules:</p>
+<ul>
+<li>The value must be a comptime string. It may be any string accepted as an
+  lgraph name, including characters that are not legal Pyrope identifiers.</li>
+<li>Only allowed on <code>pub</code> declarations of lambda kinds that generate an
+  lgraph (<code>comb</code>, <code>pipe</code>, <code>mod</code>, <code>fluid</code>). <code>lg</code> on a private declaration
+  or on a non-lambda (<code>const</code>, <code>reg</code>) is a compile error.</li>
+<li>Non-sticky: it names this declaration only, and does not propagate
+  through assignments or aliases.</li>
+<li>An explicit name escapes the file-based namespacing, so two lgraphs
+  resolving to the same <code>lg</code> name anywhere in the project is a compile
+  error.</li>
+</ul>
+<p>Unlike the <a href="#synthesis-attribute-list">synthesis hints</a>, <code>lg</code> is not
+ignorable: every compiler flow must honor it (like bitwidth, <code>comptime</code>,
+and <code>debug</code>), since other flows may link against the pinned name.</p>
+<h2 id="debug-and-verification-attribute-list">Debug and verification attribute list<a class="headerlink" href="#debug-and-verification-attribute-list" title="Permanent link">&para;</a></h2>
+<p>There are no edge attributes. Attributes are elaboration-time reads, but an
+edge is a per-cycle runtime value, so edges are <strong>functions</strong>, not attributes:
+<code>rose(sig)</code>, <code>fell(sig)</code>, <code>changed(sig)</code>, <code>stable(sig)</code> from the
+<a href="../09-verification/#temporal-library">temporal library</a> (all TBD).</p>
+<p><code>sig.[rising]</code>, <code>sig.[falling]</code>, <code>sig.[changed]</code> and <code>sig.[stable]</code> are not
+recognized and produce the ordinary unknown-attribute error.</p>
+<p>To wait for an edge in a test, drop the read into the wait idiom: <code>tick N { step;
+if not rose(sig) { continue }; break }</code> (the <code>N</code> bound is the timeout).</p>
+<p>See <a href="../09-verification/">Verification</a> for the full temporal library and
+debug constructs.</p>
+<p>Integer type constructors set the constrained bounds. The <code>max</code>, <code>min</code>, and
+<code>bits</code> attributes can be read but not written; a read returns the <strong>declared</strong>
+constraint. The exception is <code>bits</code> of an untyped comptime integer, which is
+the width of its value; an untyped runtime value reads <code>nil</code>. The actual range
+computed by the bitwidth pass is readable as <code>bw_max</code>/<code>bw_min</code>, but only
+inside debug statements (see <a href="../07-typesystem/">Type system</a>).</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut opt1:Unsigned(max=300) = 0
+mut opt2:Signed(min=0,max=300) = 0  // same
+
+cassert(opt1.[max] == 300 and opt1.[min] == 0)
+cassert(opt1.[bits] == 9)     // 9 bits to represent 0..300
+opt1 = 200
+cassert(opt1.[bits] == 9)     // still the declared type, not the value
+cassert(opt1.[bw_max] == 200) // actual range: debug-only read
+
+comptime const N = 13         // untyped comptime
+cassert(N.[bits] == 4)        // width of the value 13
+cassert(std.clog2(N) == 4)    // index width for 13 entries</code></pre></div>
+<h2 id="wrap-and-sat-modifier">wrap and sat modifier<a class="headerlink" href="#wrap-and-sat-modifier" title="Permanent link">&para;</a></h2>
+<p><code>wrap</code> and <code>sat</code> control how the right-hand side of an assignment narrows
+into the left-hand side when the value would otherwise overflow. They are
+<strong>statement-level prefix modifiers</strong> (similar to <code>comptime</code> or <code>debug</code>),
+applied to each individual assignment — <em>not</em> attributes.</p>
+<p><strong>The overflow rule.</strong> When the destination has a declared type, the
+bitwidth pass compares the range of the right-hand side (the <code>max</code>/<code>min</code> it
+may take) with the destination's declared range. If the right-hand side may
+fall outside that range, above the <code>max</code> or below the <code>min</code>, the assignment
+is a compile error unless it carries <code>wrap</code> or <code>sat</code>. The error is mandatory,
+and the rule is the same for every typed destination: a local (<code>mut</code>,
+<code>const</code>, <code>wire</code>), a <code>reg</code>, a tuple field, a <code>comb</code>/<code>pipe</code>/<code>mod</code>/<code>fluid</code> output, and
+an argument bound to a typed input (see below). It covers comptime values,
+checked by value, and runtime values, checked on their computed range: a
+<code>reg cnt:U8</code> may hold any value in <code>0..=255</code>, so <code>cnt + 1</code> may reach 256 and
+<code>cnt += 1</code> is an error, while <code>wrap cnt += 1</code> is the counter idiom. A
+compound assignment is checked like its expansion (<code>cnt += 1</code> is
+<code>cnt = cnt + 1</code>). An untyped destination takes the range of its value, so it
+never overflows. The rule makes the choice visible at every line that may
+overflow.</p>
+<p>Today the right-hand side range comes from range analysis alone. The
+<a href="../16-formal_contracts/">formal contracts chapter</a> keeps the rule and lets the
+check also use path conditions and proven facts, so fewer assignments would
+need <code>wrap</code> (not implemented).</p>
+<p>A call's result is judged the same way. A typed output bounds what it
+returns. An untyped output of a fully typed <code>mod</code>/<code>pipe</code> has one module, so it
+carries the range its body derives, and the port is that wide:
+<code>mod cnt(a:U4) -&gt; (o@[0]) { o = a + 1 }</code> returns <code>[1, 16]</code>, so
+<code>y:U8 = cnt(a=x)</code> is legal and <code>y:U4 = cnt(a=x)</code> is an error. The untyped
+output of a template (a lambda with an untyped input or generics) is
+specialized per call and promises no range: storing it into a typed
+destination needs <code>wrap</code>/<code>sat</code>, or a typed output.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut a:U32 = 100
+mut b:U10 = 0
+mut c:U5  = 0
+mut d:U5  = 0
+
+b = a               // OK, no precision lost
+wrap c = a          // OK, same as c = a#[0..&lt;5] (since 100 is 0ub1100100, c==4)
+c = a               // error: 100 overflows the maximum value of &#x27;c&#x27;
+
+sat c = a           // OK, c == 31
+c = 31
+d = c + 1           // error: &#x27;32&#x27; overflows the maximum value of &#x27;d&#x27;
+
+wrap d = c + 1      // OK, d == 0
+sat  d = c + 1      // OK, d == 31
+sat  d += 1         // OK, compound assignment
+
+sat const x:Bool = c // error: saturate only allowed in integers
+
+reg cnt:U8 = 0
+cnt += 1            // error: &#x27;cnt&#x27; may be 255, so &#x27;cnt + 1&#x27; may reach 256
+wrap cnt += 1       // OK, 255 rolls over to 0
+mut e:U8 = cnt
+e = e - 1           // error: &#x27;e&#x27; may be 0, so &#x27;e - 1&#x27; may reach -1
+
+comb add8(a:U8, b:U8) -&gt; (s:U8) {
+  s = a + b         // error: &#x27;a + b&#x27; may reach 510, output &#x27;s&#x27; is U8
+}
+comb add8w(a:U8, b:U8) -&gt; (s:U8) { wrap s = a + b } // OK, modulo 256
+comb add9(a:U8, b:U8) -&gt; (s:U9) { s = a + b }       // OK, 510 fits U9</code></pre></div>
+<p><code>wrap</code> keeps the low bits of the destination's type. When the maximum of the type
+is not one under a power of 2, a wrapped variable can hold a value above it, and
+from then on the type bounds none of its reads: a memory index is judged by the
+bits, and so are an output that <code>wrap</code> drives and a copy of the variable. Use a
+remainder for such a counter:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>reg h:Unsigned(max=4) = 0   // 3 bits
+wrap h += 1                 // 4 is followed by 5, 6, 7 and 0
+h = (h + 1)%5               // 4 is followed by 0, and `h` indexes 5 entries</code></pre></div>
+<p>A bit write is checked by the range of the value it leaves. At a position known
+only at run time, or at the index of a loop, that is every pattern of the bits, so
+it is an error for such a type: <code>h#[k] = x</code> may leave 5. Declare the variable by
+its bits (<code>U3</code>).</p>
+<p>The prefix is part of the assignment statement; it controls the narrowing
+of the final RHS into the LHS. To narrow individual sub-expressions
+independently, factor them into intermediate variables with their own
+<code>wrap</code>/<code>sat</code> assignment.</p>
+<p>The left-hand side can be a tuple field. The narrowing is against the
+<strong>field's</strong> declared range, exactly as for a scalar variable:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>reg decoded:(imm:U4, valid:Bool) = nil
+
+wrap decoded.imm = a  // OK, same as decoded.imm = a#[0..&lt;4] (&#x27;imm&#x27; is U4)
+sat  decoded.imm = a  // OK, clamps at 15, the maximum of &#x27;imm&#x27;</code></pre></div>
+<p>The prefix attaches to a plain name or to a dotted field. An entry picked
+with an index cannot carry it (<code>wrap t[i] = a</code>, <code>wrap t[i].imm = a</code>):
+narrow into an intermediate variable with its own <code>wrap</code>/<code>sat</code> assignment,
+then store that variable into the entry.</p>
+<p>Argument binding follows the same overflow rule as an assignment, for every
+lambda kind (<code>comb</code>, <code>pipe</code>, <code>mod</code>, <code>fluid</code>), generic or not: an argument whose
+range may not fit the parameter's declared range (a <code>U16</code> into <code>a:U4</code>, or into
+<code>a:Unsigned(bits=N)</code> with <code>N=4</code>) is a compile error, and an integer into a
+<code>Bool</code> parameter needs an explicit <code>Bool(x)</code>. The caller narrows explicitly:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comb f(a:U4) -&gt; (r:U4) { r = a }
+
+const x:U16 = 100
+const y = f(a=x)           // error: 100 overflows &#x27;a&#x27; (U4)
+const z = f(a=x#[0..&lt;4])   // OK, explicit slice</code></pre></div>
+<h2 id="comptime-modifier">comptime modifier<a class="headerlink" href="#comptime-modifier" title="Permanent link">&para;</a></h2>
+<p>Pyrope borrows the <code>comptime</code> functionality from Zig. <code>comptime</code> is a prefix
+modifier that can be applied to <code>const</code> or <code>mut</code> to indicate that the variable
+must be resolvable at compile/elaboration time. <code>comptime</code> alone is shorthand
+for <code>comptime const</code>. The modifier may also follow the storage word:
+<code>const comptime</code> is the same declaration as <code>comptime const</code> (and <code>mut
+comptime</code> as <code>comptime mut</code>); <code>lhd pyrope fmt</code> prints the <code>comptime</code>-first
+spelling. A <code>reg</code>, <code>wire</code>, <code>stage</code> or <code>fluid</code> declaration is never
+compile-time, so <code>comptime</code> on one of them is a syntax error.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comptime const SIZE = 16
+comptime const a = 1        // same as above
+const comptime a2 = 1       // same as `comptime const a2 = 1`
+comptime mut counter = 0    // mutable at compile time (updated during elaboration)
+comptime const b = a + 2    // OK, comptime const
+comptime c = rand           // error: &#x27;c&#x27; is not resolvable at compile time
+
+cassert(SIZE == 16)
+cassert(b == 3)</code></pre></div>
+<p>The <code>.[`comptime`]</code> query checks whether the current value is known at compile
+time. It does not check whether the declaration used the <code>comptime</code> modifier:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>cassert(a.[`comptime`])
+const k = 2
+cassert(k.[`comptime`]) // current value is known, even without the modifier</code></pre></div>
+<p>Casing carries no <code>comptime</code> meaning. Write the <code>comptime</code> modifier explicitly
+to require compile-time evaluation; a value can be known at compile time
+without that requirement on its declaration.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>comptime const Xconst1 = 1    // comptime because of the keyword, not the casing
+comptime const Xvar2 = rand   // error: &#x27;Xvar2&#x27; is not compile time constant</code></pre></div>
+<h2 id="debug-attribute">debug attribute<a class="headerlink" href="#debug-attribute" title="Permanent link">&para;</a></h2>
+<p>In software and more commonly in hardware, it is common to have extra
+statements and state to debug the code. These debug functionality can be more
+than plain assertions, they can also include code.</p>
+<p>The <code>debug</code> attribute marks a mutable or immutable variable. At synthesis, all
+the statements that use a <code>debug</code> can be removed. <code>debug</code> variables can read
+from non debug variables, but non-debug variables can not read from <code>debug</code>.
+This guarantees that <code>debug</code> variables, or statements, do not have any
+side-effects beyond debug statements.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mut a = (const b::[debug]=2, const c = 3) // a.b is a debug variable
+const c::[debug] = 3</code></pre></div>
+<p>Assignments to debug variables also bypass protection access. This means that
+private tuple fields (leading underscore, like <code>_priv</code>) can be accessed
+(read-only). Since <code>assert</code> marks all the results as debug, it allows to read
+any variable/field regardless of <code>pub</code> or <code>_</code> privacy.</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>const x = (const _priv=3, const zz=4)
+
+const tmp = x._priv          // error: &#x27;_priv&#x27; is private to the tuple
+const tmp::[debug] = x._priv // OK, debug bypasses privacy (read-only)
+
+assert(x._priv == 3) // OK, assert is a debug statement</code></pre></div>
+<p><code>debug</code> state runs in simulation. The <a href="../16-formal_contracts/">formal contracts chapter</a>
+lets an output be <code>debug</code>, so a contract can mention the model a unit keeps.
+The <code>proof</code> attribute is reserved for state that is never executed.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["search.suggest","navigation.sections","navigation.instant","navigation.indexes","navigation.top","toc.follow","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+  
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.min.js"></script>
+  
+      <script src="../../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      
+        <script src="../../javascripts/config.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js"></script>
+      
+    
+
+  </body>
+</html>

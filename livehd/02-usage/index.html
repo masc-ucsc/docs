@@ -1,0 +1,3375 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../01-install/">
+      
+      
+        <link rel="next" href="../03-memory/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.74">
+    
+    
+      
+        <title>Usage - LiveHD and Pyrope</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.4ab2de0c.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CFira+Code:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/reference.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/pyrope-highlight.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="LiveHD and Pyrope" class="md-header__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            LiveHD and Pyrope
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Usage
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="LiveHD and Pyrope" class="md-nav__button md-logo" aria-label="LiveHD and Pyrope" data-md-component="logo">
+      
+  <img src="../../assets/pyrope5.png" alt="LiveHD and Pyrope">
+
+    </a>
+    LiveHD and Pyrope
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/masc-ucsc/livehd" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LiveHD and Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../lhd/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lhd
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Lhd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/01-normalization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semantic normalization before optimization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/02-regions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis decomposition and private preparation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/03-synthesis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Logic synthesis, technology mapping and timing context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/04-physical/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The conditional physical implementation flow
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/05-incremental/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Incremental computation and reuse validity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/06-execution-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Simulation, verification and evidence boundaries
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/80-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  References and algorithmic context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lhd/90-maintenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintenance, provenance and documentation migration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Livehd
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Livehd
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Usage
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Usage
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-lhd-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The lhd driver
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Commands
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#typed-inputs-and-outputs-kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Typed inputs and outputs (kinds)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Typed inputs and outputs (kinds)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#re-emitting-pyrope" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Re-emitting Pyrope
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verilog-compilation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Verilog compilation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyrope-compilation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pyrope compilation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#source-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Source maps
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#linking-libraries-pyrope-a-verilog-black-box" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linking libraries (Pyrope + a Verilog black box)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration-lhdtoml" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configuration: lhd.toml
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuration: lhd.toml">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-files-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Options files (<code>@FILE</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-the-time-goes-bench" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where the time goes (<code>--bench</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#equivalence-checking-lec" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Equivalence checking (LEC)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#formal-verification-assert-assume" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Formal verification (assert / assume)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inspecting-the-irs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inspecting the IRs
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inspecting the IRs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#memory-inventory" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Memory inventory
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#register-inventory-and-state-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Register inventory and state comparison
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results-exit-codes-and-error-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results, exit codes, and error classes
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Results, exit codes, and error classes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Diagnostics
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyrope-language-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pyrope language server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bazel-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bazel integration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#low-level-directed-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Low level directed build
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memory and concurrency
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  C++ API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-lgraph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LGraph
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-formal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-synth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Synthesis and timing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-bazel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bazel build
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10b-3rdparty/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3rd Party
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-pass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Pass
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GitHub Guide
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Coding Style
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Pyrope
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/00-hwdesign/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hardware Design
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/01-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Introduction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/01b-quick_intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Intro to Pyrope
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/02-basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Basic syntax
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/03-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tuples
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/04-variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variables and types
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/04b-attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Attributes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/05-assert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/05b-statements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Statements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/06-functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lambdas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/06b-instantiation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instantiation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/06c-pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/06d-fluid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fluid Blocks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/07-typesystem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Type system
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/07b-structtype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Structural Typing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/08-memories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/09-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope std lib
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/09-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extended Verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/09b-simquery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Querying a simulation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/10-internals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Internals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/10b-vslang/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  vs Other Languages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/12-lnast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  LNAST
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/13-stdlib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pyrope Standard Library
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/15-tbd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Implementation status (TBD)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/16-formal_contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formal contracts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/21-deprecated/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated or Future
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pyrope/22-deprecated_pipelining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deprecated Pipelining
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-lhd-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The lhd driver
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Commands
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#typed-inputs-and-outputs-kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Typed inputs and outputs (kinds)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Typed inputs and outputs (kinds)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#re-emitting-pyrope" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Re-emitting Pyrope
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verilog-compilation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Verilog compilation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyrope-compilation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pyrope compilation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#source-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Source maps
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#linking-libraries-pyrope-a-verilog-black-box" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linking libraries (Pyrope + a Verilog black box)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration-lhdtoml" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configuration: lhd.toml
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuration: lhd.toml">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-files-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Options files (<code>@FILE</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-the-time-goes-bench" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where the time goes (<code>--bench</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#equivalence-checking-lec" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Equivalence checking (LEC)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#formal-verification-assert-assume" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Formal verification (assert / assume)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inspecting-the-irs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inspecting the IRs
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inspecting the IRs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#memory-inventory" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Memory inventory
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#register-inventory-and-state-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Register inventory and state comparison
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results-exit-codes-and-error-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results, exit codes, and error classes
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Results, exit codes, and error classes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Diagnostics
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pyrope-language-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pyrope language server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bazel-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bazel integration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#low-level-directed-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Low level directed build
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h1>
+<p>This is a high level description of how to use LiveHD.</p>
+<h2 id="the-lhd-driver">The lhd driver<a class="headerlink" href="#the-lhd-driver" title="Permanent link">&para;</a></h2>
+<p>LiveHD is driven by a single command line binary called <code>lhd</code>. It replaces the
+legacy interactive shell (<code>lgshell</code>) and its <code>|&gt;</code> pipeline syntax, which were
+removed from the tree. <code>lhd</code> is a <em>stateless kernel</em>: one invocation runs one
+step — <code>(declared inputs, config) -&gt; (declared outputs, exit code)</code> — which
+makes it directly callable from build systems (Make, Ninja, Bazel) and by
+coding agents.</p>
+<p>Two invariants are properties of the binary, not flags:</p>
+<ul>
+<li><strong>Deterministic</strong>: output bytes are a pure function of the inputs. The
+  reported <code>run_id</code> is a content hash of (tool version + command + resolved
+  config + input bytes), never wall-clock/random. The input bytes include
+  every file a Pyrope source's <code>import(...)</code> resolves to, transitively, so
+  editing an imported file moves the <code>run_id</code>. A library module
+  (<code>import("prp/cursor")</code>) is part of the binary: its text moves the <code>run_id</code>
+  too, and no list of inputs or depfile names it. If a timestamp must be
+  embedded it comes from the <code>SOURCE_DATE_EPOCH</code> convention.</li>
+<li><strong>Hermetic</strong>: a source file the frontend cannot find within its declared
+  inputs is a <code>missing_file</code> error, never a silent reach into the filesystem.</li>
+</ul>
+<p>To build and get started:</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>bazel<span class="w"> </span>build<span class="w"> </span>//lhd:lhd
+$<span class="w"> </span>./bazel-bin/lhd/lhd<span class="w"> </span><span class="nb">help</span>
+$<span class="w"> </span>./bazel-bin/lhd/lhd<span class="w"> </span><span class="nb">help</span><span class="w"> </span>compile
+</code></pre></div>
+<p>The <a href="../../lhd/">algorithm reference</a> explains how the compiler and
+downstream flows fit together. <code>lhd describe &lt;command&gt;</code> reports the current
+argument and output contract.</p>
+<h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
+<p>The split rule: commands that ingest source are language-qualified; commands
+that operate on IR are language-agnostic. The language word is optional — it
+is inferred from the file extension (<code>.prp</code> vs <code>.v</code>/<code>.sv</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lhd compile [verilog\|pyrope] SRCS/IR...</code></td>
+<td>compile and normalize source or saved IR; emit IR or generated source</td>
+</tr>
+<tr>
+<td><code>lhd synth SRCS/IR...</code></td>
+<td>compile, partition, map and time a design; placement is opt-in</td>
+</tr>
+<tr>
+<td><code>lhd lec --impl S --ref S</code></td>
+<td>logic equivalence check between two designs (also spelled <code>lhd formal lec</code>)</td>
+</tr>
+<tr>
+<td><code>lhd formal verify DESIGN [SIDECARS.prp...]</code></td>
+<td>prove the design's <code>assert</code>/<code>assume</code> obligations by BMC + induction (per-assert verdict table)</td>
+</tr>
+<tr>
+<td><code>lhd sim SRCS...</code></td>
+<td>compile and run the design's <code>test</code> blocks (simulation driver)</td>
+</tr>
+<tr>
+<td><code>lhd pass &lt;sub&gt; ...</code></td>
+<td>run one pass over IR (<code>abc</code>, <code>color</code>, <code>partition</code>, <code>semdiff</code>, <code>formal</code>, ...)</td>
+</tr>
+<tr>
+<td><code>lhd tool cat\|grep\|diff\|tree ...</code></td>
+<td>unified <code>ln:</code>/<code>lg:</code> inspector</td>
+</tr>
+<tr>
+<td><code>lhd tool sta lg:DIR</code></td>
+<td>critical paths annotated in a mapped netlist</td>
+</tr>
+<tr>
+<td><code>lhd tool memory SRCS\|lg:DIR</code></td>
+<td><a href="#memory-inventory">inventory of the memories</a> and their ports</td>
+</tr>
+<tr>
+<td><code>lhd tool register SRCS\|lg:DIR</code></td>
+<td><a href="#register-inventory-and-state-comparison">inventory of the registers</a>, with their clocks and resets</td>
+</tr>
+<tr>
+<td><code>lhd tool diff A B --memory --register</code></td>
+<td><a href="#register-inventory-and-state-comparison">compare the state</a> of two designs</td>
+</tr>
+<tr>
+<td><code>lhd scan FILES.prp...</code></td>
+<td>report each Pyrope file's <code>import</code> strings (dependency discovery)</td>
+</tr>
+<tr>
+<td><code>lhd pyrope fmt\|lsp</code></td>
+<td>Pyrope formatter / language server over stdio (JSON-RPC)</td>
+</tr>
+<tr>
+<td><code>lhd list steps\|emit-kinds\|error-classes\|options\|log-channels [REGEX]</code></td>
+<td>discovery (JSON when piped; <code>options</code> prints human text on a terminal)</td>
+</tr>
+<tr>
+<td><code>lhd describe &lt;command\|emit-kind\|pass.flag\|dump\|config&gt;</code></td>
+<td>self-documentation (JSON output; <code>pass.flag</code> shows one option's full help)</td>
+</tr>
+<tr>
+<td><code>lhd version</code> / <code>lhd help [command]</code></td>
+<td>meta</td>
+</tr>
+</tbody>
+</table>
+<p>Shared arguments honored by the execution commands:</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--emit KIND:PATH</code></td>
+<td>declared single-file typed output (<code>verilog:</code> only)</td>
+</tr>
+<tr>
+<td><code>--emit-dir KIND:DIR/</code></td>
+<td>declared directory output (<code>ln:</code>, <code>lg:</code>, <code>pyrope:</code>, <code>lnast-dump:</code>)</td>
+</tr>
+<tr>
+<td><code>--top &lt;name&gt;</code></td>
+<td>top module/function</td>
+</tr>
+<tr>
+<td><code>--config lhd.toml</code></td>
+<td>pass-flag defaults from a config file (see below)</td>
+</tr>
+<tr>
+<td><code>@FILE</code></td>
+<td>more command-line arguments read from <code>FILE</code> (see below)</td>
+</tr>
+<tr>
+<td><code>--bench[=FILE]</code></td>
+<td>record time, memory and busy threads per phase (<a href="#where-the-time-goes-bench">see below</a>)</td>
+</tr>
+<tr>
+<td><code>--result-json PATH</code></td>
+<td>structured result object (JSON) to a file (else stdout)</td>
+</tr>
+<tr>
+<td><code>--workdir DIR</code></td>
+<td>named workspace for logs, intermediates and persistent reuse; controlled by <code>lhd.incremental</code></td>
+</tr>
+<tr>
+<td><code>-q</code>/<code>--quiet</code>, <code>--verbose</code></td>
+<td>stderr verbosity; never pollutes the stdout protocol</td>
+</tr>
+<tr>
+<td><code>--diag-fmt auto\|jsonl\|pretty</code></td>
+<td>rendering of the stdout result envelope and the stderr diagnostics; <code>auto</code> (default) = <code>pretty</code> on a terminal, <code>jsonl</code> when piped/captured (agents, CI)</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>--set lhd.jobs=N</code> for the shared ceiling on formal solvers, LLVM
+simulation compilation and native synthesis. Zero (the default) selects the
+CPUs available to the process. CPU load and measured/predicted memory may
+reduce concurrency; one job is always allowed to make progress. Host C++
+compilation chooses a fixed limit when launched. ABC keeps the independent
+<code>--set abc.threads=N</code> limit (0 selects its automatic cap). The former
+<code>formal.jobs</code>, <code>sim.jobs</code> and <code>synth.threads</code> settings are retired.</p>
+<p><code>lhd sim</code> speed knobs live under <code>sim.tune.*</code> and never change a simulated
+value. <code>--set sim.tune.region=off|on|auto</code> (default <code>auto</code>, since 2026-11-29) controls
+token-region kernels: a register that loads only under a runtime guard (a
+stage payload under its token valid, a clock-gate activation) holds while the
+guard is off, so the logic only it needs is compiled into kernels the
+simulator calls only while the guard holds, with no change check. <code>on</code> forms
+every region of at least 32 words of code (64 without activity gating);
+<code>auto</code> forms only the regions a static cost model expects to pay, none in a
+small design that is one kernel without them, and gates a design too large
+for activity gating when the regions it would take gated cover a large share
+of it (and keeps it ungated when fewer survive once it is cut). The numbers
+behind <code>auto</code> are in <code>pass/lg2lnast/README.md</code> (<code>lhd describe
+sim.tune.region</code> prints the option's help).</p>
+<h2 id="typed-inputs-and-outputs-kinds">Typed inputs and outputs (kinds)<a class="headerlink" href="#typed-inputs-and-outputs-kinds" title="Permanent link">&para;</a></h2>
+<p>Every input/output is a typed slot <code>KIND:PATH</code>. The main IR kinds:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ln:</code></td>
+<td>the design's LNAST units — an <code>hhds::Forest</code> save directory (<code>forest.txt</code> + binary tree bodies) plus a <code>manifest.json</code> unit index. Alias: <code>lnast:</code></td>
+</tr>
+<tr>
+<td><code>lg:</code></td>
+<td>the design's LGraphs — an <code>hhds::GraphLibrary</code> save directory (<code>library.txt</code> + binary graph bodies; a Pyrope compile also records there which modules each design saved and its top modules, <code>lhd_owners.json</code>, so a compile sharing the directory never prunes another design's tops or anything they still instantiate). Aliases: <code>design:</code>, <code>lgraph:</code></td>
+</tr>
+<tr>
+<td><code>verilog:</code></td>
+<td>Verilog source. As <code>--emit</code>, a deterministic name-sorted concatenation of the per-module <code>inou.cgen.verilog</code> output</td>
+</tr>
+<tr>
+<td><code>pyrope:</code></td>
+<td>Pyrope source. As <code>--emit-dir</code>, a <code>.prp</code> source tree re-emitted via <code>pass.prp_writer</code> from Pyrope, native Slang Verilog, or <code>ln:</code> input; <code>lg:</code> has no source-level reverse lowering</td>
+</tr>
+<tr>
+<td><code>lnast-dump:</code></td>
+<td>round-trippable textual LNAST dump (the <code>Lnast::dump</code> text form), one <code>&lt;unit&gt;.lnast</code> per unit. A debug/test observable; the binary interchange form is <code>ln:</code></td>
+</tr>
+</tbody>
+</table>
+<p>Because a design always holds <em>many</em> units/graphs, <code>ln:</code>/<code>lg:</code>/<code>pyrope:</code> are
+directory containers (<code>--emit-dir</code> only). <code>--emit verilog:PATH</code> is the one
+single-file output. <code>ln:</code>/<code>lg:</code> inputs are given positionally.</p>
+<h3 id="re-emitting-pyrope">Re-emitting Pyrope<a class="headerlink" href="#re-emitting-pyrope" title="Permanent link">&para;</a></h3>
+<p>The native Slang Verilog reader retains the source-level representation needed
+by the Pyrope writer. Use the same top, filelist, and preprocessor definitions
+as the reference build:</p>
+<div class="highlight"><pre><span></span><code>lhd<span class="w"> </span>compile<span class="w"> </span>verilog<span class="w"> </span>--top<span class="w"> </span>TOP<span class="w"> </span>--emit-dir<span class="w"> </span>pyrope:generated<span class="w"> </span>--<span class="w"> </span>-F<span class="w"> </span>rtl/filelist.f<span class="w"> </span>-DSYNTHESIS
+lhd<span class="w"> </span>compile<span class="w"> </span>generated/TOP.prp<span class="w"> </span>--top<span class="w"> </span>TOP<span class="w"> </span>--emit<span class="w"> </span>verilog:generated.v
+lhd<span class="w"> </span>pyrope<span class="w"> </span>fmt<span class="w"> </span>-i<span class="w"> </span>generated/*.prp
+</code></pre></div>
+<p>Keep the generated helper files beside the emitted top. The output is compiler
+source, not an idiomatic rewrite, but it must compile untouched and remain valid
+after formatting. Generic bindings, array shapes, lexical scopes, and physical
+<code>Clock</code>/<code>Reset</code> types must survive re-emission. Pyrope input can also be re-emitted;
+a graph-only <code>lg:</code> input cannot be reconstructed as Pyrope.</p>
+<p>The writer checks its own output: after writing, it recompiles the emitted
+files (parse and type check, no graph lowering) and fails the command with
+<code>prp-writer-invalid-output</code>, naming the first error, when they do not re-read.
+A failure there is a writer defect; <code>--set prp_writer.selfcheck=false</code> keeps
+the unchecked output for inspection.</p>
+<h2 id="verilog-compilation">Verilog compilation<a class="headerlink" href="#verilog-compilation" title="Permanent link">&para;</a></h2>
+<p>One shot — elaborate, optimize, and emit Verilog:</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>compile<span class="w"> </span>foo.v<span class="w"> </span>--top<span class="w"> </span>foo<span class="w"> </span>--emit<span class="w"> </span>verilog:foo.gen.v
+</code></pre></div>
+<p>Or as separate steps with the <code>lg:</code> container in between (<code>compile</code> is the
+single action; an <code>lg:</code>-only input skips the frontend):</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>compile<span class="w"> </span>foo.v<span class="w"> </span>--top<span class="w"> </span>foo<span class="w"> </span>--emit-dir<span class="w"> </span>lg:foo_lgs/
+$<span class="w"> </span>lhd<span class="w"> </span>compile<span class="w"> </span>lg:foo_lgs/<span class="w"> </span>--emit<span class="w"> </span>verilog:foo.gen.v
+</code></pre></div>
+<p>The Verilog frontend has three readers, selected with
+<code>--reader slang|yosys-slang|yosys-verilog</code> (default <code>slang</code>):</p>
+<ul>
+<li><code>slang</code> — the direct <code>inou.slang</code> SV→LNAST front-end (the default); the
+  design becomes LNAST and joins the Pyrope flow.</li>
+<li><code>yosys-verilog</code> — Yosys' native Verilog frontend, into LGraphs.</li>
+<li><code>yosys-slang</code> — Yosys' integrated <code>read_slang</code> frontend (SystemVerilog), into LGraphs.</li>
+</ul>
+<p>Because Verilog <code>`include</code> + <code>+incdir</code> can read files that are not on the
+command line, the Verilog frontend supports <code>--depfile PATH</code> to write a
+Make-syntax dependency file for build systems.</p>
+<h2 id="pyrope-compilation">Pyrope compilation<a class="headerlink" href="#pyrope-compilation" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>compile<span class="w"> </span>bar.prp<span class="w"> </span>--emit<span class="w"> </span>verilog:bar.gen.v
+</code></pre></div>
+<p>A <code>.prp</code> file can define several functions; compiling with <code>--emit-dir ln:</code>
+emits one LNAST unit per elaborated unit into an <code>ln:</code> directory. Files related by <code>import</code>
+ride along as pre-elaborated <code>ln:</code> inputs. The canonical per-file → top flow:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># per pyrope file, in parallel (no imports)</span>
+$<span class="w"> </span>lhd<span class="w"> </span>compile<span class="w"> </span>f1.prp<span class="w"> </span>--emit-dir<span class="w"> </span>ln:f1_lns/<span class="w"> </span>--emit-dir<span class="w"> </span>lg:f1_lgs/
+
+<span class="c1"># a file importing f1: its pre-elaborated ln: rides along</span>
+$<span class="w"> </span>lhd<span class="w"> </span>compile<span class="w"> </span>f2.prp<span class="w"> </span>ln:f1_lns/<span class="w"> </span>--emit-dir<span class="w"> </span>ln:f2_lns/<span class="w"> </span>--emit-dir<span class="w"> </span>lg:f2_lgs/
+
+<span class="c1"># top target: aggregate ln: units into ONE library, then synth</span>
+$<span class="w"> </span>lhd<span class="w"> </span>compile<span class="w"> </span>ln:f1_lns/<span class="w"> </span>ln:f2_lns/<span class="w"> </span>--top<span class="w"> </span>foo<span class="w"> </span>--emit-dir<span class="w"> </span>lg:top_lgs/
+$<span class="w"> </span>lhd<span class="w"> </span>compile<span class="w"> </span>lg:top_lgs/<span class="w"> </span>--emit-dir<span class="w"> </span>lg:top_opt_lgs/<span class="w"> </span>--emit<span class="w"> </span>verilog:top.v
+</code></pre></div>
+<p>To discover the import relationships without elaborating (Pyrope <code>import</code>
+arguments are comptime string literals, so the list is exact):</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>scan<span class="w"> </span>f1.prp<span class="w"> </span>f2.prp<span class="w">     </span><span class="c1"># imports reported in the result's "scan" member</span>
+</code></pre></div>
+<h2 id="source-maps">Source maps<a class="headerlink" href="#source-maps" title="Permanent link">&para;</a></h2>
+<p>Verilog source maps emitted by codegen are ECMA-426 compliant. Enable them with
+<code>cgen.srcmap=1</code>; the generated <code>.v</code> and source-map sidecar can be loaded by
+standard source-map tools.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Generate Verilog with source maps.</span>
+$<span class="w"> </span>lhd<span class="w"> </span>compile<span class="w"> </span>inou/prp/tests/equiv/mod_varargs_csa.prp<span class="w"> </span>--emit-dir<span class="w"> </span>verilog:tmp<span class="w"> </span>--set<span class="w"> </span>cgen.srcmap<span class="o">=</span><span class="m">1</span>
+
+<span class="c1"># Visualize the mapping.</span>
+<span class="c1"># Open https://evanw.github.io/source-map-visualization/</span>
+<span class="c1"># Upload the tmp/mod_varargs_csa.blk_add__u8.v* files.</span>
+</code></pre></div>
+<h2 id="linking-libraries-pyrope-a-verilog-black-box">Linking libraries (Pyrope + a Verilog black box)<a class="headerlink" href="#linking-libraries-pyrope-a-verilog-black-box" title="Permanent link">&para;</a></h2>
+<p>A design can mix leaves from different frontends. <code>import("lg:NAME")</code> pulls a
+<em>compiled</em> LGraph (from a previous Pyrope or Verilog/yosys run) into a Pyrope
+module as a black box — instantiated by name, body resolved at link time.
+<code>compile</code> then <strong>assembles</strong> several <code>lg:</code>/<code>ln:</code> inputs, starting from
+<code>--top</code>, into one new <code>lg:</code> library you can synthesize.</p>
+<p>The lg: name is the full graph name: a Verilog module keeps its name (<code>inv</code>), a
+Pyrope unit is <code>file.entity</code> (<code>adder.adder</code>).</p>
+<p>Cut-and-paste from the LiveHD root (writes Verilog to <code>./tmp</code>); this is exactly
+the flow exercised by <code>lhd/tests/lhd_usage_merge_test.sh</code>:</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>bazel<span class="w"> </span>build<span class="w"> </span>//lhd:lhd
+
+<span class="c1"># 1. a Verilog leaf -&gt; lg: (through yosys; the default reader is now slang, so</span>
+<span class="c1">#    request the yosys frontend explicitly for this black-box leaf)</span>
+$<span class="w"> </span>./bazel-bin/lhd/lhd<span class="w"> </span>compile<span class="w"> </span>lhd/tests/merge_demo/inv.v<span class="w"> </span>--top<span class="w"> </span>inv<span class="w"> </span>--reader<span class="w"> </span>yosys-verilog<span class="w"> </span>--emit-dir<span class="w"> </span>lg:tmp/inv_lg/
+
+<span class="c1"># 2. a Pyrope leaf -&gt; lg:</span>
+$<span class="w"> </span>./bazel-bin/lhd/lhd<span class="w"> </span>compile<span class="w"> </span>lhd/tests/merge_demo/adder.prp<span class="w"> </span>--emit-dir<span class="w"> </span>lg:tmp/adder_lg/
+
+<span class="c1"># 3. a top Pyrope that imports BOTH (a yosys black box + a Pyrope module) -&gt; ln:</span>
+<span class="c1">#    (elaborated only; the lg: imports stay unresolved until the link step)</span>
+$<span class="w"> </span>./bazel-bin/lhd/lhd<span class="w"> </span>compile<span class="w"> </span>lhd/tests/merge_demo/top.prp<span class="w"> </span>--emit-dir<span class="w"> </span>ln:tmp/top_ln/
+
+<span class="c1"># 4. LINK: merge the two lg: libraries and lower the top against them -&gt; a new lg:</span>
+$<span class="w"> </span>./bazel-bin/lhd/lhd<span class="w"> </span>compile<span class="w"> </span>--top<span class="w"> </span>top<span class="w"> </span>lg:tmp/inv_lg/<span class="w"> </span>lg:tmp/adder_lg/<span class="w"> </span>ln:tmp/top_ln/<span class="w"> </span>--emit-dir<span class="w"> </span>lg:tmp/merged_lg/
+
+<span class="c1"># 5. synthesize the assembled library -&gt; Verilog</span>
+$<span class="w"> </span>./bazel-bin/lhd/lhd<span class="w"> </span>compile<span class="w"> </span>lg:tmp/merged_lg/<span class="w"> </span>--emit<span class="w"> </span>verilog:tmp/top.v
+</code></pre></div>
+<p><code>tmp/top.v</code> holds three modules — <code>inv</code>, <code>adder.adder</code>, and <code>top.top</code> — with
+<code>top</code> instantiating the other two (<code>y = (-x) + 1</code>). Because gids are a
+deterministic hash of the graph name, a name shared across libraries keeps the
+same gid, so the merge is conflict-free.</p>
+<h2 id="configuration-lhdtoml">Configuration: lhd.toml<a class="headerlink" href="#configuration-lhdtoml" title="Permanent link">&para;</a></h2>
+<p>Graph compilation runs constant propagation and bitwidth inference
+(<code>pass.bitwidth</code>). The default constant-propagation engine is <code>pass.aegraph</code>;
+<code>--set compile.cprop.engine=classic</code> selects the reference <code>pass.cprop</code> engine,
+and <code>aegraph+classic</code> runs both. There is no optimization level or
+<code>--recipe</code> selection. <code>--set pass.flag=value</code> overrides one knob, e.g.
+<code>--set cgen.srcmap=1</code>. A typo'd pass or flag is a usage error (never a silent
+no-op). Introspect with:</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>list<span class="w"> </span>options<span class="w">             </span><span class="c1"># every --set/--config pass.flag, with defaults</span>
+$<span class="w"> </span>lhd<span class="w"> </span>list<span class="w"> </span>options<span class="w"> </span><span class="s1">'cgen\..*'</span><span class="w">  </span><span class="c1"># regex-filtered</span>
+$<span class="w"> </span>lhd<span class="w"> </span>describe<span class="w"> </span>upass.toln<span class="w">      </span><span class="c1"># one option, full help text</span>
+</code></pre></div>
+<p><code>--config lhd.toml</code> provides pass-flag defaults as a declared input file. It
+is a strict TOML <em>subset</em>: <code>#</code> comments, pass tables (<code>[upass]</code>, <code>[cprop]</code>,
+<code>[bitwidth]</code>, <code>[cgen]</code>), and <code>key = value</code> entries with quoted strings, booleans, or
+integers. Every entry must live under a pass table: any top-level key is a
+<code>config</code> error, and so is a typo'd pass table (never a silent no-op).</p>
+<div class="highlight"><pre><span></span><code><span class="k">[upass]</span>
+<span class="n">constprop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">verifier</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+</code></pre></div>
+<p>File entries are defaults: explicit <code>--set</code> always wins, so one <code>lhd.toml</code> can
+serve every step of a flow. The config is folded in before <code>run_id</code> hashing,
+so a config file and the equivalent explicit flags hash identically.</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>describe<span class="w"> </span>config<span class="w">    </span><span class="c1"># prints the lhd.toml schema</span>
+</code></pre></div>
+<h3 id="options-files-file">Options files (<code>@FILE</code>)<a class="headerlink" href="#options-files-file" title="Permanent link">&para;</a></h3>
+<p>Any argument that starts with <code>@</code> is replaced, in place, by the arguments read
+from that file, as with <code>gcc @file</code> and <code>clang @file</code>. Unlike <code>--config</code>, the
+file holds ordinary command-line text (commands, sources, <code>--top</code>, <code>--set</code>,
+<code>--emit</code>), so a long flow invocation ported from a script stays readable:</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>cat<span class="w"> </span>asap7.opts
+<span class="c1"># cell libraries and constraints shared by every step</span>
+--set<span class="w"> </span>synth.liberty<span class="o">=</span>lib/AO_RVT_FF.lib,lib/INVBUF_RVT_FF.lib,lib/SEQ_RVT_FF.lib
+--set<span class="w"> </span>synth.lef<span class="o">=</span>lef/tech.lef,lef/cells.lef
+--set<span class="w"> </span><span class="s2">"synth.sdc=constraints/my design.sdc"</span>
+$<span class="w"> </span>lhd<span class="w"> </span>synth<span class="w"> </span>@asap7.opts<span class="w"> </span>cpu.sv<span class="w"> </span>--top<span class="w"> </span>cpu<span class="w"> </span>--workdir<span class="w"> </span>W
+</code></pre></div>
+<p>Arguments are separated by whitespace, so one per line or several per line
+both work. <code>'...'</code> and <code>"..."</code> keep blanks inside one argument, a backslash
+takes the next character literally (at the end of a line it continues the
+line), and <code>#</code> where an argument would start comments out the rest of the
+line. A file may name other <code>@FILE</code>s. Paths inside the file are relative to
+the working directory, exactly as if typed. Nothing after a bare <code>--</code> is
+expanded, and a missing file is an error. The recorded invocation and the
+<code>run_id</code> are those of the expanded command.</p>
+<h2 id="where-the-time-goes-bench">Where the time goes (<code>--bench</code>)<a class="headerlink" href="#where-the-time-goes-bench" title="Permanent link">&para;</a></h2>
+<p><code>--bench</code> works with every command and every build. It records the run's
+main steps and writes two files: a trace (<code>lhd_bench.json</code>, or the <code>FILE</code> of
+<code>--bench=FILE</code>) and a table of the phases next to it (<code>lhd_bench.txt</code>), which
+is also printed at the end unless <code>-q</code> is given.</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>synth<span class="w"> </span>cpu.sv<span class="w"> </span>--top<span class="w"> </span>cpu<span class="w"> </span>--workdir<span class="w"> </span>W<span class="w"> </span>--bench
+lhd<span class="w"> </span>bench:<span class="w"> </span>lhd<span class="w"> </span>synth<span class="w"> </span>verilog:<span class="w"> </span><span class="m">2</span>.790<span class="w"> </span>s<span class="w"> </span>wall,<span class="w"> </span><span class="m">3</span>.230<span class="w"> </span>s<span class="w"> </span>cpu<span class="w"> </span><span class="o">(</span><span class="m">1</span>.16<span class="w"> </span>threads,<span class="w"> </span>lhd.jobs<span class="o">=</span><span class="m">18</span><span class="o">)</span>,<span class="w"> </span>peak<span class="w"> </span>memory<span class="w"> </span><span class="m">834</span><span class="w"> </span>MB
+<span class="w">  </span>phase<span class="w">                     </span>n<span class="w">     </span>wall<span class="w"> </span>s<span class="w">      </span>%<span class="w">  </span>threads<span class="w">  </span>max<span class="w"> </span>thr<span class="w">   </span>child<span class="w"> </span>s<span class="w">    </span>mem<span class="w"> </span>MB<span class="w">   </span>peak<span class="w"> </span>MB<span class="w">  </span>delta<span class="w"> </span>MB
+<span class="w">  </span>lhd<span class="w"> </span>synth<span class="w"> </span>verilog<span class="w">         </span><span class="m">1</span><span class="w">      </span><span class="m">2</span>.789<span class="w">  </span><span class="m">100</span>.0<span class="w">     </span><span class="m">1</span>.16<span class="w">     </span><span class="m">1</span>.91<span class="w">                  </span><span class="m">42</span><span class="w">       </span><span class="m">834</span><span class="w">       </span>+34
+<span class="w">    </span><span class="o">(</span><span class="k">in</span><span class="w"> </span>no<span class="w"> </span>phase<span class="o">)</span><span class="w">                  </span><span class="m">0</span>.527<span class="w">   </span><span class="m">18</span>.9
+<span class="w">    </span>synth.liberty<span class="w">           </span><span class="m">1</span><span class="w">      </span><span class="m">1</span>.002<span class="w">   </span><span class="m">35</span>.9<span class="w">     </span><span class="m">1</span>.00<span class="w">     </span><span class="m">1</span>.06<span class="w">                 </span><span class="m">545</span><span class="w">       </span><span class="m">545</span><span class="w">      </span>+525
+<span class="w">    </span>inou.slang<span class="w">              </span><span class="m">1</span><span class="w">      </span><span class="m">0</span>.065<span class="w">    </span><span class="m">2</span>.3<span class="w">     </span><span class="m">1</span>.10<span class="w">     </span><span class="m">1</span>.10<span class="w">                 </span><span class="m">576</span><span class="w">       </span><span class="m">576</span><span class="w">       </span>+31
+<span class="w">    </span>...
+<span class="w">    </span>pass.color<span class="w">              </span><span class="m">1</span><span class="w">      </span><span class="m">0</span>.154<span class="w">    </span><span class="m">5</span>.5<span class="w">     </span><span class="m">1</span>.00<span class="w">     </span><span class="m">1</span>.05<span class="w">                 </span><span class="m">576</span><span class="w">       </span><span class="m">576</span><span class="w">        </span>+0
+<span class="w">    </span>pass.abc<span class="w">                </span><span class="m">1</span><span class="w">      </span><span class="m">0</span>.435<span class="w">   </span><span class="m">15</span>.6<span class="w">     </span><span class="m">1</span>.00<span class="w">     </span><span class="m">1</span>.03<span class="w">                 </span><span class="m">586</span><span class="w">       </span><span class="m">586</span><span class="w">        </span>+9
+<span class="w">    </span>pass.opentimer<span class="w">          </span><span class="m">1</span><span class="w">      </span><span class="m">0</span>.601<span class="w">   </span><span class="m">21</span>.5<span class="w">     </span><span class="m">1</span>.73<span class="w">     </span><span class="m">1</span>.91<span class="w">                  </span><span class="m">42</span><span class="w">       </span><span class="m">834</span><span class="w">      </span>-544
+regions<span class="w"> </span>inside<span class="w"> </span>the<span class="w"> </span>phases,<span class="w"> </span>summed<span class="w"> </span>over<span class="w"> </span>the<span class="w"> </span>threads<span class="w"> </span>that<span class="w"> </span>ran<span class="w"> </span>them:
+<span class="w">  </span>region<span class="w">                          </span>n<span class="w">     </span>wall<span class="w"> </span>s<span class="w">      </span>cpu<span class="w"> </span>s
+<span class="w">  </span>OPENTIMER_work<span class="w">                  </span><span class="m">1</span><span class="w">      </span><span class="m">0</span>.582<span class="w">      </span><span class="m">0</span>.103
+<span class="w">  </span>verilog_tolnast<span class="w">                 </span><span class="m">1</span><span class="w">      </span><span class="m">0</span>.065<span class="w">      </span><span class="m">0</span>.065
+<span class="w">  </span>...
+single-threaded<span class="w"> </span>steps<span class="w"> </span><span class="o">(</span>lhd.jobs<span class="o">=</span><span class="m">18</span><span class="o">)</span>:
+<span class="w">  </span>synth.liberty:<span class="w"> </span><span class="m">1</span>.002<span class="w"> </span>s<span class="w"> </span><span class="o">(</span><span class="m">35</span>.9%<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>run<span class="o">)</span><span class="w"> </span>on<span class="w"> </span><span class="m">1</span>.00<span class="w"> </span>threads
+<span class="w">  </span>trace:<span class="w"> </span>lhd_bench.json<span class="w"> </span><span class="o">(</span>open<span class="w"> </span><span class="k">in</span><span class="w"> </span>https://ui.perfetto.dev<span class="o">)</span>
+</code></pre></div>
+<p>Per phase: how often it ran (<code>n</code>), its wall time and share of the run, the
+average number of busy threads (<code>threads</code>: the CPU of the process and of the
+child processes the phase waited for, over its wall time), the busiest 100 ms
+(<code>max thr</code>), the CPU of those children (<code>child s</code>), and the memory of the
+process when the phase ended, the highest it reached during the phase and the
+change across it. Memory is the resident set on Linux and the physical footprint
+on macOS. <code>(in no phase)</code> is the time of the run no step accounts for. The
+regions are the instrumented parts of the passes, summed by name over every
+thread that ran them (wall time and that thread's CPU: <code>OPENTIMER_work</code> above
+mostly waits for its pool). A step of at least one second and 5% of the run
+that stayed near one thread while <code>lhd.jobs</code> allows more is listed again at the
+end.</p>
+<p>The trace is a Chrome trace-event file: drop it on
+<a href="https://ui.perfetto.dev">ui.perfetto.dev</a> (or <code>chrome://tracing</code>). It holds</p>
+<ul>
+<li>the phases, nested, on the <code>main</code> track, each with the numbers of the table;</li>
+<li>the instrumented regions inside them (a unit, a graph, a worker) on the track
+  of the thread that ran them, with that thread's CPU time;</li>
+<li>counter tracks sampled over the whole run: <code>mem_mb</code>, <code>threads_busy</code> and one
+  <code>cpu main</code> / <code>cpu thread N</code> per thread of the process, so a pool that no
+  region instruments still shows which threads worked and when;</li>
+<li>the <code>lhd</code> worker processes the run started (route, placement), as processes
+  of their own.</li>
+</ul>
+<p>The file is written while the run goes: a run that is killed or times out
+leaves a trace that ends with the step it was in.</p>
+<p><code>--bench-hw</code> also reads the hardware counters and adds instructions per cycle
+(<code>ipc</code>) to every phase and as a counter track; on Linux (<code>perf_event_open</code>,
+when <code>perf_event_paranoid</code> allows it) also cache and branch misses per
+thousand instructions. It is off by default.</p>
+<p><code>--bench</code> is not an input of the run: the <code>run_id</code>, every cache key and the
+recorded invocation are the same with and without it. While it is off, the
+instrumentation costs one atomic load per region.</p>
+<h2 id="equivalence-checking-lec">Equivalence checking (LEC)<a class="headerlink" href="#equivalence-checking-lec" title="Permanent link">&para;</a></h2>
+<p><code>lhd lec</code> (also spelled <code>lhd formal lec</code>) proves two designs equivalent; each
+side can be a <code>verilog:</code>/<code>pyrope:</code> file or an <code>ln:</code>/<code>lg:</code> directory (a bare
+<code>.v</code>/<code>.sv</code>/<code>.prp</code> path infers its kind):</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>lec<span class="w"> </span>--impl<span class="w"> </span>foo.gen.v<span class="w"> </span>--ref<span class="w"> </span>foo.v<span class="w"> </span>--top<span class="w"> </span>foo
+</code></pre></div>
+<p>An input of a Pyrope design ranges over the values of its declared type: for
+<code>i:Unsigned(max=4)</code> the values 5 to 7 are not compared, also when the other side
+is Verilog. The detail of the verdict names each port (<code>input(s) hold their
+declared range: i in [0,4]</code>). This holds for the ports of the top module only: a
+submodule, a register and a memory are compared over every pattern of their bits.
+Declare the port by its bits (<code>i:U3</code>) to compare every pattern. <code>lgcheck</code>
+(<code>formal.solver=lgyosys</code>) does not know the range, so it cannot confirm two
+designs that differ for the other values.</p>
+<p>The default backend is the in-process cvc5 engine. The default LEC effort is
+<code>test</code>, which checks sampled input vectors; use <code>--set formal.effort=proof</code>
+when a proof is required. Hierarchical proof checking works leaves-first and
+abstracts proven children in their parents. The debug option
+<code>formal.solver=lgyosys</code> cross-checks native LEC against <code>inou/yosys/lgcheck</code>;
+it does not silently replace the native check.</p>
+<p>Read the qualified verdict, not just the exit code. <code>PROVEN-full</code> is an
+unbounded proof, <code>PROVEN-bounded(n)</code> covers the stated depth, and
+<code>TESTED-sampled(N)</code> is sampled agreement. <code>TIMEOUT-time</code> and <code>TIMEOUT-memory</code>
+warn and exit zero but are not proofs. <code>REFUTED-cex</code> exits 10; other
+<code>REFUTED-*</code> causes exit 7. Machine verdicts in <code>lec.verdict</code> use lowercase.
+The removed <code>formal.strict</code> option is not needed or accepted. See the
+<a href="../07-formal/#one-verdict-contract">verdict contract</a> for the full distinction.</p>
+<p>A counterexample with <code>--workdir</code> produces replay artifacts, including
+<code>lecfail.prp</code>, so the divergence can be inspected with simulation tools.</p>
+<p>Explicit state correspondences use actual reference and implementation names:</p>
+<div class="highlight"><pre><span></span><code>lhd<span class="w"> </span>lec<span class="w"> </span>--ref<span class="w"> </span>before.prp<span class="w"> </span>--impl<span class="w"> </span>after.prp<span class="w"> </span>--top<span class="w"> </span>TOP<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--set<span class="w"> </span>formal.lec.match<span class="o">=</span><span class="s1">'old_inst.q=new_inst.q'</span><span class="w"> </span>--set<span class="w"> </span>formal.timeout<span class="o">=</span><span class="m">180</span>
+</code></pre></div>
+<p>The left name belongs to the reference and the right to the implementation;
+<code>ref.</code> and <code>impl.</code> are not side qualifiers. Unresolved explicit state names
+produce a usage error before proving. Regenerate mappings after changing the
+hierarchy instead of keeping stale names.</p>
+<p>For an independent check of Pyrope-to-Verilog generation, compare emitted
+Verilog against the original Verilog with Yosys-backed <code>inou/yosys/lgcheck</code>,
+using its <code>--gold_reader slang</code> and <code>--gate_reader slang</code> options when needed.
+Reading LiveHD-emitted Verilog on both sides can hide a shared lowering defect.
+<code>LGCHECK_EQUIV_TIMEOUT=180</code> sets a shared solver budget across its strategies;
+source reading occurs before that budget. Use an outer wall limit if the whole
+invocation must stop within three minutes. Early inconclusive or setup errors
+are distinct from a timeout.</p>
+<p><code>lgcheck</code> checks clock/reset behavior using a global-clock model when ordinary
+single-edge induction is unsafe. <code>LGCHECK_BMC_STEPS</code> controls its bounded
+counterexample search; passing those steps alone is not a proof.
+<code>LGCHECK_INDUCT_AFTER_BMC=1</code> optionally tries whole-miter induction after a
+completed, non-refuting bounded check, using the remaining shared budget. It
+uses the same clock, reset, input, and initialization model without guessed
+internal correspondence cuts. A failed induction hypothesis is inconclusive,
+not a refutation.</p>
+<h2 id="formal-verification-assert-assume">Formal verification (assert / assume)<a class="headerlink" href="#formal-verification-assert-assume" title="Permanent link">&para;</a></h2>
+<p><code>lhd formal verify</code> proves ONE design's <code>assert</code> / <code>assert_always</code> / <code>assume</code>
+obligations by bounded model checking from reset, on the same engine LEC uses.
+Each obligation is checked per cycle as its own solver query; every proven
+fact immediately prunes the search for the rest, and a timeout costs one
+obligation at one cycle — the run reports a per-assert verdict table, not a
+single verdict:</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>formal<span class="w"> </span>verify<span class="w"> </span>cnt.prp<span class="w"> </span>cnt.verify.prp<span class="w"> </span>--top<span class="w"> </span>cnt<span class="w"> </span>--set<span class="w"> </span>formal.bound<span class="o">=</span><span class="m">10</span>
+formal<span class="w"> </span>verify:<span class="w"> </span><span class="s1">'cnt.cnt'</span><span class="w"> </span>REFUTED-cex<span class="w"> </span><span class="o">(</span>...<span class="o">)</span>
+<span class="w">  </span>assert<span class="w"> </span>at<span class="w"> </span>cnt.prp:5:<span class="w"> </span>PROVEN-full
+<span class="w">  </span>assert<span class="w"> </span>at<span class="w"> </span>cnt.prp:6<span class="w"> </span><span class="s2">"counter hit 5"</span>:<span class="w"> </span>REFUTED-cex<span class="w"> </span>at<span class="w"> </span>cycle<span class="w"> </span><span class="m">7</span>
+<span class="w">    </span>counterexample<span class="w"> </span>inputs:<span class="w"> </span>cyc0:<span class="w"> </span><span class="nv">enable</span><span class="o">=</span><span class="m">0</span>,<span class="w"> </span><span class="nv">reset</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>...<span class="w"> </span><span class="p">|</span><span class="w"> </span>cyc6:<span class="w"> </span><span class="nv">enable</span><span class="o">=</span><span class="m">1</span>,<span class="w"> </span><span class="nv">reset</span><span class="o">=</span><span class="m">0</span>
+<span class="w">  </span>assume<span class="w"> </span>at<span class="w"> </span>cnt.verify.prp:4<span class="w"> </span><span class="o">[</span>cnt.quiet<span class="o">]</span>:<span class="w"> </span><span class="k">in</span><span class="w"> </span>force<span class="w"> </span><span class="o">(</span>UNCHECKED<span class="w"> </span>assume_nocheck<span class="p">;</span><span class="w"> </span>verdicts<span class="w"> </span>are<span class="w"> </span>conditional<span class="w"> </span>and<span class="w"> </span>unchecked<span class="o">)</span>
+</code></pre></div>
+<p>The same qualified verdicts apply per assertion and to the overall run.
+Bounded and sampled success must not be interpreted as unbounded proof.
+A contradictory assumption set is <code>REFUTED-vacuous</code>; a solver deadline is
+<code>TIMEOUT-time</code>. A plain <code>assume</code> is checked and may constrain other properties
+only after it is proven. <code>assume_nocheck</code> supplies an unchecked environment
+constraint, disclosed in the report.</p>
+<p>Properties can live inline in the design or in <em>sidecar</em> files as
+<code>formal name.dotted { ... }</code> blocks — declarative every-cycle claims over
+dotted signal paths, activated by listing the file and filtered with
+<code>--formal &lt;glob&gt;</code>; see
+<a href="../../pyrope/05-assert/#formal-blocks">Pyrope verification</a> for the block
+syntax. Engine knobs are shared with LEC under <code>--set formal.*</code>
+(<code>formal.bound</code>, <code>formal.timeout</code> for the run deadline, <code>formal.phase</code>, <code>formal.reset</code>);
+LEC-only knobs live under <code>formal.lec.*</code>. The same checks also run in a don't-try-hard mode inside every
+<code>lhd compile</code> (<code>pass.formal</code>): proven obligations are elided from the netlist,
+refuted ones fail the build, undecided ones stay as runtime checks with a
+deferral warning.</p>
+<h2 id="inspecting-the-irs">Inspecting the IRs<a class="headerlink" href="#inspecting-the-irs" title="Permanent link">&para;</a></h2>
+<p>Textual LNAST dump (round-trips through <code>Lnast::read</code>):</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>compile<span class="w"> </span>bar.prp<span class="w"> </span>--emit-dir<span class="w"> </span>lnast-dump:dump_dir/
+</code></pre></div>
+<p>The dump is the post-upass form; <code>--dump parse</code> prints the LNAST right after
+the front-end parse instead (<code>lhd describe dump</code> lists the observables). The
+<code>ln:</code>/<code>lg:</code> directories themselves are the binary interchange
+forms (<code>hhds::Forest::save</code> / <code>hhds::GraphLibrary::save</code>).</p>
+<h3 id="memory-inventory">Memory inventory<a class="headerlink" href="#memory-inventory" title="Permanent link">&para;</a></h3>
+<p><code>lhd tool memory</code> lists every memory instance of a design with its shape, its
+ports and the source of each access. It takes an <code>lg:</code> directory or the sources
+themselves. Two banks written by halves, with a probe that reads any row:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod bank(clock:Clock, row:U8, probe:U8, half:U2, d:U88) -&gt; (q:U88@[1], seen:U88@[0]) {
+  reg rows:[256]U88 = nil
+  reg out:U88 = nil
+  q = out
+  out = rows[row]
+  seen = rows[probe]
+  if half#[0] == 1 {
+    rows[row]#[0..=43] = d#[0..=43]
+  }
+  if half#[1] == 1 {
+    rows[row]#[44..=87] = d#[44..=87]
+  }
+}
+
+pub mod cache(clock:Clock, row:U8, probe:U8, half:U4, d:U88) -&gt; (q:U176@[1], seen:U176@[0]) {
+  for i in 0..&lt;2 {
+    const one = bank(clock=clock, row=row, probe=probe, half=half#[i*2..+2], d=d)
+    q#[i*88..+88] = one.q
+    seen#[i*88..+88] = one.seen
+  }
+}</code></pre></div>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>tool<span class="w"> </span>memory<span class="w"> </span>cache.prp<span class="w"> </span>--top<span class="w"> </span>cache.cache
+memory<span class="w">                     </span>realization<span class="w">   </span>depth<span class="w">  </span>width<span class="w">   </span>bits<span class="w">  </span>lanes<span class="w">  </span>r<span class="w">  </span>w<span class="w">  </span>addrs<span class="w">  </span>src
+cache.cache.one__li0.rows<span class="w">  </span>inferred-ram<span class="w">    </span><span class="m">256</span><span class="w">     </span><span class="m">88</span><span class="w">  </span><span class="m">22528</span><span class="w">      </span><span class="m">2</span><span class="w">  </span><span class="m">2</span><span class="w">  </span><span class="m">1</span><span class="w">      </span><span class="m">2</span><span class="w">  </span>cache.prp:2:7
+<span class="w">    </span><span class="m">2</span><span class="w"> </span>banks<span class="w"> </span>of<span class="w"> </span>cache.cache.one.rows,<span class="w"> </span>clock<span class="w"> </span>cache.cache.clock<span class="w"> </span>posedge
+<span class="w">    </span>w0<span class="w">  </span>addr<span class="w"> </span>a0<span class="w"> </span>cache.cache.row<span class="w">  </span>lanes<span class="w"> </span><span class="m">0</span>-1<span class="w">  </span>src<span class="w"> </span>cache.prp:8:5<span class="w"> </span>cache.prp:11:5
+<span class="w">    </span>r0<span class="w">  </span>addr<span class="w"> </span>a0<span class="w"> </span>cache.cache.row<span class="w">  </span>latency<span class="w"> </span><span class="m">0</span><span class="w"> </span>+<span class="w"> </span>data<span class="w"> </span>register<span class="w">  </span>ordering<span class="w"> </span>old<span class="w">  </span>rw-capable<span class="w">  </span>src<span class="w"> </span>cache.prp:5:3
+<span class="w">    </span>r1<span class="w">  </span>addr<span class="w"> </span>a1<span class="w"> </span>cache.cache.probe<span class="w">  </span>latency<span class="w"> </span><span class="m">0</span><span class="w">  </span>ordering<span class="w"> </span>old<span class="w">  </span>src<span class="w"> </span>cache.prp:6:3
+<span class="w">    </span>a0:<span class="w"> </span>w0<span class="w">  </span>one<span class="w"> </span>masked<span class="w"> </span>port<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="m">2</span><span class="w"> </span>accesses
+cache.cache.one__li1.rows<span class="w">  </span>inferred-ram<span class="w">    </span><span class="m">256</span><span class="w">     </span><span class="m">88</span><span class="w">  </span><span class="m">22528</span><span class="w">      </span><span class="m">2</span><span class="w">  </span><span class="m">2</span><span class="w">  </span><span class="m">1</span><span class="w">      </span><span class="m">2</span><span class="w">  </span>cache.prp:2:7
+<span class="w">    </span><span class="m">2</span><span class="w"> </span>banks<span class="w"> </span>of<span class="w"> </span>cache.cache.one.rows,<span class="w"> </span>clock<span class="w"> </span>cache.cache.clock<span class="w"> </span>posedge
+<span class="w">    </span>w0<span class="w">  </span>addr<span class="w"> </span>a0<span class="w"> </span>cache.cache.row<span class="w">  </span>lanes<span class="w"> </span><span class="m">0</span>-1<span class="w">  </span>src<span class="w"> </span>cache.prp:8:5<span class="w"> </span>cache.prp:11:5
+<span class="w">    </span>r0<span class="w">  </span>addr<span class="w"> </span>a0<span class="w"> </span>cache.cache.row<span class="w">  </span>latency<span class="w"> </span><span class="m">0</span><span class="w"> </span>+<span class="w"> </span>data<span class="w"> </span>register<span class="w">  </span>ordering<span class="w"> </span>old<span class="w">  </span>rw-capable<span class="w">  </span>src<span class="w"> </span>cache.prp:5:3
+<span class="w">    </span>r1<span class="w">  </span>addr<span class="w"> </span>a1<span class="w"> </span>cache.cache.probe<span class="w">  </span>latency<span class="w"> </span><span class="m">0</span><span class="w">  </span>ordering<span class="w"> </span>old<span class="w">  </span>src<span class="w"> </span>cache.prp:6:3
+<span class="w">    </span>a0:<span class="w"> </span>w0<span class="w">  </span>one<span class="w"> </span>masked<span class="w"> </span>port<span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="m">2</span><span class="w"> </span>accesses
+<span class="m">2</span><span class="w"> </span>memories
+</code></pre></div>
+<p>Both writes became <code>w0</code>, one port with a write enable per half of the row. The
+<code>rows[probe]</code> on line 6 is the only access that needs a second address (<code>a1</code>).
+Ports with the same <code>aN</code> read the same net, also across instances. <code>rw-capable</code>
+marks a read at the address of a write.</p>
+<p><code>--diag-fmt json</code> prints one object per memory, with <code>null</code> for what the design
+does not establish. Some of the fields:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="s2">"memory"</span><span class="p">,</span><span class="w"> </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cache.cache.one__li0.rows"</span><span class="p">,</span><span class="w"> </span><span class="nt">"realization"</span><span class="p">:</span><span class="w"> </span><span class="s2">"inferred-ram"</span><span class="p">,</span><span class="w"> </span><span class="nt">"depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">256</span><span class="p">,</span><span class="w"> </span><span class="nt">"width"</span><span class="p">:</span><span class="w"> </span><span class="mi">88</span><span class="p">,</span><span class="w"> </span><span class="nt">"reads"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"writes"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"addresses"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"replica_group"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"write_groups"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"address"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"ports"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="nt">"lanes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="nt">"disjoint_lanes"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"accesses"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"one_masked_port"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}]}</span>
+</code></pre></div>
+<p>The filters are those of <code>lhd tool cat</code>, over the record fields:</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>tool<span class="w"> </span>memory<span class="w"> </span>cache.prp<span class="w"> </span>--top<span class="w"> </span>cache.cache<span class="w"> </span><span class="s1">'reads&gt;1'</span><span class="w"> </span><span class="nv">depth</span><span class="o">=</span><span class="m">256</span><span class="w"> </span>--max<span class="w"> </span><span class="m">1</span>
+</code></pre></div>
+<p>On a mapped netlist the arrays that became flops are listed as <code>registers</code>, and
+<code>--set synth.liberty=cells.lib</code> identifies the memory macros. See the
+<a href="https://github.com/masc-ucsc/livehd/blob/master/lhd/README.md#memory-inventory">field reference</a>.</p>
+<h3 id="register-inventory-and-state-comparison">Register inventory and state comparison<a class="headerlink" href="#register-inventory-and-state-comparison" title="Permanent link">&para;</a></h3>
+<p><code>lhd tool register</code> lists the flops and latches in the same way. The examples
+use this FIFO:</p>
+<div class="highlight"><pre><span></span><code><span class="k">module</span><span class="w"> </span><span class="n">store</span><span class="p">(</span><span class="k">input</span><span class="w"> </span><span class="n">clk</span><span class="p">,</span><span class="w"> </span><span class="n">we</span><span class="p">,</span><span class="w"> </span><span class="k">input</span><span class="w"> </span><span class="p">[</span><span class="mh">3</span><span class="o">:</span><span class="mh">0</span><span class="p">]</span><span class="w"> </span><span class="n">wa</span><span class="p">,</span><span class="w"> </span><span class="n">ra</span><span class="p">,</span><span class="w"> </span><span class="k">input</span><span class="w"> </span><span class="p">[</span><span class="mh">31</span><span class="o">:</span><span class="mh">0</span><span class="p">]</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="k">output</span><span class="w"> </span><span class="p">[</span><span class="mh">31</span><span class="o">:</span><span class="mh">0</span><span class="p">]</span><span class="w"> </span><span class="n">q</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">reg</span><span class="w"> </span><span class="p">[</span><span class="mh">31</span><span class="o">:</span><span class="mh">0</span><span class="p">]</span><span class="w"> </span><span class="n">mem</span><span class="w"> </span><span class="p">[</span><span class="mh">0</span><span class="o">:</span><span class="mh">15</span><span class="p">];</span>
+<span class="w">  </span><span class="k">assign</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mem</span><span class="p">[</span><span class="n">ra</span><span class="p">];</span>
+<span class="w">  </span><span class="k">always</span><span class="w"> </span><span class="p">@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">we</span><span class="p">)</span><span class="w"> </span><span class="n">mem</span><span class="p">[</span><span class="n">wa</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">d</span><span class="p">;</span>
+<span class="k">endmodule</span>
+
+<span class="k">module</span><span class="w"> </span><span class="n">fifo</span><span class="p">(</span><span class="k">input</span><span class="w"> </span><span class="n">clk</span><span class="p">,</span><span class="w"> </span><span class="n">rst</span><span class="p">,</span><span class="w"> </span><span class="n">push</span><span class="p">,</span><span class="w"> </span><span class="n">pop</span><span class="p">,</span><span class="w"> </span><span class="k">input</span><span class="w"> </span><span class="p">[</span><span class="mh">31</span><span class="o">:</span><span class="mh">0</span><span class="p">]</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="k">output</span><span class="w"> </span><span class="p">[</span><span class="mh">31</span><span class="o">:</span><span class="mh">0</span><span class="p">]</span><span class="w"> </span><span class="n">q</span><span class="p">);</span>
+<span class="w">  </span><span class="kt">reg</span><span class="w"> </span><span class="p">[</span><span class="mh">3</span><span class="o">:</span><span class="mh">0</span><span class="p">]</span><span class="w"> </span><span class="n">wptr</span><span class="p">,</span><span class="w"> </span><span class="n">rptr</span><span class="p">;</span>
+<span class="w">  </span><span class="n">store</span><span class="w"> </span><span class="n">data</span><span class="p">(</span><span class="n">clk</span><span class="p">,</span><span class="w"> </span><span class="n">push</span><span class="p">,</span><span class="w"> </span><span class="n">wptr</span><span class="p">,</span><span class="w"> </span><span class="n">rptr</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">);</span>
+<span class="w">  </span><span class="k">always</span><span class="w"> </span><span class="p">@(</span><span class="k">posedge</span><span class="w"> </span><span class="n">clk</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rst</span><span class="p">)</span><span class="w"> </span><span class="k">begin</span>
+<span class="w">      </span><span class="n">wptr</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mh">0</span><span class="p">;</span>
+<span class="w">      </span><span class="n">rptr</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mh">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">end</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">begin</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">push</span><span class="p">)</span><span class="w"> </span><span class="n">wptr</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">wptr</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mh">1</span><span class="p">;</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">pop</span><span class="p">)</span><span class="w"> </span><span class="n">rptr</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">rptr</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mh">1</span><span class="p">;</span>
+<span class="w">    </span><span class="k">end</span>
+<span class="k">endmodule</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>tool<span class="w"> </span>register<span class="w"> </span>fifo.v<span class="w"> </span>--top<span class="w"> </span>fifo
+register<span class="w">   </span>kind<span class="w">  </span>width<span class="w">  </span>cells<span class="w">  </span>clock<span class="w">     </span>edge<span class="w">     </span>gate<span class="w">  </span>reset<span class="w">          </span>initial<span class="w">  </span><span class="nb">enable</span><span class="w">  </span>src
+fifo.rptr<span class="w">  </span>flop<span class="w">      </span><span class="m">4</span><span class="w">      </span><span class="m">1</span><span class="w">  </span>fifo.clk<span class="w">  </span>posedge<span class="w">  </span>-<span class="w">     </span>sync<span class="w"> </span>fifo.rst<span class="w">  </span><span class="m">0</span><span class="w">        </span>yes<span class="w">     </span>fifo.v:8:19
+fifo.wptr<span class="w">  </span>flop<span class="w">      </span><span class="m">4</span><span class="w">      </span><span class="m">1</span><span class="w">  </span>fifo.clk<span class="w">  </span>posedge<span class="w">  </span>-<span class="w">     </span>sync<span class="w"> </span>fifo.rst<span class="w">  </span><span class="m">0</span><span class="w">        </span>yes<span class="w">     </span>fifo.v:8:13
+<span class="m">2</span><span class="w"> </span>registers
+</code></pre></div>
+<p><code>lhd tool diff A B</code> with <code>--memory</code>, <code>--register</code> or both compares the state of
+two designs, for example a design and its translation, or a design and its
+netlist (add <code>--lib lg:models</code> for the cells). This translation renames two
+elements, starts one pointer at 1 and adds a read:</p>
+<div class="highlight pyrope-highlight pyrope"><pre><code>mod store(clock:Clock, we:Bool, wa:U4, ra:U4, d:U32) -&gt; (q:U32@[0], first:U32@[0]) {
+  reg rows:[16]U32 = nil
+  q = rows[ra]
+  first = rows[0]
+  if we { rows[wa] = d }
+}
+
+pub mod fifo(clock:Clock, reset:Reset, push:Bool, pop:Bool, d:U32) -&gt; (q:U32@[], first:U32@[]) {
+  reg head:U4 = 0
+  reg rptr:U4 = 1
+  const data = store(clock=clock, we=push, wa=head, ra=rptr, d=d)
+  q = data.q
+  first = data.first
+  if push { wrap head = head + 1 }
+  if pop { wrap rptr = rptr + 1 }
+}</code></pre></div>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>lhd<span class="w"> </span>tool<span class="w"> </span>diff<span class="w"> </span>fifo.v<span class="w"> </span>fifo.prp<span class="w"> </span>--memory<span class="w"> </span>--register<span class="w"> </span>--ref-top<span class="w"> </span>fifo<span class="w"> </span>--impl-top<span class="w"> </span>fifo.fifo
+candidate<span class="w"> </span>fifo.data.mem<span class="w"> </span>-&gt;<span class="w"> </span>fifo.fifo.data.rows<span class="w">  </span><span class="o">(</span>the<span class="w"> </span>same<span class="w"> </span>shape<span class="o">)</span>
+<span class="w">    </span>reads<span class="w"> </span><span class="m">1</span><span class="w"> </span>-&gt;<span class="w"> </span><span class="m">2</span>
+<span class="w">    </span>extra<span class="w"> </span>port<span class="w"> </span><span class="k">in</span><span class="w"> </span>b<span class="w"> </span>r1<span class="w"> </span>addr<span class="w"> </span><span class="m">0</span><span class="w"> </span>src<span class="w"> </span>fifo.prp:4:3
+<span class="w">    </span>reason:<span class="w"> </span>no<span class="w"> </span>counterpart
+memories:<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="k">in</span><span class="w"> </span>a<span class="w"> </span><span class="o">(</span>fifo<span class="o">)</span>,<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="k">in</span><span class="w"> </span>b<span class="w"> </span><span class="o">(</span>fifo.fifo<span class="o">)</span>:<span class="w"> </span><span class="m">0</span><span class="w"> </span>paired<span class="w"> </span>by<span class="w"> </span>name,<span class="w"> </span><span class="m">0</span><span class="w"> </span>by<span class="w"> </span>structure<span class="p">;</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>candidate<span class="w"> </span>pair<span class="o">(</span>s<span class="o">)</span><span class="p">;</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>only<span class="w"> </span><span class="k">in</span><span class="w"> </span>a,<span class="w"> </span><span class="m">0</span><span class="w"> </span>only<span class="w"> </span><span class="k">in</span><span class="w"> </span>b<span class="p">;</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>with<span class="w"> </span>different<span class="w"> </span>fields
+fifo.rptr<span class="w"> </span>-&gt;<span class="w"> </span>fifo.fifo.rptr<span class="w">  </span><span class="o">(</span>paired<span class="w"> </span>by<span class="w"> </span>name<span class="o">)</span>
+<span class="w">    </span>initial<span class="w"> </span><span class="m">0</span><span class="w"> </span>-&gt;<span class="w"> </span><span class="m">1</span>
+candidate<span class="w"> </span>fifo.wptr<span class="w"> </span>-&gt;<span class="w"> </span>fifo.fifo.head<span class="w">  </span><span class="o">(</span>the<span class="w"> </span>same<span class="w"> </span>shape<span class="o">)</span>
+<span class="w">    </span>reason:<span class="w"> </span>no<span class="w"> </span>counterpart
+registers:<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="k">in</span><span class="w"> </span>a<span class="w"> </span><span class="o">(</span>fifo<span class="o">)</span>,<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="k">in</span><span class="w"> </span>b<span class="w"> </span><span class="o">(</span>fifo.fifo<span class="o">)</span>:<span class="w"> </span><span class="m">1</span><span class="w"> </span>paired<span class="w"> </span>by<span class="w"> </span>name,<span class="w"> </span><span class="m">0</span><span class="w"> </span>by<span class="w"> </span>structure<span class="p">;</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>candidate<span class="w"> </span>pair<span class="o">(</span>s<span class="o">)</span><span class="p">;</span><span class="w"> </span><span class="m">0</span><span class="w"> </span>only<span class="w"> </span><span class="k">in</span><span class="w"> </span>a,<span class="w"> </span><span class="m">0</span><span class="w"> </span>only<span class="w"> </span><span class="k">in</span><span class="w"> </span>b<span class="p">;</span><span class="w"> </span><span class="m">1</span><span class="w"> </span>with<span class="w"> </span>different<span class="w"> </span>fields
+</code></pre></div>
+<p><code>lhd pass semdiff</code> decides the pairs, by name first and then by structure. A
+<code>candidate</code> is a guess for what it left unpaired, and <code>reason</code> tells why.
+State that agrees is only counted, so two equal designs print <code>identical</code>.</p>
+<p>When <code>lhd pass semdiff</code> or <code>lhd lec</code> cannot pair all the registers or memories
+of the two sides, it prints the <code>lhd tool diff</code> command that explains them. See
+the <a href="https://github.com/masc-ucsc/livehd/blob/master/lhd/README.md#state-comparison">field reference</a>.</p>
+<h2 id="results-exit-codes-and-error-classes">Results, exit codes, and error classes<a class="headerlink" href="#results-exit-codes-and-error-classes" title="Permanent link">&para;</a></h2>
+<p>A step's success is <em>only</em> the process exit code: <code>0</code> = pass, non-zero = fail.
+The structured result (one JSON object, to <code>--result-json PATH</code> or stdout)
+carries the detail: command, status, <code>run_id</code>, inputs, outputs, the expanded
+pass steps (<code>recipe</code>: the passes+flags that actually ran, so an artifact is
+self-describing), <code>phases</code>, and on failure an <code>error</code> block:</p>
+<table>
+<thead>
+<tr>
+<th>error.class</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>usage</code></td>
+<td>invalid CLI usage or unsupported argument</td>
+</tr>
+<tr>
+<td><code>syntax</code></td>
+<td>input file has syntax errors</td>
+</tr>
+<tr>
+<td><code>internal</code></td>
+<td>LiveHD bug or unhandled case</td>
+</tr>
+<tr>
+<td><code>equiv_fail</code></td>
+<td>equivalence check failed</td>
+</tr>
+<tr>
+<td><code>signal</code></td>
+<td>process killed by signal (segfault, abort)</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>step exceeded time limit</td>
+</tr>
+<tr>
+<td><code>missing_file</code></td>
+<td>required file or path does not exist</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td>missing or invalid configuration</td>
+</tr>
+<tr>
+<td><code>dependency</code></td>
+<td>required external tool or prior artifact absent</td>
+</tr>
+<tr>
+<td><code>unsupported</code></td>
+<td>requested feature is known but not implemented</td>
+</tr>
+</tbody>
+</table>
+<p><code>syntax</code> is the class (and exit code 6) of every source-level design error,
+not only a parse error: a name, type, bitwidth or timing mistake too. When a
+diagnostic caused the failure, the <code>error</code> block also carries its
+<code>category</code> (<code>syntax</code>, <code>name</code>, <code>type</code>, <code>bitwidth</code>, <code>time</code>, ...), and the pretty
+summary line prints that category (<code>error[bitwidth]: ...</code>).</p>
+<p><code>phases</code> is the per-phase wall clock: an array of <code>{"name", "ms"}</code> in completion
+order, keyed by the <em>bare</em> step name (<code>inou.prp</code>, <code>pass.cprop</code>, <code>pass.lec</code>) plus
+a few phases that are real work without a recipe line of their own
+(<code>lhd.run_id</code> for the input content hash, <code>inou.prp.imports</code> for transitive
+import parsing, <code>lnast.tolg</code>, <code>lg.save</code>, <code>lec.load</code>, <code>sim.hostbuild</code>,
+<code>sim.run</code>). A name repeats when a step runs more
+than once, so a consumer sums the array; the leftover against wall time is
+process startup and output-dir cleanup. It is never part of <code>run_id</code>. Add
+<code>--diag-fmt pretty --verbose</code> to see the same breakdown as text.</p>
+<p><code>lhd</code> emits nothing on stdout except the selected protocol — no banners, no
+echoed commands, no raw pass logs. Per-step raw logs land under
+<code>--workdir/logs/</code>.</p>
+<h3 id="diagnostics">Diagnostics<a class="headerlink" href="#diagnostics" title="Permanent link">&para;</a></h3>
+<p>Errors and warnings are also emitted as a finer JSONL stream — <strong>one line per
+diagnostic</strong> — alongside the step result. Point it at a file with
+<code>--emit diagnostics:PATH</code>. The stderr rendering follows <code>--diag-fmt</code>:
+clang-style text in <code>pretty</code> mode (the default on a terminal), the same JSONL
+records in <code>jsonl</code> mode (the default when stdout is piped/captured). The
+machine stream is the source of truth; the human text is a rendering of it.
+Diagnostics are designed to be triaged by a coding agent as much as read by a
+human, which drives the schema below.</p>
+<p>Each record is one JSON object:</p>
+<table>
+<thead>
+<tr>
+<th>field</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>severity</code></td>
+<td><code>error</code> (compilation cannot proceed), <code>warning</code> (proceeds, likely issue), or <code>note</code> (a secondary location)</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>stable, greppable id (kebab-case, e.g. <code>range-fit</code>) — survives message rewording, so tooling branches on it instead of the prose</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>what kind of fix is needed (below)</td>
+</tr>
+<tr>
+<td><code>pass</code></td>
+<td>originating stage (e.g. <code>inou.prp</code>, <code>upass.attributes</code>)</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>one human-readable line, without the location</td>
+</tr>
+<tr>
+<td><code>span</code></td>
+<td>source location, or <code>null</code> when unknown</td>
+</tr>
+<tr>
+<td><code>hint</code></td>
+<td>one actionable suggestion (optional)</td>
+</tr>
+</tbody>
+</table>
+<p><code>category</code> says <em>who is wrong</em>:</p>
+<table>
+<thead>
+<tr>
+<th>category</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>syntax</code> / <code>name</code> / <code>type</code> / <code>bitwidth</code></td>
+<td>the source — fix the Pyrope/Verilog</td>
+</tr>
+<tr>
+<td><code>unsupported</code></td>
+<td>valid input LiveHD cannot lower yet — rewrite around it, do not "fix" the source</td>
+</tr>
+<tr>
+<td><code>internal</code></td>
+<td>a LiveHD bug — reduce to a repro, do not change the source</td>
+</tr>
+</tbody>
+</table>
+<p>A run collects every diagnostic (not just the first), so all problems surface in
+one compile; duplicates of the same diagnostic within a step are reported once.
+The step result's <code>error</code> block summarizes the fatal diagnostic and points back
+at the diagnostics file with per-severity counts. The renderer prints a
+clang/rust-style block with a caret line when a span is available and degrades to
+a single line — never a fabricated location — when it is not.</p>
+<h2 id="pyrope-language-server">Pyrope language server<a class="headerlink" href="#pyrope-language-server" title="Permanent link">&para;</a></h2>
+<p><code>lhd pyrope lsp</code> serves the Pyrope LSP (JSON-RPC over stdio) for <code>.prp</code> files:
+real-time compile diagnostics (syntax, name, type, bit-width) in any editor.
+The <code>scripts/prplsp</code> wrapper picks the right <code>lhd</code> binary (in-checkout build
+when inside a livehd checkout, <code>$PATH</code> otherwise) — point your editor at that.</p>
+<h2 id="bazel-integration">Bazel integration<a class="headerlink" href="#bazel-integration" title="Permanent link">&para;</a></h2>
+<p>A thin Starlark ruleset ships in the LiveHD repo (<code>//tools:lhd.bzl</code>) so a
+BUILD file can run LiveHD as a hermetic action:</p>
+<div class="highlight"><pre><span></span><code><span class="n">load</span><span class="p">(</span><span class="s2">"//tools:lhd.bzl"</span><span class="p">,</span> <span class="s2">"lhd_verilog"</span><span class="p">)</span>
+
+<span class="n">lhd_verilog</span><span class="p">(</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="s2">"foo_net"</span><span class="p">,</span>
+    <span class="n">top</span>  <span class="o">=</span> <span class="s2">"foo"</span><span class="p">,</span>
+    <span class="n">srcs</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"foo.v"</span><span class="p">,</span> <span class="s2">"bar.v"</span><span class="p">],</span>
+    <span class="n">out</span>  <span class="o">=</span> <span class="s2">"foo.gen.v"</span><span class="p">,</span>   <span class="c1"># also writes foo.gen.v.result.json</span>
+<span class="p">)</span>
+</code></pre></div>
+<h2 id="low-level-directed-build">Low level directed build<a class="headerlink" href="#low-level-directed-build" title="Permanent link">&para;</a></h2>
+<p>To compile an individual pass:</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>bazel<span class="w"> </span>build<span class="w"> </span>-c<span class="w"> </span>dbg<span class="w"> </span>//pass/cprop:pass_cprop
+$<span class="w"> </span>bazel<span class="w"> </span>build<span class="w"> </span>-c<span class="w"> </span>dbg<span class="w"> </span>//inou/yosys:all
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["search.suggest","navigation.sections","navigation.instant","navigation.indexes","navigation.top","toc.follow","content.code.copy"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+  
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@12.2.0/dist/mermaid.min.js"></script>
+  
+      <script src="../../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      
+        <script src="../../javascripts/config.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js"></script>
+      
+    
+
+  </body>
+</html>
